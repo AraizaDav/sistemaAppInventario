@@ -12,6 +12,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.TuInventarioMovil">
         <activity
+            android:name=".UserView"
+            android:exported="false" />
+        <activity
             android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
