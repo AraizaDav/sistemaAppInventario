@@ -8,11 +8,10 @@
     tools:context=".MainActivity">
 
     <Button
-        android:id="@+id/button"
-        android:layout_width="369dp"
-        android:layout_height="191dp"
-        android:text="pablo"
-        android:textSize="24dp"
-        tools:layout_editor_absoluteX="26dp"
-        tools:layout_editor_absoluteY="168dp" />
+        android:id="@+id/button2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Button"
+        tools:layout_editor_absoluteX="18dp"
+        tools:layout_editor_absoluteY="51dp" />
 </androidx.constraintlayout.widget.ConstraintLayout>
