@@ -49,7 +49,7 @@ public class DbProductos extends DbHelper {
 
         boolean existe = false;
         if (cursor.moveToFirst()) {
-            existe = true; // Si el cursor encontró algo, es que sí existe
+            existe = true;
         }
 
         cursor.close();
