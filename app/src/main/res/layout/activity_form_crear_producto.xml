@@ -102,23 +102,14 @@
         android:layout_height="wrap_content" />
 
 
-    <ImageButton
-        android:id="@+id/imagenProducto"
-        android:layout_width="121dp"
-        android:layout_height="101dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/baseline_add_to_queue_24" />
-
     <EditText
         android:id="@+id/txtCodeBarras"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="404dp"
         android:ems="10"
         android:hint="Codigo de Barras"
-        android:inputType="number"
+        android:inputType="text"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.502"
@@ -130,11 +121,24 @@
         android:id="@+id/btnEscanear"
         android:layout_width="41dp"
         android:layout_height="35dp"
-        android:backgroundTint="#DDD"
+        android:background="@color/zxing_transparent"
         android:contentDescription="Escanear Código"
         android:src="@android:drawable/ic_menu_camera"
+        android:tint="#FFFFFF"
         app:layout_constraintBottom_toBottomOf="@+id/txtCodeBarras"
-        app:layout_constraintEnd_toEndOf="@+id/txtCodeBarras"
-        app:layout_constraintTop_toBottomOf="@+id/txtDescripcion" />
+        app:layout_constraintStart_toEndOf="@+id/txtCodeBarras" />
+
+    <ImageButton
+        android:id="@+id/imagenProducto"
+        android:layout_width="145dp"
+        android:layout_height="126dp"
+        android:background="@color/zxing_transparent"
+        android:scaleType="fitCenter"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.499"
+        app:srcCompat="@drawable/outline_add_a_photo_24" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
