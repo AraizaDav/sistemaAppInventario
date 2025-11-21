@@ -1,6 +1,7 @@
 package araiza.david.tuinventariomovil;
 
 import android.os.Bundle;
+import android.widget.ImageView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -9,6 +10,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 public class UserView extends AppCompatActivity {
+    ImageView ivProduct1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -20,5 +22,10 @@ public class UserView extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        ivProduct1 = findViewById(R.id.ivProduct1);
+        ivProduct1.setImageResource(R.drawable.descarga);
+
+
     }
 }
