@@ -40,6 +40,7 @@ public class UserView extends AppCompatActivity {
         stockArr = new ArrayList<>();
         descripcionArr = new ArrayList<>();
 
+
         storeDataInArrays();
 
         customAdapter = new CustomAdapter(UserView.this, idArr, nombreArr, precioArr, stockArr, descripcionArr);

@@ -104,12 +104,15 @@
 
     <ImageButton
         android:id="@+id/imagenProducto"
-        android:layout_width="121dp"
-        android:layout_height="101dp"
+        android:layout_width="169dp"
+        android:layout_height="164dp"
+        android:scaleType="centerInside"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.498"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.53"
         app:srcCompat="@drawable/baseline_add_to_queue_24" />
 
     <EditText
