@@ -113,7 +113,7 @@
         app:srcCompat="@drawable/baseline_add_to_queue_24" />
 
     <EditText
-        android:id="@+id/editTextText"
+        android:id="@+id/txtCodeBarras"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="404dp"
@@ -136,8 +136,8 @@
         android:backgroundTint="#DDD"
         android:contentDescription="Escanear Código"
         android:src="@android:drawable/ic_menu_camera"
-        app:layout_constraintBottom_toBottomOf="@+id/editTextText"
-        app:layout_constraintEnd_toEndOf="@+id/editTextText"
+        app:layout_constraintBottom_toBottomOf="@+id/txtCodeBarras"
+        app:layout_constraintEnd_toEndOf="@+id/txtCodeBarras"
         app:layout_constraintTop_toBottomOf="@+id/txtDescripcion" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

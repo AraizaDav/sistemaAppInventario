@@ -35,6 +35,10 @@
             android:exported="false" >
         </activity>
 
+        <activity android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:screenOrientation="portrait"
+            tools:replace="screenOrientation"/>
+
         <activity
             android:name=".UserView"
             android:exported="false" />
