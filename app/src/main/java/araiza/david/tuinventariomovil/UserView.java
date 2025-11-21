@@ -1,31 +1,84 @@
 package araiza.david.tuinventariomovil;
 
+import android.database.Cursor;
 import android.os.Bundle;
 import android.widget.ImageView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.ArrayList;
+
+import araiza.david.tuinventariomovil.db.CustomAdapter;
+import araiza.david.tuinventariomovil.db.DbProductos;
 
 public class UserView extends AppCompatActivity {
+    RecyclerView rv_main;
+    ArrayList<String> idArr, nombreArr, precioArr, stockArr, descripcionArr;
+    DbProductos dbProductos;
+    CustomAdapter customAdapter;
     ImageView ivProduct1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_user_view);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+
+        rv_main = findViewById(R.id.rvMain);
+
+        // 1. Inicializar la Base de Datos y los ArrayLists
+        dbProductos = new DbProductos(UserView.this);
+        idArr = new ArrayList<>();
+        nombreArr = new ArrayList<>();
+        precioArr = new ArrayList<>();
+        stockArr = new ArrayList<>();
+        descripcionArr = new ArrayList<>();
+
+        storeDataInArrays();
+
+        customAdapter = new CustomAdapter(UserView.this, idArr, nombreArr, precioArr, stockArr, descripcionArr);
+        rv_main.setAdapter(customAdapter);
+        rv_main.setLayoutManager(new LinearLayoutManager(UserView.this));
 
         ivProduct1 = findViewById(R.id.ivProduct1);
-        ivProduct1.setImageResource(R.drawable.descarga);
+        // ...
+    }
+    void storeDataInArrays(){
+        Cursor cursor = dbProductos.readAllData();
 
+        if(cursor == null || cursor.getCount() == 0){
+            Toast.makeText(this, "No hay productos.", Toast.LENGTH_SHORT).show();
+        } else{
+            while (cursor.moveToNext()){
+                idArr.add(cursor.getString(0));
+                nombreArr.add("Producto: "+cursor.getString(1));
+                precioArr.add("Precio: "+cursor.getString(2));
+                stockArr.add("Cantidad: "+cursor.getString(3));
+                descripcionArr.add("Descripción: "+cursor.getString(4)); // descripcion
+            }
+        }
+        if (cursor != null) {
+            cursor.close();
+        }
+    }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        idArr.clear();
+        nombreArr.clear();
+        precioArr.clear();
+        stockArr.clear();
+        descripcionArr.clear();
+        storeDataInArrays();
+        if (customAdapter != null) {
+            customAdapter.notifyDataSetChanged();
+        }
     }
 }

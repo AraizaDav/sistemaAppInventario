@@ -3,4 +3,5 @@
     <string name="nombreProducto">"Nombre del producto: "</string>
     <string name="descripcion">"Descripción: "</string>
     <string name="precio">Precio</string>
+    <string name="stock">"Stock: "</string>
 </resources>
