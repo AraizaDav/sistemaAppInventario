@@ -33,7 +33,6 @@ public class UserView extends AppCompatActivity {
 
         rv_main = findViewById(R.id.rvMain);
 
-        // 1. Inicializar la Base de Datos y los ArrayLists
         dbProductos = new DbProductos(UserView.this);
         idArr = new ArrayList<>();
         nombreArr = new ArrayList<>();
@@ -42,14 +41,40 @@ public class UserView extends AppCompatActivity {
         descripcionArr = new ArrayList<>();
         rutasArr = new ArrayList<>();
 
-
         storeDataInArrays();
 
         customAdapter = new CustomAdapter(UserView.this, idArr, nombreArr, precioArr, stockArr, descripcionArr, rutasArr);
-
         rv_main.setAdapter(customAdapter);
         rv_main.setLayoutManager(new LinearLayoutManager(UserView.this));
-        // ...
+
+        loadDataInBackground();
+    }
+
+    void loadDataInBackground() {
+        Toast.makeText(this, "Espera...", Toast.LENGTH_SHORT).show();
+
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                idArr.clear();
+                nombreArr.clear();
+                precioArr.clear();
+                stockArr.clear();
+                descripcionArr.clear();
+                rutasArr.clear();
+
+                storeDataInArrays();
+
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (customAdapter != null) {
+                            customAdapter.notifyDataSetChanged();
+                        }
+                    }
+                });
+            }
+        }).start();
     }
     void storeDataInArrays(){
         Cursor cursor = dbProductos.readAllData();
@@ -77,14 +102,6 @@ public class UserView extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        idArr.clear();
-        nombreArr.clear();
-        precioArr.clear();
-        stockArr.clear();
-        descripcionArr.clear();
-        storeDataInArrays();
-        if (customAdapter != null) {
-            customAdapter.notifyDataSetChanged();
-        }
+        loadDataInBackground();
     }
 }

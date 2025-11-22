@@ -51,30 +51,19 @@ public class CustomAdapter extends RecyclerView.Adapter<CustomAdapter.MyViewHold
         holder.product_stock_txt.setText(String.valueOf(tvStock.get(position)));
         holder.product_description_txt.setText(String.valueOf(tvDescripcion.get(position)));
         String uriString = String.valueOf(rutasArr.get(position));
+        try {
+            Uri imageUri = Uri.parse(uriString);
 
-        if (uriString != null && !uriString.isEmpty()) {
-            try {
-                Uri imageUri = Uri.parse(uriString);
+            InputStream inputStream = context.getContentResolver().openInputStream(imageUri);
+            Bitmap bitmap = BitmapFactory.decodeStream(inputStream);
+            inputStream.close();
 
-                InputStream inputStream = context.getContentResolver().openInputStream(imageUri);
-
-                if (inputStream != null) {
-                    Bitmap bitmap = BitmapFactory.decodeStream(inputStream);
-                    inputStream.close();
-
-                    if (bitmap != null) {
-                        holder.product_image.setImageBitmap(bitmap);
-                    } else {
-                        holder.product_image.setImageResource(R.drawable.descarga);
-                    }
-                } else {
-                    holder.product_image.setImageResource(R.drawable.descarga);
-                }
-            } catch (Exception e) {
+            if (bitmap != null) {
+                holder.product_image.setImageBitmap(bitmap);
+            } else {
                 holder.product_image.setImageResource(R.drawable.descarga);
             }
-        } else {
-            // La ruta estaba vacía en la DB
+        } catch (Exception e) {
             holder.product_image.setImageResource(R.drawable.descarga);
         }
     }
