@@ -133,13 +133,13 @@ public class FormCrearProducto extends AppCompatActivity {
     }
 
     private void mostrarDialogoOpciones() {
-        CharSequence[] opciones = {"Tomar Foto HD", "Galería", "Cancelar"};
+        CharSequence[] opciones = {"Tomar Foto", "Seleccionar desde la Galería", "Cancelar"};
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Imagen del Producto");
         builder.setItems(opciones, (dialog, item) -> {
-            if (opciones[item].equals("Tomar Foto HD")) {
+            if (opciones[item].equals("Tomar Foto")) {
                 abrirCamara();
-            } else if (opciones[item].equals("Galería")) {
+            } else if (opciones[item].equals("Seleccionar desde la Galería")) {
                 abrirGaleria();
             } else {
                 dialog.dismiss();
