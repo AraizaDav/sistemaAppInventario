@@ -1,9 +1,12 @@
 package araiza.david.tuinventariomovil;
 
+import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.Toast;
 
@@ -85,10 +88,10 @@ public class UserView extends AppCompatActivity {
             int contador = 0;
             while (cursor.moveToNext()){
                 idArr.add(cursor.getString(0));
-                nombreArr.add("Producto: "+cursor.getString(1));
-                precioArr.add("Precio: "+cursor.getString(2));
+                nombreArr.add(cursor.getString(1));
+                precioArr.add("$ "+cursor.getString(2));
                 stockArr.add("Cantidad: "+cursor.getString(3));
-                descripcionArr.add("Descripción: "+cursor.getString(4));
+                descripcionArr.add(cursor.getString(4));
                 rutasArr.add(cursor.getString(6));
                 contador ++;
             }
@@ -103,5 +106,10 @@ public class UserView extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         loadDataInBackground();
+    }
+
+    public void backLogin(View view){
+        Intent intent = new Intent(this, MainActivity.class);
+        startActivity(intent);
     }
 }
