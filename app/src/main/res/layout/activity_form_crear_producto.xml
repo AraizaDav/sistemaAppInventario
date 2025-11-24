@@ -7,138 +7,145 @@
     android:layout_height="match_parent"
     tools:context=".FormCrearProducto">
 
-    <EditText
-        android:id="@+id/txtNombre"
+    <!-- Título -->
+    <TextView
+        android:id="@+id/textView8"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:ems="10"
+        android:text="Crear Producto"
+        android:textSize="22sp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="20dp"/>
+
+    <!-- Imagen -->
+    <ImageButton
+        android:id="@+id/imagenProducto"
+        android:layout_width="150dp"
+        android:layout_height="130dp"
+        android:background="@color/zxing_transparent"
+        android:scaleType="fitCenter"
+        app:srcCompat="@drawable/outline_add_a_photo_24"
+        app:layout_constraintTop_toBottomOf="@id/textView8"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="20dp"/>
+
+    <!-- Nombre -->
+
+    <!-- Precio -->
+
+    <!-- Stock -->
+
+    <!-- Descripción -->
+
+    <!-- Código de Barras -->
+
+    <!-- Botón escanear -->
+
+    <!-- Botón Crear -->
+
+    <EditText
+        android:id="@+id/txtNombre"
+        android:layout_width="280dp"
+        android:layout_height="45dp"
+        android:layout_marginTop="16dp"
         android:hint="Nombre del Producto"
         android:inputType="text"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:textAlignment="center"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.497"
+        app:layout_constraintHorizontal_bias="0.488"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.094" />
+        app:layout_constraintTop_toBottomOf="@id/imagenProducto" />
 
     <EditText
         android:id="@+id/txtPrecio"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:ems="10"
+        android:layout_width="280dp"
+        android:layout_height="45dp"
+        android:layout_marginTop="20dp"
         android:hint="$00.00"
         android:inputType="numberDecimal"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:textAlignment="center"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintHorizontal_bias="0.488"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/txtNombre"
-        app:layout_constraintVertical_bias="0.0" />
+        app:layout_constraintTop_toBottomOf="@id/txtNombre" />
 
     <EditText
         android:id="@+id/txtStock"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:ems="10"
+        android:layout_width="280dp"
+        android:layout_height="45dp"
+        android:layout_marginTop="8dp"
         android:hint="Stock"
         android:inputType="number"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:textAlignment="center"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintHorizontal_bias="0.488"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/txtPrecio"
-        app:layout_constraintVertical_bias="0.0" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_marginBottom="16dp">
-
-
-    </LinearLayout>
-    <Button
-        android:id="@+id/btnCrearProducto"
-        android:layout_width="100dp"
-        android:layout_height="45dp"
-        android:text="Crear"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.739"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.699" />
-
-    <Button
-        android:id="@+id/btnCancelarCrear"
-        android:layout_width="wrap_content"
-        android:layout_height="45dp"
-        android:text="Cancelar"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.218"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.699" />
+        app:layout_constraintTop_toBottomOf="@id/txtPrecio" />
 
     <EditText
         android:id="@+id/txtDescripcion"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:ems="10"
-        android:hint="Descripcion"
+        android:layout_width="280dp"
+        android:layout_height="45dp"
+        android:layout_marginTop="16dp"
+        android:hint="Descripción"
         android:inputType="text"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:textAlignment="center"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintHorizontal_bias="0.488"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/txtStock"
-        app:layout_constraintVertical_bias="0.0" />
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline2"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
-
+        app:layout_constraintTop_toBottomOf="@id/txtStock" />
 
     <EditText
         android:id="@+id/txtCodeBarras"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="404dp"
-        android:ems="10"
-        android:hint="Codigo de Barras"
+        android:layout_width="220dp"
+        android:layout_height="45dp"
+        android:layout_marginStart="64dp"
+        android:layout_marginTop="16dp"
+        android:hint="Código de Barras"
         android:inputType="text"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.502"
+        android:textAlignment="center"
+        app:layout_constraintEnd_toStartOf="@+id/btnEscanear"
+        app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/txtDescripcion"
-        app:layout_constraintVertical_bias="0.0" />
+        app:layout_constraintTop_toBottomOf="@id/txtDescripcion" />
 
     <ImageButton
         android:id="@+id/btnEscanear"
-        android:layout_width="41dp"
-        android:layout_height="35dp"
+        android:layout_width="45dp"
+        android:layout_height="45dp"
+        android:layout_marginStart="12dp"
         android:background="@color/zxing_transparent"
         android:contentDescription="Escanear Código"
         android:src="@android:drawable/ic_menu_camera"
         android:tint="#FFFFFF"
-        app:layout_constraintBottom_toBottomOf="@+id/txtCodeBarras"
-        app:layout_constraintStart_toEndOf="@+id/txtCodeBarras" />
+        app:layout_constraintBottom_toBottomOf="@id/txtCodeBarras"
+        app:layout_constraintStart_toEndOf="@id/txtCodeBarras"
+        app:layout_constraintTop_toTopOf="@id/txtCodeBarras"
+        app:layout_constraintVertical_bias="0.0" />
 
-    <ImageButton
-        android:id="@+id/imagenProducto"
-        android:layout_width="145dp"
-        android:layout_height="126dp"
-        android:background="@color/zxing_transparent"
-        android:scaleType="fitCenter"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
+    <!-- Botón Cancelar -->
+
+    <Button
+        android:id="@+id/btnCrearProducto"
+        android:layout_width="130dp"
+        android:layout_height="50dp"
+        android:layout_marginStart="204dp"
+        android:layout_marginTop="48dp"
+        android:text="Crear"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.499"
-        app:srcCompat="@drawable/outline_add_a_photo_24" />
+        app:layout_constraintTop_toBottomOf="@id/txtCodeBarras" />
+
+    <Button
+        android:id="@+id/btnCancelarCrear"
+        android:layout_width="130dp"
+        android:layout_height="50dp"
+        android:layout_marginTop="48dp"
+        android:layout_marginEnd="224dp"
+        android:text="Cancelar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/txtCodeBarras" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
