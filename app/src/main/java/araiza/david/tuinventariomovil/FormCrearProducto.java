@@ -1,22 +1,16 @@
 package araiza.david.tuinventariomovil;
 
 import android.Manifest;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
-import android.view.View;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ImageButton;
-import android.widget.ImageView;
 import android.widget.Toast;
 
-import androidx.activity.result.ActivityResult;
-import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
@@ -26,23 +20,29 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 
+
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.google.zxing.integration.android.IntentIntegrator;
 import com.google.zxing.integration.android.IntentResult;
 
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
+import java.util.Objects;
 
 import araiza.david.tuinventariomovil.db.DbProductos;
 
 public class FormCrearProducto extends AppCompatActivity {
 
+
     Button btnCrearProducto, btnCancelarCrear;
-    ImageButton btnEscanear;
-    ImageView imagenProducto;
-    EditText txtNombre, txtPrecio, txtStock, txtDescripcion, txtCodeBarras;
+    ImageButton imagenProducto, btnAtras;
+
+    TextInputEditText txtNombre, txtPrecio, txtStock, txtDescripcion, txtCodeBarras;
+
+    TextInputLayout layoutCodeBarras;
 
     String rutaImagen = null;
     Uri uriFotoCamara = null;
@@ -54,44 +54,52 @@ public class FormCrearProducto extends AppCompatActivity {
 
         btnCrearProducto = findViewById(R.id.btnCrearProducto);
         btnCancelarCrear = findViewById(R.id.btnCancelarCrear);
-        btnEscanear = findViewById(R.id.btnEscanear);
         imagenProducto = findViewById(R.id.imagenProducto);
+        btnAtras = findViewById(R.id.btnAtras);
+
         txtNombre = findViewById(R.id.txtNombre);
         txtPrecio = findViewById(R.id.txtPrecio);
         txtStock = findViewById(R.id.txtStock);
         txtDescripcion = findViewById(R.id.txtDescripcion);
         txtCodeBarras = findViewById(R.id.txtCodeBarras);
 
+        layoutCodeBarras = findViewById(R.id.layoutCodeBarras);
+
+        btnAtras.setOnClickListener(v -> {
+            finish();
+        });
+
         imagenProducto.setOnClickListener(v -> mostrarDialogoOpciones());
 
-        btnEscanear.setOnClickListener(v -> {
+        layoutCodeBarras.setEndIconOnClickListener(v -> {
             IntentIntegrator integrator = new IntentIntegrator(FormCrearProducto.this);
             integrator.setDesiredBarcodeFormats(IntentIntegrator.ALL_CODE_TYPES);
             integrator.setPrompt("Escanea el código del producto");
             integrator.setCameraId(0);
             integrator.setBeepEnabled(true);
             integrator.setBarcodeImageEnabled(false);
-            integrator.initiateScan(); // Esto abrirá la cámara del escáner
+            integrator.initiateScan();
         });
 
         btnCrearProducto.setOnClickListener(v -> {
-            String nombre = txtNombre.getText().toString().trim();
-            String precioStr = txtPrecio.getText().toString().trim();
-            String stockStr = txtStock.getText().toString().trim();
-            String descripcion = txtDescripcion.getText().toString().trim();
-            String codeBarras = txtCodeBarras.getText().toString().trim();
+            String nombre = Objects.requireNonNull(txtNombre.getText()).toString().trim();
+            String precioStr = Objects.requireNonNull(txtPrecio.getText()).toString().trim();
+            String stockStr = Objects.requireNonNull(txtStock.getText()).toString().trim();
+            String descripcion = Objects.requireNonNull(txtDescripcion.getText()).toString().trim();
+            String codeBarras = Objects.requireNonNull(txtCodeBarras.getText()).toString().trim();
 
             if (nombre.isEmpty() || precioStr.isEmpty() || stockStr.isEmpty() || codeBarras.isEmpty()) {
                 Toast.makeText(FormCrearProducto.this, "Faltan datos obligatorios", Toast.LENGTH_SHORT).show();
                 return;
             }
 
-            // VALIDACIÓN DE CÓDIGO DUPLICADO
             DbProductos dbValidacion = new DbProductos(FormCrearProducto.this);
             if (dbValidacion.verificarCodigoExistente(codeBarras)) {
-                Toast.makeText(FormCrearProducto.this, "¡ERROR! Ya existe un producto con este código de barras.", Toast.LENGTH_LONG).show();
-                txtCodeBarras.setError("Código duplicado");
+                layoutCodeBarras.setError("¡Este código ya existe!");
+                Toast.makeText(FormCrearProducto.this, "Código duplicado", Toast.LENGTH_SHORT).show();
                 return;
+            } else {
+                layoutCodeBarras.setError(null);
             }
 
             try {
@@ -114,18 +122,17 @@ public class FormCrearProducto extends AppCompatActivity {
         btnCancelarCrear.setOnClickListener(v -> finish());
     }
 
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        // Interceptamos el resultado del Escáner
         IntentResult result = IntentIntegrator.parseActivityResult(requestCode, resultCode, data);
-
         if (result != null) {
             if (result.getContents() == null) {
                 Toast.makeText(this, "Escaneo cancelado", Toast.LENGTH_SHORT).show();
             } else {
-                // ¡ÉXITO! Ponemos el código en el EditText automáticamente
                 txtCodeBarras.setText(result.getContents());
-                Toast.makeText(this, "Código detectado: " + result.getContents(), Toast.LENGTH_SHORT).show();
+                layoutCodeBarras.setError(null);
+                Toast.makeText(this, "Código detectado", Toast.LENGTH_SHORT).show();
             }
         } else {
             super.onActivityResult(requestCode, resultCode, data);
@@ -164,7 +171,6 @@ public class FormCrearProducto extends AppCompatActivity {
             }
 
             if (archivoFoto != null) {
-                // GENERAR LA URI CON FILEPROVIDER
                 uriFotoCamara = FileProvider.getUriForFile(this,
                         "araiza.david.tuinventariomovil.fileprovider",
                         archivoFoto);
@@ -188,19 +194,16 @@ public class FormCrearProducto extends AppCompatActivity {
         launcherGaleria.launch(intent);
     }
 
-    // RESULTADO DE CÁMARA
     ActivityResultLauncher<Intent> launcherCamara = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             result -> {
                 if (result.getResultCode() == RESULT_OK) {
-
                     imagenProducto.setImageURI(uriFotoCamara);
-                    rutaImagen = uriFotoCamara.toString(); // Guarda la ruta string
+                    rutaImagen = uriFotoCamara.toString();
                 }
             }
     );
 
-    // RESULTADO DE GALERÍA
     ActivityResultLauncher<Intent> launcherGaleria = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             result -> {
@@ -218,8 +221,11 @@ public class FormCrearProducto extends AppCompatActivity {
         txtStock.setText("");
         txtDescripcion.setText("");
         txtCodeBarras.setText("");
-        imagenProducto.setImageResource(android.R.drawable.ic_menu_camera);
+
+        imagenProducto.setImageResource(R.drawable.outline_add_a_photo_24);
         rutaImagen = null;
-        txtCodeBarras.setError(null);
+
+        layoutCodeBarras.setError(null);
+        txtNombre.requestFocus();
     }
 }
