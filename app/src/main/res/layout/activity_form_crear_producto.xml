@@ -99,6 +99,7 @@
                 android:textColorHint="@color/white"
                 android:layout_marginTop="16dp"
                 android:hint="Stock"
+                android:textColorHint="@color/white"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/layoutPrecio">
