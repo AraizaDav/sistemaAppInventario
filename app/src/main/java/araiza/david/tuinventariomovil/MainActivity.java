@@ -14,8 +14,8 @@ import androidx.core.view.WindowInsetsCompat;
 
 public class MainActivity extends AppCompatActivity {
 
-    private Button btnLogin;
-    private EditText etUser, etPassword;
+    public Button btnLogin;
+    public EditText etUser, etPassword;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,4 +37,3 @@ public class MainActivity extends AppCompatActivity {
 
 
 
-}
