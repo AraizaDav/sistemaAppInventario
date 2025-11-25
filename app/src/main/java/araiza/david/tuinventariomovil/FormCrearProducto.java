@@ -55,7 +55,7 @@ public class FormCrearProducto extends AppCompatActivity {
         btnCrearProducto = findViewById(R.id.btnCrearProducto);
         btnCancelarCrear = findViewById(R.id.btnCancelarCrear);
         imagenProducto = findViewById(R.id.imagenProducto);
-        btnAtras = findViewById(R.id.btnAtrasEditar);
+        btnAtras = findViewById(R.id.btnAtrasUser);
 
         txtNombre = findViewById(R.id.txtNombre);
         txtPrecio = findViewById(R.id.txtPrecio);

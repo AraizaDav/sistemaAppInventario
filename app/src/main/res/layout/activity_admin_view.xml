@@ -20,18 +20,21 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
+
     <ImageButton
         android:id="@+id/btnAtrasAdmin"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
         android:background="?attr/selectableItemBackgroundBorderless"
-        android:padding="12dp"
         android:elevation="4dp"
-        app:tint="?android:attr/textColorPrimary"
-        app:srcCompat="@drawable/arrow_ios_back_svgrepo_com"
+        android:padding="12dp"
+        app:layout_constraintBottom_toTopOf="@+id/buscarProductos"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@+id/tvTitulo"
-        app:layout_constraintBottom_toBottomOf="@+id/tvTitulo" />
+        app:srcCompat="@drawable/arrow_ios_back_svgrepo_com"
+        app:tint="?android:attr/textColorPrimary" />
+
     <SearchView
         android:id="@+id/buscarProductos"
         android:layout_width="0dp"

@@ -19,7 +19,7 @@
             android:padding="16dp">
 
             <ImageButton
-                android:id="@+id/btnAtrasEditar"
+                android:id="@+id/btnAtrasUser"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:padding="10dp"

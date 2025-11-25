@@ -6,7 +6,6 @@ import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Environment;
 import android.provider.MediaStore;
 import android.widget.Button;
 import android.widget.EditText;
@@ -50,7 +49,7 @@ public class EditView extends AppCompatActivity {
         txtPrecio = findViewById(R.id.txtPrecio);
         txtStock = findViewById(R.id.txtStock);
         txtDescripcion = findViewById(R.id.txtDescripcion);
-        btnAtrasEditar = findViewById(R.id.btnAtrasEditar);
+        btnAtrasEditar = findViewById(R.id.btnAtrasUser);
 
         btnGuardarCambios = findViewById(R.id.btnEditarProducto);
         btnGuardarCambios.setText("Actualizar");
