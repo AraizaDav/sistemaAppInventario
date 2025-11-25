@@ -22,6 +22,10 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        btnLogin=findViewById(R.id.btnLogin);
+        etUser=findViewById(R.id.etUser);
+        etPassword=findViewById(R.id.etPassword);
+
 
 
     }
