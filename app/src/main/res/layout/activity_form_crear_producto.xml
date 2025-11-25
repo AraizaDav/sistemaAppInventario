@@ -15,6 +15,7 @@
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
+            android:textColor="@color/white"
             android:layout_height="wrap_content"
             android:padding="16dp">
 
@@ -38,6 +39,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:text="Crear Producto"
+                android:textColor="@color/white"
+                android:textStyle="bold"
                 android:textSize="22sp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -69,6 +72,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/txtNombre"
+                    android:textColor="@color/white"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textCapSentences" />
@@ -105,6 +109,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/txtStock"
+                    android:textColor="@color/white"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number" />
@@ -125,6 +130,7 @@
                     android:id="@+id/txtDescripcion"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:textColor="@color/white"
                     android:inputType="textMultiLine"
                     android:maxLines="3"/>
             </com.google.android.material.textfield.TextInputLayout>
@@ -135,8 +141,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:hint="Código de Barras"
-                app:endIconMode="custom"
                 android:textColorHint="@color/white"
+                app:endIconMode="custom"
                 app:endIconDrawable="@drawable/barcode_scan_svgrepo_com"
                 app:endIconContentDescription="Escanear"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -146,6 +152,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/txtCodeBarras"
                     android:layout_width="match_parent"
+                    android:textColor="@color/white"
                     android:layout_height="wrap_content"
                     android:inputType="text" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -157,10 +164,8 @@
                 android:layout_marginTop="32dp"
                 android:layout_marginEnd="8dp"
                 android:text="Cancelar"
-
                 app:backgroundTint="#D32F2F"
                 android:textColor="#FFFFFF"
-
                 app:layout_constraintEnd_toStartOf="@+id/btnCrearProducto"
                 app:layout_constraintHorizontal_weight="1"
                 app:layout_constraintStart_toStartOf="parent"
