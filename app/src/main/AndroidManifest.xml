@@ -22,7 +22,7 @@
         <activity
             android:name=".AdminView"
             android:exported="false" />
-
+        <activity android:name=".EditView" android:exported="false"/>
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="araiza.david.tuinventariomovil.fileprovider"

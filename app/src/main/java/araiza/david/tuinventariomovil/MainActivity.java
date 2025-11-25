@@ -12,7 +12,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 public class MainActivity extends AppCompatActivity {
-    Button btnCrear, btnVusuario, btnVadmin;
+Button btnCrear, btnVusuario, btnCrear2;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -21,6 +21,7 @@ public class MainActivity extends AppCompatActivity {
 
         btnCrear = findViewById(R.id.btnCrear);
         btnVusuario = findViewById(R.id.btnVusuario);
+        btnCrear2 = findViewById(R.id.btnCrear2);
 
         btnCrear.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -38,7 +39,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        btnVadmin.setOnClickListener(new View.OnClickListener() {
+        btnCrear2.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(MainActivity.this, AdminView.class);

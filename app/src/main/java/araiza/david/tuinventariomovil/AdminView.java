@@ -1,62 +1,78 @@
 package araiza.david.tuinventariomovil;
 
+import android.database.Cursor;
 import android.os.Bundle;
+import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import android.content.Intent;
-import android.widget.SearchView;
-
 import java.util.ArrayList;
+
+import araiza.david.tuinventariomovil.db.CustomAdapter;
+import araiza.david.tuinventariomovil.db.DbProductos;
 
 public class AdminView extends AppCompatActivity {
 
-    private ArrayList<Producto> lista;
-    private ProductoAdapter adapter;
+    RecyclerView recyclerView;
+    DbProductos dbProductos;
+    ArrayList<String> idArr, nombreArr, precioArr, stockArr, descripcionArr, rutasArr;
+    CustomAdapter customAdapter;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_view);
 
-        RecyclerView recyclerView = findViewById(R.id.listaProductos);
+        recyclerView = findViewById(R.id.listaProductos);
+
+        dbProductos = new DbProductos(this);
+        idArr = new ArrayList<>();
+        nombreArr = new ArrayList<>();
+        precioArr = new ArrayList<>();
+        stockArr = new ArrayList<>();
+        descripcionArr = new ArrayList<>();
+        rutasArr = new ArrayList<>();
+
+        storeDataInArrays();
+
+        customAdapter = new CustomAdapter(this, idArr, nombreArr, precioArr, stockArr, descripcionArr, rutasArr, true);
+
+        recyclerView.setAdapter(customAdapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
+    }
 
-        lista = new ArrayList<>();
-
-        Intent intent = getIntent();
-
-        if (intent != null &&
-                intent.hasExtra("NOMBRE") &&
-                intent.hasExtra("PRECIO") &&
-                intent.hasExtra("STOCK") &&
-                intent.hasExtra("DESCRIPCION")) {
-
-            String nombre = intent.getStringExtra("NOMBRE");
-            double precio = intent.getDoubleExtra("PRECIO", 0);
-            int stock = intent.getIntExtra("STOCK", 0);
-            String descripcion = intent.getStringExtra("DESCRIPCION");
-
-            lista.add(new Producto(nombre, precio, stock, descripcion));
+    // Método para traer datos de la BD
+    void storeDataInArrays(){
+        Cursor cursor = dbProductos.readAllData();
+        if(cursor.getCount() == 0){
+            Toast.makeText(this, "No hay datos", Toast.LENGTH_SHORT).show();
+        } else{
+            while (cursor.moveToNext()){
+                idArr.add(cursor.getString(0));
+                nombreArr.add(cursor.getString(1));
+                precioArr.add(cursor.getString(2));
+                stockArr.add(cursor.getString(3));
+                descripcionArr.add(cursor.getString(4));
+                rutasArr.add(cursor.getString(6));
+            }
         }
+    }
 
-        adapter = new ProductoAdapter(this, lista);
-        recyclerView.setAdapter(adapter);
 
-        SearchView searchView = findViewById(R.id.buscarProductos);
-        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
-            @Override
-            public boolean onQueryTextSubmit(String s) {
-                adapter.filtrar(s);
-                return true;
-            }
-
-            @Override
-            public boolean onQueryTextChange(String s) {
-                adapter.filtrar(s);
-                return true;
-            }
-        });
+    @Override
+    protected void onResume() {
+        super.onResume();
+        idArr.clear();
+        nombreArr.clear();
+        precioArr.clear();
+        stockArr.clear();
+        descripcionArr.clear();
+        rutasArr.clear();
+        storeDataInArrays();
+        if (customAdapter != null) {
+            customAdapter.notifyDataSetChanged();
+        }
     }
 }

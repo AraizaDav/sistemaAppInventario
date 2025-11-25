@@ -4,14 +4,9 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ImageView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -30,7 +25,6 @@ public class UserView extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_user_view);
-
         rv_main = findViewById(R.id.rvMain);
 
         dbProductos = new DbProductos(UserView.this);
@@ -42,8 +36,7 @@ public class UserView extends AppCompatActivity {
         rutasArr = new ArrayList<>();
 
         storeDataInArrays();
-
-        customAdapter = new CustomAdapter(UserView.this, idArr, nombreArr, precioArr, stockArr, descripcionArr, rutasArr);
+        customAdapter = new CustomAdapter(UserView.this, idArr, nombreArr, precioArr, stockArr, descripcionArr, rutasArr, false);
         rv_main.setAdapter(customAdapter);
         rv_main.setLayoutManager(new LinearLayoutManager(UserView.this));
 
