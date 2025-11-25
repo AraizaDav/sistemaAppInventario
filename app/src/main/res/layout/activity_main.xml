@@ -24,6 +24,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="52dp"
         android:text="Vista usuario"
-        app:layout_constraintTop_toBottomOf="@+id/btnCrear"
-        tools:layout_editor_absoluteX="139dp" />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btnCrear" />
 </androidx.constraintlayout.widget.ConstraintLayout>
