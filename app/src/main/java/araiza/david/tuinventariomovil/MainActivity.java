@@ -34,8 +34,8 @@ Button btnCrear, btnVusuario, btnCrear2;
         btnVusuario.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(MainActivity.this, UserView.class);
-                startActivity(intent);
+                Intent vistaUsuario = new Intent(MainActivity.this, UserView.class);
+                startActivity(vistaUsuario);
             }
         });
 
