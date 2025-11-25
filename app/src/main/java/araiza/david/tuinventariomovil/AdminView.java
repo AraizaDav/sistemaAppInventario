@@ -2,6 +2,8 @@ package araiza.david.tuinventariomovil;
 
 import android.database.Cursor;
 import android.os.Bundle;
+import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -17,6 +19,7 @@ public class AdminView extends AppCompatActivity {
     RecyclerView recyclerView;
     DbProductos dbProductos;
     ArrayList<String> idArr, nombreArr, precioArr, stockArr, descripcionArr, rutasArr;
+    ImageButton btnAtrasAdmin;
     CustomAdapter customAdapter;
 
 
@@ -26,6 +29,7 @@ public class AdminView extends AppCompatActivity {
         setContentView(R.layout.activity_admin_view);
 
         recyclerView = findViewById(R.id.listaProductos);
+        btnAtrasAdmin = findViewById(R.id.btnAtrasAdmin);
 
         dbProductos = new DbProductos(this);
         idArr = new ArrayList<>();
@@ -41,6 +45,10 @@ public class AdminView extends AppCompatActivity {
 
         recyclerView.setAdapter(customAdapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
+
+        btnAtrasAdmin.setOnClickListener(v -> {
+            finish();
+        });
     }
 
     // Método para traer datos de la BD
