@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
 
@@ -19,6 +19,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.TuInventarioMovil"
         tools:targetApi="31">
+        <activity
+            android:name=".AdminView"
+            android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -32,17 +35,14 @@
 
         <activity
             android:name=".FormCrearProducto"
-            android:exported="false" >
-        </activity>
-
-        <activity android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:exported="false"></activity>
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
             android:screenOrientation="portrait"
-            tools:replace="screenOrientation"/>
-
+            tools:replace="screenOrientation" />
         <activity
             android:name=".UserView"
             android:exported="false" />
-
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -52,7 +52,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
     </application>
 
 </manifest>
