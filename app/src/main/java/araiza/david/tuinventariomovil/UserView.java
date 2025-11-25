@@ -1,7 +1,9 @@
 package araiza.david.tuinventariomovil;
 
+import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ImageView;
 import android.widget.Toast;
 
@@ -20,10 +22,9 @@ import araiza.david.tuinventariomovil.db.DbProductos;
 
 public class UserView extends AppCompatActivity {
     RecyclerView rv_main;
-    ArrayList<String> idArr, nombreArr, precioArr, stockArr, descripcionArr;
+    ArrayList<String> idArr, nombreArr, precioArr, stockArr, descripcionArr, rutasArr;
     DbProductos dbProductos;
     CustomAdapter customAdapter;
-    ImageView ivProduct1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,23 +33,48 @@ public class UserView extends AppCompatActivity {
 
         rv_main = findViewById(R.id.rvMain);
 
-        // 1. Inicializar la Base de Datos y los ArrayLists
         dbProductos = new DbProductos(UserView.this);
         idArr = new ArrayList<>();
         nombreArr = new ArrayList<>();
         precioArr = new ArrayList<>();
         stockArr = new ArrayList<>();
         descripcionArr = new ArrayList<>();
-
+        rutasArr = new ArrayList<>();
 
         storeDataInArrays();
 
-        customAdapter = new CustomAdapter(UserView.this, idArr, nombreArr, precioArr, stockArr, descripcionArr);
+        customAdapter = new CustomAdapter(UserView.this, idArr, nombreArr, precioArr, stockArr, descripcionArr, rutasArr);
         rv_main.setAdapter(customAdapter);
         rv_main.setLayoutManager(new LinearLayoutManager(UserView.this));
 
-        ivProduct1 = findViewById(R.id.ivProduct1);
-        // ...
+        loadDataInBackground();
+    }
+
+    void loadDataInBackground() {
+        Toast.makeText(this, "Espera...", Toast.LENGTH_SHORT).show();
+
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                idArr.clear();
+                nombreArr.clear();
+                precioArr.clear();
+                stockArr.clear();
+                descripcionArr.clear();
+                rutasArr.clear();
+
+                storeDataInArrays();
+
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (customAdapter != null) {
+                            customAdapter.notifyDataSetChanged();
+                        }
+                    }
+                });
+            }
+        }).start();
     }
     void storeDataInArrays(){
         Cursor cursor = dbProductos.readAllData();
@@ -56,14 +82,18 @@ public class UserView extends AppCompatActivity {
         if(cursor == null || cursor.getCount() == 0){
             Toast.makeText(this, "No hay productos.", Toast.LENGTH_SHORT).show();
         } else{
+            int contador = 0;
             while (cursor.moveToNext()){
                 idArr.add(cursor.getString(0));
-                nombreArr.add("Producto: "+cursor.getString(1));
-                precioArr.add("Precio: "+cursor.getString(2));
+                nombreArr.add(cursor.getString(1));
+                precioArr.add("$ "+cursor.getString(2));
                 stockArr.add("Cantidad: "+cursor.getString(3));
-                descripcionArr.add("Descripción: "+cursor.getString(4)); // descripcion
+                descripcionArr.add(cursor.getString(4));
+                rutasArr.add(cursor.getString(6));
+                contador ++;
             }
         }
+
         if (cursor != null) {
             cursor.close();
         }
@@ -72,14 +102,11 @@ public class UserView extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        idArr.clear();
-        nombreArr.clear();
-        precioArr.clear();
-        stockArr.clear();
-        descripcionArr.clear();
-        storeDataInArrays();
-        if (customAdapter != null) {
-            customAdapter.notifyDataSetChanged();
-        }
+        loadDataInBackground();
+    }
+
+    public void backLogin(View view){
+        Intent intent = new Intent(this, MainActivity.class);
+        startActivity(intent);
     }
 }
