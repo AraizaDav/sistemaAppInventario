@@ -96,7 +96,6 @@
                 android:id="@+id/layoutStock"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:textColorHint="@color/white"
                 android:layout_marginTop="16dp"
                 android:hint="Stock"
                 android:textColorHint="@color/white"
@@ -136,8 +135,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:hint="Código de Barras"
-                app:endIconMode="custom"
                 android:textColorHint="@color/white"
+                app:endIconMode="custom"
                 app:endIconDrawable="@drawable/barcode_scan_svgrepo_com"
                 app:endIconContentDescription="Escanear"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -148,7 +147,6 @@
                     android:id="@+id/txtCodeBarras"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColorHint="@color/white"
                     android:inputType="text" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -159,10 +157,8 @@
                 android:layout_marginTop="32dp"
                 android:layout_marginEnd="8dp"
                 android:text="Cancelar"
-
                 app:backgroundTint="#D32F2F"
                 android:textColor="#FFFFFF"
-
                 app:layout_constraintEnd_toStartOf="@+id/btnCrearProducto"
                 app:layout_constraintHorizontal_weight="1"
                 app:layout_constraintStart_toStartOf="parent"
