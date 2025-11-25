@@ -7,12 +7,13 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
-
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.RecyclerView;
-
 import java.util.ArrayList;
 import java.util.List;
+
+import androidx.recyclerview.widget.DiffUtil;
 
 public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.ProductoViewHolder> {
 
@@ -35,36 +36,11 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
 
     @Override
     public void onBindViewHolder(@NonNull ProductoViewHolder holder, int position) {
-
         Producto producto = listaProductos.get(position);
-
         holder.tvNombre.setText(producto.getNombre());
         holder.tvPrecio.setText("Precio: $" + producto.getPrecio());
         holder.tvStock.setText("Stock: " + producto.getStock());
         holder.tvDescripcion.setText(producto.getDescripcion());
-
-        // BOTÓN ELIMINAR
-        holder.btnEliminar.setOnClickListener(v -> {
-
-            new androidx.appcompat.app.AlertDialog.Builder(context)
-                    .setTitle("Eliminar producto")
-                    .setMessage("¿Estás seguro de que deseas eliminar este producto?")
-                    .setPositiveButton("Sí, eliminar", (dialog, which) -> {
-
-                        listaProductos.remove(position);
-                        notifyItemRemoved(position);
-                        notifyDataSetChanged();
-
-                        Toast.makeText(context, "Producto eliminado", Toast.LENGTH_SHORT).show();
-                    })
-                    .setNegativeButton("Cancelar", (dialog, which) -> dialog.dismiss())
-                    .show();
-        });
-
-        // BOTÓN EDITAR
-        holder.btnEditar.setOnClickListener(v -> {
-            Toast.makeText(context, "Editar: " + producto.getNombre(), Toast.LENGTH_SHORT).show();
-        });
     }
 
     @Override
@@ -87,7 +63,7 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
         notifyDataSetChanged();
     }
 
-    public static class ProductoViewHolder extends RecyclerView.ViewHolder {
+    public class ProductoViewHolder extends RecyclerView.ViewHolder {
 
         TextView tvNombre, tvPrecio, tvStock, tvDescripcion;
         Button btnEditar, btnEliminar;
@@ -102,6 +78,38 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
 
             btnEditar = itemView.findViewById(R.id.btnEditar);
             btnEliminar = itemView.findViewById(R.id.btnEliminar);
+
+            btnEliminar.setOnClickListener(v -> {
+                int position = getAdapterPosition();
+                if (position != RecyclerView.NO_POSITION) {
+                    new AlertDialog.Builder(context)
+                            .setTitle("Eliminar producto")
+                            .setMessage("¿Estás seguro de que deseas eliminar este producto?")
+                            .setPositiveButton("Sí, eliminar", (dialog, which) -> {
+                                listaProductos.remove(position);
+                                notifyItemRemoved(position);
+                                notifyItemRangeChanged(position, listaProductos.size());
+                                Toast.makeText(context, "Producto eliminado", Toast.LENGTH_SHORT).show();
+                            })
+                            .setNegativeButton("Cancelar", (dialog, which) -> dialog.dismiss())
+                            .show();
+                }
+            });
+
+            btnEditar.setOnClickListener(v -> {
+                int position = getAdapterPosition();
+                if (position != RecyclerView.NO_POSITION) {
+                    Producto producto = listaProductos.get(position);
+                    Toast.makeText(context, "Editar: " + producto.getNombre(), Toast.LENGTH_SHORT).show();
+                }
+            });
         }
+    }
+
+    public void actualizarLista(List<Producto> nuevaLista) {
+        DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new ProductoDiffCallback(this.listaProductos, nuevaLista));
+        this.listaProductos.clear();
+        this.listaProductos.addAll(nuevaLista);
+        diffResult.dispatchUpdatesTo(this); // ¡Magia! Solo actualiza lo necesario
     }
 }

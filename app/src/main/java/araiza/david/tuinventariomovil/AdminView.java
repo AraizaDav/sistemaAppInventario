@@ -1,16 +1,16 @@
 package araiza.david.tuinventariomovil;
 
+import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-
 import java.util.ArrayList;
-
 import araiza.david.tuinventariomovil.db.CustomAdapter;
 import araiza.david.tuinventariomovil.db.DbProductos;
 
@@ -20,8 +20,8 @@ public class AdminView extends AppCompatActivity {
     DbProductos dbProductos;
     ArrayList<String> idArr, nombreArr, precioArr, stockArr, descripcionArr, rutasArr;
     ImageButton btnAtrasAdmin;
+    Button btnAgregarProducto;
     CustomAdapter customAdapter;
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,6 +30,7 @@ public class AdminView extends AppCompatActivity {
 
         recyclerView = findViewById(R.id.listaProductos);
         btnAtrasAdmin = findViewById(R.id.btnAtrasAdmin);
+        btnAgregarProducto = findViewById(R.id.btnAgregarProducto);
 
         dbProductos = new DbProductos(this);
         idArr = new ArrayList<>();
@@ -44,14 +45,20 @@ public class AdminView extends AppCompatActivity {
         customAdapter = new CustomAdapter(this, idArr, nombreArr, precioArr, stockArr, descripcionArr, rutasArr, true);
 
         recyclerView.setAdapter(customAdapter);
+        recyclerView.setHasFixedSize(true);
+        recyclerView.setItemViewCacheSize(20);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        btnAtrasAdmin.setOnClickListener(v -> {
-            finish();
+        btnAtrasAdmin.setOnClickListener(v -> finish());
+
+        btnAgregarProducto.setOnClickListener(v -> {
+            Intent intent = new Intent(AdminView.this, FormCrearProducto.class);
+            startActivity(intent);
+
         });
+
     }
 
-    // Método para traer datos de la BD
     void storeDataInArrays(){
         Cursor cursor = dbProductos.readAllData();
         if(cursor.getCount() == 0){
@@ -68,18 +75,17 @@ public class AdminView extends AppCompatActivity {
         }
     }
 
-
     @Override
     protected void onResume() {
         super.onResume();
-        idArr.clear();
-        nombreArr.clear();
-        precioArr.clear();
-        stockArr.clear();
-        descripcionArr.clear();
-        rutasArr.clear();
-        storeDataInArrays();
         if (customAdapter != null) {
+            idArr.clear();
+            nombreArr.clear();
+            precioArr.clear();
+            stockArr.clear();
+            descripcionArr.clear();
+            rutasArr.clear();
+            storeDataInArrays();
             customAdapter.notifyDataSetChanged();
         }
     }
