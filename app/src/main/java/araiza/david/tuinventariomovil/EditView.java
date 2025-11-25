@@ -10,6 +10,7 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.Toast;
 
@@ -31,6 +32,7 @@ public class EditView extends AppCompatActivity {
 
     EditText txtNombre, txtPrecio, txtStock, txtDescripcion;
     ImageView imagenProducto;
+    ImageButton btnAtrasEditar;
     Button btnGuardarCambios, btnEliminar;
     String idProducto;
     DbProductos dbProductos;
@@ -48,6 +50,7 @@ public class EditView extends AppCompatActivity {
         txtPrecio = findViewById(R.id.txtPrecio);
         txtStock = findViewById(R.id.txtStock);
         txtDescripcion = findViewById(R.id.txtDescripcion);
+        btnAtrasEditar = findViewById(R.id.btnAtrasEditar);
 
         btnGuardarCambios = findViewById(R.id.btnEditarProducto);
         btnGuardarCambios.setText("Actualizar");
@@ -128,6 +131,10 @@ public class EditView extends AppCompatActivity {
                         dialogInterface.dismiss();
                     })
                     .show();
+        });
+
+        btnAtrasEditar.setOnClickListener(v -> {
+            finish();
         });
     }
 

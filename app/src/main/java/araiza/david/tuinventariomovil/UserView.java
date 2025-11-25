@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageButton;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -15,9 +16,12 @@ import java.util.ArrayList;
 import araiza.david.tuinventariomovil.db.CustomAdapter;
 import araiza.david.tuinventariomovil.db.DbProductos;
 
+
 public class UserView extends AppCompatActivity {
     RecyclerView rv_main;
     ArrayList<String> idArr, nombreArr, precioArr, stockArr, descripcionArr, rutasArr;
+
+    ImageButton btnAtrasUser;
     DbProductos dbProductos;
     CustomAdapter customAdapter;
 
@@ -26,6 +30,7 @@ public class UserView extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_user_view);
         rv_main = findViewById(R.id.rvMain);
+        btnAtrasUser = findViewById(R.id.btnAtrasUser);
 
         dbProductos = new DbProductos(UserView.this);
         idArr = new ArrayList<>();
@@ -41,6 +46,12 @@ public class UserView extends AppCompatActivity {
         rv_main.setLayoutManager(new LinearLayoutManager(UserView.this));
 
         loadDataInBackground();
+
+        btnAtrasUser.setOnClickListener(v -> {
+            finish();
+        });
+
+
     }
 
     void loadDataInBackground() {
