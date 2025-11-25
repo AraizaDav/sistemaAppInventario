@@ -12,8 +12,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 public class MainActivity extends AppCompatActivity {
-    Button btnCrear;
-    Button btnVusuario;
+
 
 
     @Override
@@ -21,26 +20,15 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        btnCrear = findViewById(R.id.btnCrear);
-        btnVusuario = findViewById(R.id.btnVusuario);
-
-        btnCrear.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent IraCrear = new Intent(MainActivity.this, FormCrearProducto.class);
-                startActivity(IraCrear);
-            }
-        });
-
-        btnVusuario.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MainActivity.this, UserView.class);
-                startActivity(intent);
-            }
-        });
-
 
 
     }
+
+
+
+}
+
+
+
+
 }
