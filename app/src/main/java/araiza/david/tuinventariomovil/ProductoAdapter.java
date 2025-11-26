@@ -5,15 +5,22 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.DiffUtil;
+
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
+import com.bumptech.glide.load.DecodeFormat;
+import com.bumptech.glide.request.RequestOptions;
+
 import java.util.ArrayList;
 import java.util.List;
-
-import androidx.recyclerview.widget.DiffUtil;
 
 public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.ProductoViewHolder> {
 
@@ -41,6 +48,17 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
         holder.tvPrecio.setText("Precio: $" + producto.getPrecio());
         holder.tvStock.setText("Stock: " + producto.getStock());
         holder.tvDescripcion.setText(producto.getDescripcion());
+
+        Glide.with(context)
+                .asBitmap()
+                .load(producto.getRutaImagen())
+                .apply(new RequestOptions()
+                        .format(DecodeFormat.PREFER_RGB_565)
+                        .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
+                        .override(250, 250)
+                        .centerCrop())
+                .thumbnail(0.1f)
+                .into(holder.imgProducto);
     }
 
     @Override
@@ -65,12 +83,14 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
 
     public class ProductoViewHolder extends RecyclerView.ViewHolder {
 
+        ImageView imgProducto;
         TextView tvNombre, tvPrecio, tvStock, tvDescripcion;
         Button btnEditar, btnEliminar;
 
         public ProductoViewHolder(@NonNull View itemView) {
             super(itemView);
 
+            imgProducto = itemView.findViewById(R.id.imgProducto);
             tvNombre = itemView.findViewById(R.id.tvNombreProducto);
             tvPrecio = itemView.findViewById(R.id.tvPrecioProducto);
             tvStock = itemView.findViewById(R.id.tvStockProducto);
@@ -110,6 +130,6 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
         DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new ProductoDiffCallback(this.listaProductos, nuevaLista));
         this.listaProductos.clear();
         this.listaProductos.addAll(nuevaLista);
-        diffResult.dispatchUpdatesTo(this); // ¡Magia! Solo actualiza lo necesario
+        diffResult.dispatchUpdatesTo(this);
     }
 }
