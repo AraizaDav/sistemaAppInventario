@@ -2,51 +2,55 @@ package araiza.david.tuinventariomovil;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
+import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+
+import com.google.android.material.textfield.TextInputEditText;
 
 public class MainActivity extends AppCompatActivity {
-Button btnCrear, btnVusuario, btnCrear2;
+
+    TextInputEditText txtUsuario, txtPassword;
+    Button btnIngresar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        btnCrear = findViewById(R.id.btnCrear);
-        btnVusuario = findViewById(R.id.btnVusuario);
-        btnCrear2 = findViewById(R.id.btnCrear2);
+        txtUsuario = findViewById(R.id.txtUsuarioLogin);
+        txtPassword = findViewById(R.id.txtPasswordLogin);
+        btnIngresar = findViewById(R.id.btnIngresar);
 
-        btnCrear.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent IraCrear = new Intent(MainActivity.this, FormCrearProducto.class);
-                startActivity(IraCrear);
-            }
-        });
+        btnIngresar.setOnClickListener(v -> validarLogin());
+    }
 
-        btnVusuario.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent vistaUsuario = new Intent(MainActivity.this, UserView.class);
-                startActivity(vistaUsuario);
-            }
-        });
+    private void validarLogin() {
+        String usuario = txtUsuario.getText().toString().trim();
+        String password = txtPassword.getText().toString().trim();
 
-        btnCrear2.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MainActivity.this, AdminView.class);
-                startActivity(intent);
-            }
-        });
+        if (usuario.isEmpty() || password.isEmpty()) {
+            Toast.makeText(this, "Por favor ingrese usuario y contraseña", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (usuario.equals("admin") && password.equals("admin1234")) {
+            Toast.makeText(this, "Bienvenido Administrador", Toast.LENGTH_SHORT).show();
+
+            Intent intent = new Intent(MainActivity.this, AdminView.class);
+            startActivity(intent);
+        }
 
 
+        else if (usuario.equals("user") && password.equals("user1234")) {
+            Toast.makeText(this, "Bienvenido Usuario", Toast.LENGTH_SHORT).show();
+
+            Intent intent = new Intent(MainActivity.this, UserView.class);
+            startActivity(intent);
+        }
+        else {
+            Toast.makeText(this, "Usuario o contraseña incorrectos", Toast.LENGTH_SHORT).show();
+        }
     }
 }

@@ -42,10 +42,10 @@ public class DbHelper extends SQLiteOpenHelper {
 
         // 3. Insertar los dos usuarios por defecto automáticamente
         // Usuario Admin (usuario: admin, pass: 1234)
-        sqLiteDatabase.execSQL("INSERT INTO " + TABLE_USUARIOS + " (usuario, password, rol) VALUES ('admin', '1234', 'Admin')");
+        sqLiteDatabase.execSQL("INSERT INTO " + TABLE_USUARIOS + " (usuario, password, rol) VALUES ('admin', 'admin1234', 'Admin')");
 
         // Usuario Normal (usuario: user, pass: 1234)
-        sqLiteDatabase.execSQL("INSERT INTO " + TABLE_USUARIOS + " (usuario, password, rol) VALUES ('user', '1234', 'Usuario')");
+        sqLiteDatabase.execSQL("INSERT INTO " + TABLE_USUARIOS + " (usuario, password, rol) VALUES ('user', 'usuario1234', 'Usuario')");
     }
 
     @Override
