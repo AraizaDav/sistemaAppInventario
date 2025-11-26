@@ -39,7 +39,7 @@ public class AdminView extends AppCompatActivity {
         listaProductos = new ArrayList<>();
 
         // Configuración del RecyclerView
-        productoAdapter = new ProductoAdapter(this, listaProductos);
+        productoAdapter = new ProductoAdapter(this, listaProductos, true);
         recyclerView.setAdapter(productoAdapter);
         recyclerView.setHasFixedSize(true);
         recyclerView.setItemViewCacheSize(20);
@@ -52,7 +52,7 @@ public class AdminView extends AppCompatActivity {
         btnAtrasAdmin.setOnClickListener(v -> finish());
 
         btnAgregar.setOnClickListener(v -> {
-            Intent intent = new Intent(AdminView.this, FormCrearProducto.class); // Pon aquí el nombre de tu activity de agregar
+            Intent intent = new Intent(AdminView.this, FormCrearProducto.class);
             startActivity(intent);
         });
 

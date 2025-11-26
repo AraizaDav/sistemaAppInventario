@@ -27,11 +27,14 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
     private Context context;
     private List<Producto> listaProductos;
     private List<Producto> listaOriginal;
+    private boolean esAdmin; // <--- 1. NUEVA VARIABLE
 
-    public ProductoAdapter(Context context, List<Producto> listaProductos) {
+    // 2. CONSTRUCTOR ACTUALIZADO (Ahora recibe 'esAdmin')
+    public ProductoAdapter(Context context, List<Producto> listaProductos, boolean esAdmin) {
         this.context = context;
         this.listaProductos = listaProductos;
         this.listaOriginal = new ArrayList<>(listaProductos);
+        this.esAdmin = esAdmin; // Guardamos el estado
     }
 
     @NonNull
@@ -48,6 +51,15 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
         holder.tvPrecio.setText("Precio: $" + producto.getPrecio());
         holder.tvStock.setText("Stock: " + producto.getStock());
         holder.tvDescripcion.setText(producto.getDescripcion());
+
+        // 3. LÓGICA PARA OCULTAR BOTONES
+        if (esAdmin) {
+            holder.btnEditar.setVisibility(View.VISIBLE);
+            holder.btnEliminar.setVisibility(View.VISIBLE);
+        } else {
+            holder.btnEditar.setVisibility(View.GONE);   // GONE hace que desaparezca y no ocupe espacio
+            holder.btnEliminar.setVisibility(View.GONE);
+        }
 
         Glide.with(context)
                 .asBitmap()
@@ -81,6 +93,17 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
         notifyDataSetChanged();
     }
 
+    public void actualizarLista(List<Producto> nuevaLista) {
+        DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new ProductoDiffCallback(this.listaProductos, nuevaLista));
+        this.listaProductos.clear();
+        this.listaProductos.addAll(nuevaLista);
+        // IMPORTANTE: Actualizar también la lista original para que el buscador funcione
+        this.listaOriginal.clear();
+        this.listaOriginal.addAll(nuevaLista);
+
+        diffResult.dispatchUpdatesTo(this);
+    }
+
     public class ProductoViewHolder extends RecyclerView.ViewHolder {
 
         ImageView imgProducto;
@@ -99,6 +122,7 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
             btnEditar = itemView.findViewById(R.id.btnEditar);
             btnEliminar = itemView.findViewById(R.id.btnEliminar);
 
+            // Los listeners solo funcionan si los botones son visibles, así que no hay riesgo aquí
             btnEliminar.setOnClickListener(v -> {
                 int position = getAdapterPosition();
                 if (position != RecyclerView.NO_POSITION) {
@@ -124,12 +148,5 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
                 }
             });
         }
-    }
-
-    public void actualizarLista(List<Producto> nuevaLista) {
-        DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new ProductoDiffCallback(this.listaProductos, nuevaLista));
-        this.listaProductos.clear();
-        this.listaProductos.addAll(nuevaLista);
-        diffResult.dispatchUpdatesTo(this);
     }
 }

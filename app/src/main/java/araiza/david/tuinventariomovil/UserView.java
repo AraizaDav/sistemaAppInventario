@@ -29,7 +29,7 @@ public class UserView extends AppCompatActivity {
         dbProductos = new DbProductos(this);
         listaProductos = new ArrayList<>();
 
-        productoAdapter = new ProductoAdapter(this, listaProductos);
+        productoAdapter = new ProductoAdapter(this, listaProductos, false);
         rv_main.setAdapter(productoAdapter);
         rv_main.setLayoutManager(new LinearLayoutManager(this));
         rv_main.setHasFixedSize(true);
