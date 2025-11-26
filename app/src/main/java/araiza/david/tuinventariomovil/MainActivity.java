@@ -26,10 +26,10 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        btnLogin = findViewById(R.id.btnLogin);
+        btnLogin = findViewById(R.id.btnIngresar);
         // NOTA: Asegúrate que el ID en tu XML sea R.id.etUsuario, si no, usa R.id.etUser
-        etUsuario = findViewById(R.id.etUsuario);
-        etPassword = findViewById(R.id.etPassword);
+        etUsuario = findViewById(R.id.txtUsuarioLogin);
+        etPassword = findViewById(R.id.txtPasswordLogin);
 
         // Inicializar la base de datos
         dbHelper = new DbHelper(this);
@@ -72,12 +72,12 @@ public class MainActivity extends AppCompatActivity {
             // 1. Decisión de vista
             if (rol.equals("Admin")) {
                 // Ir a la vista del Administrador
-                Intent intent = new Intent(MainActivity.this, AdminActivity.class);
+                Intent intent = new Intent(MainActivity.this, AdminView.class);
                 startActivity(intent);
                 finish();
             } else if (rol.equals("Usuario")) {
                 // Ir a la vista del Usuario normal
-                Intent intent = new Intent(MainActivity.this, UsuarioActivity.class);
+                Intent intent = new Intent(MainActivity.this, UserView.class);
                 startActivity(intent);
                 finish();
             }
