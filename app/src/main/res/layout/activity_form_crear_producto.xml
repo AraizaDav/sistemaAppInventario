@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".FormCrearProducto">
+    android:background="?android:attr/colorBackground">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -15,7 +13,6 @@
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:textColor="@color/white"
             android:layout_height="wrap_content"
             android:padding="16dp">
 
@@ -26,22 +23,22 @@
                 android:padding="10dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Regresar"
-                app:layout_constraintBottom_toBottomOf="@+id/tvTitulo"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:srcCompat="@drawable/arrow_ios_back_svgrepo_com"
-                app:tint="?attr/colorOnSurface"
+                app:tint="?attr/colorOnBackground"
                 android:scaleType="fitCenter"/>
 
             <TextView
                 android:id="@+id/tvTitulo"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="Crear Producto"
-                android:textColor="@color/white"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:text="CREAR PRODUCTO"
+                android:textColor="?attr/colorOnBackground"
+                android:textSize="20sp"
                 android:textStyle="bold"
-                android:textSize="22sp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
@@ -49,12 +46,15 @@
             <ImageButton
                 android:id="@+id/imagenProducto"
                 android:layout_width="150dp"
-                android:layout_height="130dp"
-                android:layout_marginTop="20dp"
-                android:background="@android:color/transparent"
-                android:scaleType="fitCenter"
+                android:layout_height="150dp"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_search"
+                android:backgroundTint="?attr/colorSurface"
+                android:padding="4dp"
+                android:scaleType="centerCrop"
                 android:contentDescription="Foto del producto"
                 app:srcCompat="@drawable/outline_add_a_photo_24"
+                app:tint="?attr/colorOnSurface"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/tvTitulo" />
@@ -63,19 +63,24 @@
                 android:id="@+id/layoutNombre"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="32dp"
                 android:hint="Nombre del Producto"
-                android:textColorHint="@color/white"
+                android:textColorHint="?android:attr/textColorSecondary"
+                app:boxBackgroundColor="?attr/colorSurface"
+                app:boxStrokeColor="@color/blue_brand"
+                app:hintTextColor="@color/blue_brand"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusTopStart="12dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/imagenProducto">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/txtNombre"
-                    android:textColor="@color/white"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="textCapSentences" />
+                    android:inputType="textCapSentences"
+                    android:textColor="?attr/colorOnSurface" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -84,7 +89,12 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:hint="Precio ($)"
-                android:textColorHint="@color/white"
+                android:textColorHint="?android:attr/textColorSecondary"
+                app:boxBackgroundColor="?attr/colorSurface"
+                app:boxStrokeColor="@color/blue_brand"
+                app:hintTextColor="@color/blue_brand"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusTopStart="12dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/layoutNombre">
@@ -93,7 +103,8 @@
                     android:id="@+id/txtPrecio"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal" />
+                    android:inputType="numberDecimal"
+                    android:textColor="?attr/colorOnSurface" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -102,17 +113,22 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:hint="Stock"
-                android:textColorHint="@color/white"
+                android:textColorHint="?android:attr/textColorSecondary"
+                app:boxBackgroundColor="?attr/colorSurface"
+                app:boxStrokeColor="@color/blue_brand"
+                app:hintTextColor="@color/blue_brand"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusTopStart="12dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/layoutPrecio">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/txtStock"
-                    android:textColor="@color/white"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="number" />
+                    android:inputType="number"
+                    android:textColor="?attr/colorOnSurface" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -121,7 +137,12 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:hint="Descripción"
-                android:textColorHint="@color/white"
+                android:textColorHint="?android:attr/textColorSecondary"
+                app:boxBackgroundColor="?attr/colorSurface"
+                app:boxStrokeColor="@color/blue_brand"
+                app:hintTextColor="@color/blue_brand"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusTopStart="12dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/layoutStock">
@@ -130,9 +151,9 @@
                     android:id="@+id/txtDescripcion"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/white"
                     android:inputType="textMultiLine"
-                    android:maxLines="3"/>
+                    android:maxLines="3"
+                    android:textColor="?attr/colorOnSurface"/>
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -141,10 +162,15 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:hint="Código de Barras"
-                android:textColorHint="@color/white"
+                android:textColorHint="?android:attr/textColorSecondary"
+                app:boxBackgroundColor="?attr/colorSurface"
+                app:boxStrokeColor="@color/blue_brand"
+                app:hintTextColor="@color/blue_brand"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusTopStart="12dp"
                 app:endIconMode="custom"
                 app:endIconDrawable="@drawable/barcode_scan_svgrepo_com"
-                app:endIconContentDescription="Escanear"
+                app:endIconTint="?attr/colorOnSurface"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/layoutDescripcion">
@@ -152,9 +178,9 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/txtCodeBarras"
                     android:layout_width="match_parent"
-                    android:textColor="@color/white"
                     android:layout_height="wrap_content"
-                    android:inputType="text" />
+                    android:inputType="text"
+                    android:textColor="?attr/colorOnSurface" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <Button
@@ -164,8 +190,8 @@
                 android:layout_marginTop="32dp"
                 android:layout_marginEnd="8dp"
                 android:text="Cancelar"
-                app:backgroundTint="#D32F2F"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/white"
+                app:backgroundTint="@color/red_error"
                 app:layout_constraintEnd_toStartOf="@+id/btnCrearProducto"
                 app:layout_constraintHorizontal_weight="1"
                 app:layout_constraintStart_toStartOf="parent"
@@ -178,6 +204,8 @@
                 android:layout_marginTop="32dp"
                 android:layout_marginStart="8dp"
                 android:text="Crear"
+                android:textColor="@color/white"
+                app:backgroundTint="@color/blue_brand"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHorizontal_weight="1"
                 app:layout_constraintStart_toEndOf="@+id/btnCancelarCrear"

@@ -1,10 +1,12 @@
 package araiza.david.tuinventariomovil;
 
+import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
 import android.widget.ImageButton;
-import android.widget.SearchView; // <--- Importante: Widget nativo
+import android.widget.SearchView;
 import android.widget.Toast;
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -15,25 +17,28 @@ import araiza.david.tuinventariomovil.db.DbProductos;
 public class UserView extends AppCompatActivity {
 
     RecyclerView rv_main;
-    ImageButton btnAtrasUser;
-    SearchView searchView; // <--- Declarar variable
+    ImageButton btnCerrarSesion; // Asumiendo ImageButton en tu XML
+    SearchView searchView;
     DbProductos dbProductos;
     ProductoAdapter productoAdapter;
     List<Producto> listaProductos;
+    SessionManager sessionManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_user_view);
 
+        sessionManager = new SessionManager(this);
+
         rv_main = findViewById(R.id.rvMain);
-        btnAtrasUser = findViewById(R.id.btnAtrasUser);
-        searchView = findViewById(R.id.buscarProductosUser); // <--- Vincular ID
+        // Asegúrate de usar el ID correcto de tu XML (ej: btnAtrasUser)
+        btnCerrarSesion = findViewById(R.id.btnAtrasUser);
+        searchView = findViewById(R.id.buscarProductosUser);
 
         dbProductos = new DbProductos(this);
         listaProductos = new ArrayList<>();
 
-        // Adapter configurado como USUARIO (false)
         productoAdapter = new ProductoAdapter(this, listaProductos, false);
 
         rv_main.setAdapter(productoAdapter);
@@ -43,22 +48,31 @@ public class UserView extends AppCompatActivity {
 
         loadDataInBackground();
 
-        btnAtrasUser.setOnClickListener(v -> finish());
+        // --- LÓGICA CERRAR SESIÓN ---
+        btnCerrarSesion.setOnClickListener(v -> {
+            sessionManager.logoutUser();
+            Intent intent = new Intent(UserView.this, MainActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+        });
 
-        // --- LÓGICA DEL BUSCADOR ---
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
-            public boolean onQueryTextSubmit(String query) {
-                return false;
-            }
+            public boolean onQueryTextSubmit(String query) { return false; }
 
             @Override
             public boolean onQueryTextChange(String newText) {
-                // Llamamos al método filtrar que ya tienes en el Adapter
-                if (productoAdapter != null) {
-                    productoAdapter.filtrar(newText);
-                }
+                if (productoAdapter != null) productoAdapter.filtrar(newText);
                 return true;
+            }
+        });
+
+        // --- BOTÓN FÍSICO (Minimizar) ---
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                moveTaskToBack(true);
             }
         });
     }
@@ -76,9 +90,9 @@ public class UserView extends AppCompatActivity {
                         double precio = Double.parseDouble(cursor.getString(2));
                         int stock = Integer.parseInt(cursor.getString(3));
                         String descripcion = cursor.getString(4);
+                        String codigo = cursor.getString(5);
                         String ruta = cursor.getString(6);
-
-                        tempList.add(new Producto(id, nombre, precio, stock, descripcion, ruta));
+                        tempList.add(new Producto(id, nombre, precio, stock, descripcion, codigo, ruta));
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
@@ -87,12 +101,11 @@ public class UserView extends AppCompatActivity {
             }
 
             runOnUiThread(() -> {
-                if (isFinishing()) return;
-
-                if (tempList.isEmpty()) {
-                    Toast.makeText(UserView.this, "No hay productos.", Toast.LENGTH_SHORT).show();
-                } else {
+                if (!isFinishing() && !isDestroyed()) {
                     productoAdapter.actualizarLista(tempList);
+                    if (tempList.isEmpty()) {
+                        Toast.makeText(UserView.this, "No hay productos.", Toast.LENGTH_SHORT).show();
+                    }
                 }
             });
         }).start();

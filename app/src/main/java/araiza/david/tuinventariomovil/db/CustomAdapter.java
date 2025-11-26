@@ -85,10 +85,10 @@ public class CustomAdapter extends RecyclerView.Adapter<CustomAdapter.MyViewHold
         public MyViewHolder(@NonNull View itemView) {
             super(itemView);
             product_name_txt = itemView.findViewById(R.id.tvNombreProducto);
-            product_price_txt = itemView.findViewById(R.id.tvPrecio);
-            product_stock_txt = itemView.findViewById(R.id.tvStock);
-            product_description_txt = itemView.findViewById(R.id.tvDescripcion);
-            product_image = itemView.findViewById(R.id.ivProduct1);
+            product_price_txt = itemView.findViewById(R.id.tvPrecioProducto);
+            product_stock_txt = itemView.findViewById(R.id.tvStockProducto);
+            product_description_txt = itemView.findViewById(R.id.tvDescripcionProducto);
+            product_image = itemView.findViewById(R.id.imgProducto);
 
 
             if (esModoAdmin) {

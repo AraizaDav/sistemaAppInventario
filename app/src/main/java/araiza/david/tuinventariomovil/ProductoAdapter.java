@@ -1,6 +1,7 @@
 package araiza.david.tuinventariomovil;
 
 import android.content.Context;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -8,7 +9,6 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.content.Intent;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -28,14 +28,13 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
     private Context context;
     private List<Producto> listaProductos;
     private List<Producto> listaOriginal;
-    private boolean esAdmin; // <--- 1. NUEVA VARIABLE
+    private boolean esAdmin;
 
-    // 2. CONSTRUCTOR ACTUALIZADO (Ahora recibe 'esAdmin')
     public ProductoAdapter(Context context, List<Producto> listaProductos, boolean esAdmin) {
         this.context = context;
         this.listaProductos = listaProductos;
         this.listaOriginal = new ArrayList<>(listaProductos);
-        this.esAdmin = esAdmin; // Guardamos el estado
+        this.esAdmin = esAdmin;
     }
 
     @NonNull
@@ -51,14 +50,17 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
         holder.tvNombre.setText(producto.getNombre());
         holder.tvPrecio.setText("Precio: $" + producto.getPrecio());
         holder.tvStock.setText("Stock: " + producto.getStock());
+
+        // MOSTRAR CÓDIGO
+        holder.tvCodigo.setText("Cod: " + producto.getCodigo());
+
         holder.tvDescripcion.setText(producto.getDescripcion());
 
-        // 3. LÓGICA PARA OCULTAR BOTONES
         if (esAdmin) {
             holder.btnEditar.setVisibility(View.VISIBLE);
             holder.btnEliminar.setVisibility(View.VISIBLE);
         } else {
-            holder.btnEditar.setVisibility(View.GONE);   // GONE hace que desaparezca y no ocupe espacio
+            holder.btnEditar.setVisibility(View.GONE);
             holder.btnEliminar.setVisibility(View.GONE);
         }
 
@@ -80,13 +82,19 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
     }
 
     public void filtrar(String texto) {
+        if (listaOriginal.isEmpty()) {
+            return;
+        }
+
         listaProductos.clear();
         if (texto.isEmpty()) {
             listaProductos.addAll(listaOriginal);
         } else {
             texto = texto.toLowerCase();
             for (Producto producto : listaOriginal) {
-                if (producto.getNombre().toLowerCase().contains(texto)) {
+                // FILTRO ACTUALIZADO: Busca por nombre O por código
+                if (producto.getNombre().toLowerCase().contains(texto) ||
+                        producto.getCodigo().toLowerCase().contains(texto)) {
                     listaProductos.add(producto);
                 }
             }
@@ -98,17 +106,15 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
         DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new ProductoDiffCallback(this.listaProductos, nuevaLista));
         this.listaProductos.clear();
         this.listaProductos.addAll(nuevaLista);
-        // IMPORTANTE: Actualizar también la lista original para que el buscador funcione
         this.listaOriginal.clear();
         this.listaOriginal.addAll(nuevaLista);
-
         diffResult.dispatchUpdatesTo(this);
     }
 
     public class ProductoViewHolder extends RecyclerView.ViewHolder {
 
         ImageView imgProducto;
-        TextView tvNombre, tvPrecio, tvStock, tvDescripcion;
+        TextView tvNombre, tvPrecio, tvStock, tvDescripcion, tvCodigo; // <-- Nuevo
         Button btnEditar, btnEliminar;
 
         public ProductoViewHolder(@NonNull View itemView) {
@@ -118,25 +124,26 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
             tvNombre = itemView.findViewById(R.id.tvNombreProducto);
             tvPrecio = itemView.findViewById(R.id.tvPrecioProducto);
             tvStock = itemView.findViewById(R.id.tvStockProducto);
+            tvCodigo = itemView.findViewById(R.id.tvCodigoProducto); // <-- Vincular
             tvDescripcion = itemView.findViewById(R.id.tvDescripcionProducto);
 
             btnEditar = itemView.findViewById(R.id.btnEditar);
             btnEliminar = itemView.findViewById(R.id.btnEliminar);
 
-            // Los listeners solo funcionan si los botones son visibles, así que no hay riesgo aquí
             btnEliminar.setOnClickListener(v -> {
                 int position = getAdapterPosition();
                 if (position != RecyclerView.NO_POSITION) {
                     new AlertDialog.Builder(context)
                             .setTitle("Eliminar producto")
-                            .setMessage("¿Estás seguro de que deseas eliminar este producto?")
-                            .setPositiveButton("Sí, eliminar", (dialog, which) -> {
+                            .setMessage("¿Estás seguro?")
+                            .setPositiveButton("Sí", (dialog, which) -> {
                                 listaProductos.remove(position);
                                 notifyItemRemoved(position);
                                 notifyItemRangeChanged(position, listaProductos.size());
-                                Toast.makeText(context, "Producto eliminado", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, "Eliminado (Visualmente)", Toast.LENGTH_SHORT).show();
                             })
-                            .setNegativeButton("Cancelar", (dialog, which) -> dialog.dismiss()).show();
+                            .setNegativeButton("Cancelar", null)
+                            .show();
                 }
             });
 
@@ -144,13 +151,8 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
                 int position = getAdapterPosition();
                 if (position != RecyclerView.NO_POSITION) {
                     Producto producto = listaProductos.get(position);
-
                     Intent intent = new Intent(context, EditView.class);
-
                     intent.putExtra("ID_ENVIADO", producto.getId());
-
-                    intent.putExtra("nombre", producto.getNombre());
-
                     context.startActivity(intent);
                 }
             });

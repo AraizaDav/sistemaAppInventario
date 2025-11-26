@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
-    android:padding="32dp"
-    tools:context=".MainActivity">
+    android:background="?android:attr/colorBackground"
+    android:padding="32dp">
 
     <TextView
         android:id="@+id/tvBienvenida"
@@ -15,7 +13,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="64dp"
         android:text="Bienvenido"
-        android:textColor="#FFFFFF"
+        android:textColor="?attr/colorOnBackground"
         android:textSize="32sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
@@ -27,8 +25,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="Inicia sesión"
-        android:textColor="#AAAAAA"
+        android:text="Inicia sesión para continuar"
+        android:textColor="?android:attr/textColorSecondary"
         android:textSize="16sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -40,14 +38,14 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="64dp"
         android:hint="Usuario"
-        android:textColorHint="#CCCCCC"
-        app:boxBackgroundColor="#1E1E1E"
-        app:boxStrokeColor="#FFFFFF"
-        app:hintTextColor="#FFFFFF"
-        app:boxCornerRadiusTopEnd="8dp"
-        app:boxCornerRadiusTopStart="8dp"
+        android:textColorHint="?android:attr/textColorSecondary"
+        app:boxBackgroundColor="?attr/colorSurface"
+        app:boxStrokeColor="@color/blue_brand"
+        app:hintTextColor="@color/blue_brand"
+        app:boxCornerRadiusTopEnd="12dp"
+        app:boxCornerRadiusTopStart="12dp"
         app:startIconDrawable="@android:drawable/ic_menu_myplaces"
-        app:startIconTint="#FFFFFF"
+        app:startIconTint="?attr/colorOnSurface"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tvSubtitulo">
@@ -57,7 +55,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="text"
-            android:textColor="#FFFFFF" />
+            android:textColor="?attr/colorOnSurface" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
@@ -66,16 +64,16 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         android:hint="Contraseña"
-        android:textColorHint="#CCCCCC"
-        app:boxBackgroundColor="#1E1E1E"
-        app:boxStrokeColor="#FFFFFF"
-        app:hintTextColor="#FFFFFF"
-        app:boxCornerRadiusTopEnd="8dp"
-        app:boxCornerRadiusTopStart="8dp"
+        android:textColorHint="?android:attr/textColorSecondary"
+        app:boxBackgroundColor="?attr/colorSurface"
+        app:boxStrokeColor="@color/blue_brand"
+        app:hintTextColor="@color/blue_brand"
+        app:boxCornerRadiusTopEnd="12dp"
+        app:boxCornerRadiusTopStart="12dp"
         app:endIconMode="password_toggle"
-        app:endIconTint="#FFFFFF"
+        app:endIconTint="?attr/colorOnSurface"
         app:startIconDrawable="@android:drawable/ic_lock_idle_lock"
-        app:startIconTint="#FFFFFF"
+        app:startIconTint="?attr/colorOnSurface"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/layoutUsuario">
@@ -85,7 +83,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="textPassword"
-            android:textColor="#FFFFFF" />
+            android:textColor="?attr/colorOnSurface" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <Button
@@ -93,13 +91,12 @@
         android:layout_width="match_parent"
         android:layout_height="60dp"
         android:layout_marginTop="48dp"
-        android:backgroundTint="#333333"
+        android:backgroundTint="@color/blue_brand"
         android:text="INGRESAR"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/white"
         android:textSize="16sp"
         android:textStyle="bold"
-        app:strokeColor="#FFFFFF"
-        app:strokeWidth="1dp"
+        app:cornerRadius="12dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/layoutPassword" />

@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-    <color name="background">#0B2E59</color>
-    <color name="card">#A0C55F</color>
-    <color name="nombreProducto">#0B2E59</color>
-    <color name="precioProducto">#0B2E59</color>
-    <color name="fondoView">#F0EFF5</color>
-    <color name="btns">#0D6759</color>
+    <color name="blue_brand">#1976D2</color>
+    <color name="blue_dark">#0D47A1</color>
+    <color name="red_error">#D32F2F</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+
+    <color name="background_light">#E3F2FD</color> <color name="surface_light">#FFFFFF</color>     <color name="text_primary_light">#0D47A1</color> <color name="text_secondary_light">#546E7A</color>
+
+    <color name="background_dark">#0D1B2A</color>   <color name="surface_dark">#1B263B</color>      <color name="text_primary_dark">#E0E0E0</color> <color name="text_secondary_dark">#A0A0A0</color>
+
+    <color name="btns">#1976D2</color>
+    <color name="fondoView">#E3F2FD</color>
 </resources>
