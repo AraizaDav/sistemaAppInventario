@@ -8,6 +8,7 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.content.Intent;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -135,8 +136,7 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
                                 notifyItemRangeChanged(position, listaProductos.size());
                                 Toast.makeText(context, "Producto eliminado", Toast.LENGTH_SHORT).show();
                             })
-                            .setNegativeButton("Cancelar", (dialog, which) -> dialog.dismiss())
-                            .show();
+                            .setNegativeButton("Cancelar", (dialog, which) -> dialog.dismiss()).show();
                 }
             });
 
@@ -144,7 +144,14 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
                 int position = getAdapterPosition();
                 if (position != RecyclerView.NO_POSITION) {
                     Producto producto = listaProductos.get(position);
-                    Toast.makeText(context, "Editar: " + producto.getNombre(), Toast.LENGTH_SHORT).show();
+
+                    Intent intent = new Intent(context, EditView.class);
+
+                    intent.putExtra("ID_ENVIADO", producto.getId());
+
+                    intent.putExtra("nombre", producto.getNombre());
+
+                    context.startActivity(intent);
                 }
             });
         }

@@ -20,6 +20,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
+
+import com.bumptech.glide.Glide; // IMPORTANTE: Usamos Glide aquí también
+
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
@@ -33,9 +36,13 @@ public class EditView extends AppCompatActivity {
     ImageView imagenProducto;
     ImageButton btnAtrasEditar;
     Button btnGuardarCambios, btnEliminar;
+
     String idProducto;
     DbProductos dbProductos;
-    String rutaImagenNueva = null;
+
+    String rutaImagenNueva = null; // Foto nueva (si la toma)
+    String rutaImagenActualDB = null; // Foto que ya tenía (respaldo)
+
     Uri uriFotoCamara = null;
     String currentPhotoPathCamara;
 
@@ -79,7 +86,7 @@ public class EditView extends AppCompatActivity {
             String descripcion = txtDescripcion.getText().toString().trim();
 
             if (nombre.isEmpty() || precioTexto.isEmpty() || stockTexto.isEmpty()) {
-                Toast.makeText(this, "Llena los campos obligatorios (Nombre, Precio, Stock)", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Llena los campos obligatorios", Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -87,13 +94,22 @@ public class EditView extends AppCompatActivity {
                 Float precioNum = Float.parseFloat(precioTexto);
                 Integer stockNum = Integer.parseInt(stockTexto);
 
+                // LÓGICA DE PROTECCIÓN DE IMAGEN
+                // Si el usuario NO tomó foto nueva (null), usamos la que ya tenía en la BD.
+                String rutaFinalParaGuardar;
+                if (rutaImagenNueva != null) {
+                    rutaFinalParaGuardar = rutaImagenNueva; // Tomó foto nueva
+                } else {
+                    rutaFinalParaGuardar = rutaImagenActualDB; // Mantenemos la vieja
+                }
+
                 boolean correcto = dbProductos.editarProducto(
                         idProducto,
                         nombre,
                         precioNum,
                         stockNum,
                         descripcion,
-                        rutaImagenNueva
+                        rutaFinalParaGuardar // Enviamos la ruta correcta
                 );
 
                 if (correcto) {
@@ -110,63 +126,50 @@ public class EditView extends AppCompatActivity {
 
         // 3. BOTÓN ELIMINAR
         btnEliminar.setOnClickListener(v -> {
-            AlertDialog.Builder builder = new AlertDialog.Builder(EditView.this);
-            builder.setMessage("¿Deseas eliminar este producto?")
-                    .setPositiveButton("SÍ", (dialogInterface, i) -> {
+            new AlertDialog.Builder(EditView.this)
+                    .setTitle("Eliminar Definitivamente")
+                    .setMessage("¿Deseas eliminar este producto?")
+                    .setPositiveButton("SÍ, ELIMINAR", (dialogInterface, i) -> {
 
+                        // Opcional: Borrar foto física para no llenar el celular de basura
+                        // borrarFotoFisicaSiExiste(idProducto);
 
-                        borrarFotoFisicaSiExiste(idProducto);
-
-                        // 2. Borrar de la Base de Datos
                         if (dbProductos.eliminarProducto(idProducto)) {
                             Toast.makeText(EditView.this, "Se eliminó correctamente", Toast.LENGTH_SHORT).show();
-                            finish(); // Cierra y regresa a la lista
+                            finish();
                         } else {
                             Toast.makeText(EditView.this, "Error al eliminar", Toast.LENGTH_SHORT).show();
                         }
                     })
-                    .setNegativeButton("NO", (dialogInterface, i) -> {
-                        // No hace nada, solo cierra el diálogo
-                        dialogInterface.dismiss();
-                    })
+                    .setNegativeButton("NO", (dialog, i) -> dialog.dismiss())
                     .show();
         });
 
-        btnAtrasEditar.setOnClickListener(v -> {
-            finish();
-        });
+        btnAtrasEditar.setOnClickListener(v -> finish());
     }
 
     private void llenarDatos(String id) {
         Cursor cursor = dbProductos.obtenerProductoPorId(id);
-        if (cursor.getCount() == 0) {
-            Toast.makeText(this, "No se encontraron datos", Toast.LENGTH_SHORT).show();
+        if (cursor != null && cursor.moveToFirst()) {
+            txtNombre.setText(cursor.getString(1));
+            txtPrecio.setText(cursor.getString(2));
+            txtStock.setText(cursor.getString(3));
+            txtDescripcion.setText(cursor.getString(4));
+
+            // Guardamos la ruta actual en la variable de respaldo
+            rutaImagenActualDB = cursor.getString(6);
+
+            // Cargamos la imagen con GLIDE (Más rápido y seguro)
+            Glide.with(this)
+                    .load(rutaImagenActualDB)
+                    .placeholder(android.R.drawable.ic_menu_camera) // Imagen mientras carga
+                    .error(android.R.drawable.ic_menu_camera) // Imagen si falla o es null
+                    .into(imagenProducto);
+
+            cursor.close();
         } else {
-            if (cursor.moveToFirst()) {
-                txtNombre.setText(cursor.getString(1));
-                txtPrecio.setText(cursor.getString(2));
-                txtStock.setText(cursor.getString(3));
-                txtDescripcion.setText(cursor.getString(4));
-
-                String rutaImagenActualDB = cursor.getString(6);
-
-                if (rutaImagenActualDB != null && !rutaImagenActualDB.isEmpty()) {
-                    try {
-                        File imgFile = new File(rutaImagenActualDB);
-                        if(imgFile.exists()){
-                            imagenProducto.setImageURI(Uri.fromFile(imgFile));
-                        } else {
-                            imagenProducto.setImageResource(android.R.drawable.ic_menu_camera);
-                        }
-                    } catch (Exception e) {
-                        imagenProducto.setImageResource(android.R.drawable.ic_menu_camera);
-                    }
-                } else {
-                    imagenProducto.setImageResource(android.R.drawable.ic_menu_camera);
-                }
-            }
+            Toast.makeText(this, "No se encontraron datos", Toast.LENGTH_SHORT).show();
         }
-        cursor.close();
     }
 
     private void mostrarDialogoOpciones() {
@@ -196,7 +199,7 @@ public class EditView extends AppCompatActivity {
             try {
                 archivoFoto = crearArchivoImagen();
             } catch (IOException ex) {
-                Toast.makeText(this, "Error archivo", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Error creando archivo", Toast.LENGTH_SHORT).show();
             }
             if (archivoFoto != null) {
                 uriFotoCamara = FileProvider.getUriForFile(this,
@@ -227,7 +230,8 @@ public class EditView extends AppCompatActivity {
             new ActivityResultContracts.StartActivityForResult(),
             result -> {
                 if (result.getResultCode() == RESULT_OK) {
-                    imagenProducto.setImageURI(uriFotoCamara);
+                    // Actualizamos la vista con Glide
+                    Glide.with(this).load(currentPhotoPathCamara).into(imagenProducto);
                     rutaImagenNueva = currentPhotoPathCamara;
                 }
             }
@@ -240,7 +244,8 @@ public class EditView extends AppCompatActivity {
                     Uri uriSeleccionada = result.getData().getData();
                     String rutaLocal = copiarImagenAGaleriaLocal(uriSeleccionada);
                     if (rutaLocal != null) {
-                        imagenProducto.setImageURI(Uri.fromFile(new File(rutaLocal)));
+                        // Actualizamos la vista con Glide
+                        Glide.with(this).load(rutaLocal).into(imagenProducto);
                         rutaImagenNueva = rutaLocal;
                     }
                 }
@@ -271,26 +276,7 @@ public class EditView extends AppCompatActivity {
 
         } catch (IOException e) {
             e.printStackTrace();
-            Toast.makeText(this, "Error al guardar imagen localmente", Toast.LENGTH_SHORT).show();
             return null;
         }
-    }
-
-    private void borrarFotoFisicaSiExiste(String id) {
-
-        Cursor cursor = dbProductos.obtenerProductoPorId(id);
-        if (cursor.moveToFirst()) {
-            String rutaImagen = cursor.getString(6);
-            if (rutaImagen != null && !rutaImagen.isEmpty()) {
-                File archivo = new File(rutaImagen);
-                if (archivo.exists()) {
-                    boolean borrado = archivo.delete();
-                    if(borrado){
-
-                    }
-                }
-            }
-        }
-        cursor.close();
     }
 }
