@@ -51,11 +51,10 @@ public class AdminView extends AppCompatActivity {
         // Botón Atrás
         btnAtrasAdmin.setOnClickListener(v -> finish());
 
-        // Botón Agregar (Te faltaba ponerle acción)
-        // btnAgregar.setOnClickListener(v -> {
-        //     Intent intent = new Intent(AdminView.this, AgregarActivity.class); // Pon aquí el nombre de tu activity de agregar
-        //     startActivity(intent);
-        // });
+        btnAgregar.setOnClickListener(v -> {
+            Intent intent = new Intent(AdminView.this, FormCrearProducto.class); // Pon aquí el nombre de tu activity de agregar
+            startActivity(intent);
+        });
 
         // Listener para el buscador
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
