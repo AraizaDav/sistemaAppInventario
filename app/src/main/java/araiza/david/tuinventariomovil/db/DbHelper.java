@@ -9,20 +9,21 @@ import androidx.annotation.Nullable;
 
 public class DbHelper extends SQLiteOpenHelper {
 
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 2; // Importante: Subimos la versión a 2 para que se actualice
     private static final String DATABASE_NOMBRE = "productos.db";
-    public static final String TABLE_PRODUCTOS = "T_PRODUCTOS";
 
+    // Nombres de las tablas
+    public static final String TABLE_PRODUCTOS = "T_PRODUCTOS";
     public static final String TABLE_USUARIOS = "T_USUARIOS";
+
     public DbHelper(@Nullable Context context){
         super(context, DATABASE_NOMBRE, null, DATABASE_VERSION);
     }
 
     @Override
     public void onCreate(SQLiteDatabase sqLiteDatabase){
-       //'REAL' en lugar de FLOAT (Es el estándar de SQLite para decimales)
-        // 'UNIQUE' al código de barras (No puede haber 2 productos con el mismo código)
 
+        // 1. Crear Tabla Productos (Tu código original)
         sqLiteDatabase.execSQL("CREATE TABLE " + TABLE_PRODUCTOS + "(" +
                 "id INTEGER PRIMARY KEY AUTOINCREMENT," +
                 "nombre TEXT NOT NULL," +
@@ -32,30 +33,30 @@ public class DbHelper extends SQLiteOpenHelper {
                 "codigo TEXT NOT NULL UNIQUE," +
                 "imagen TEXT)");
 
-        // 2. Crear Tabla Usuarios
+        // 2. Crear Tabla Usuarios (Nueva funcionalidad)
         sqLiteDatabase.execSQL("CREATE TABLE " + TABLE_USUARIOS + "(" +
                 "id INTEGER PRIMARY KEY AUTOINCREMENT," +
                 "usuario TEXT NOT NULL UNIQUE," +
                 "password TEXT NOT NULL," +
-                "rol TEXT NOT NULL)");
+                "rol TEXT NOT NULL)"); // El campo 'rol' nos dirá si es Admin o Usuario
 
-// 3. Insertar los usuarios por defecto (Admin y User)
-        sqLiteDatabase.execSQL("INSERT INTO " + TABLE_USUARIOS + " (usuario, password, rol) VALUES ('admin', '1234', 'Admin')");
-        sqLiteDatabase.execSQL("INSERT INTO " + TABLE_USUARIOS + " (usuario, password, rol) VALUES ('user', '1234', 'Usuario')");
+        // 3. Insertar los dos usuarios por defecto automáticamente
+        // Usuario Admin (usuario: admin, pass: 1234)
+        sqLiteDatabase.execSQL("INSERT INTO " + TABLE_USUARIOS + " (usuario, password, rol) VALUES ('admin', 'admin1234', 'Admin')");
+
+        // Usuario Normal (usuario: user, pass: 1234)
+        sqLiteDatabase.execSQL("INSERT INTO " + TABLE_USUARIOS + " (usuario, password, rol) VALUES ('user', 'usuario1234', 'Usuario')");
     }
-
-
-
 
     @Override
     public void onUpgrade(SQLiteDatabase sqLiteDatabase, int oldVersion, int newVersion){
-
+        // Si la base de datos cambia de versión, borramos y creamos de nuevo
         sqLiteDatabase.execSQL("DROP TABLE IF EXISTS " + TABLE_PRODUCTOS);
         sqLiteDatabase.execSQL("DROP TABLE IF EXISTS " + TABLE_USUARIOS);
         onCreate(sqLiteDatabase);
-
     }
 
+    // Tu método original para productos
     public Cursor readAllData(){
         String query = "SELECT * FROM "+TABLE_PRODUCTOS;
         SQLiteDatabase db = this.getReadableDatabase();
@@ -67,19 +68,24 @@ public class DbHelper extends SQLiteOpenHelper {
         return cursor;
     }
 
-    // Método para validar si el usuario existe
+    // --- NUEVO MÉTODO PARA LOGIN ---
+    // Retorna el ROL del usuario si las credenciales son correctas, o null si fallan
     public String validarLogin(String usuario, String password) {
         SQLiteDatabase db = this.getReadableDatabase();
         String rolEncontrado = null;
 
-        // Buscamos el rol donde coincidan usuario y contraseña
-        Cursor cursor = db.rawQuery("SELECT rol FROM " + TABLE_USUARIOS + " WHERE usuario=? AND password=?", new String[]{usuario, password});
+        // Consulta segura para evitar inyecciones SQL
+        String query = "SELECT rol FROM " + TABLE_USUARIOS + " WHERE usuario = ? AND password = ?";
+        String[] selectionArgs = {usuario, password};
 
-        if (cursor.moveToFirst()) {
-            rolEncontrado = cursor.getString(0); // Tomamos el rol
+        Cursor cursor = db.rawQuery(query, selectionArgs);
+
+        if (cursor != null && cursor.moveToFirst()) {
+            // Si encontró un registro, obtenemos el rol (columna 0 porque solo pedimos 'rol')
+            rolEncontrado = cursor.getString(0);
+            cursor.close();
         }
 
-        cursor.close(); // Cerramos para liberar memoria
         return rolEncontrado;
     }
 }

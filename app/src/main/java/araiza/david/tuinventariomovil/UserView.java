@@ -2,28 +2,24 @@ package araiza.david.tuinventariomovil;
 
 import android.database.Cursor;
 import android.os.Bundle;
-import android.widget.ImageView;
+import android.widget.ImageButton;
+import android.widget.SearchView; // <--- Importante: Widget nativo
 import android.widget.Toast;
-
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-
 import java.util.ArrayList;
-
-import araiza.david.tuinventariomovil.db.CustomAdapter;
+import java.util.List;
 import araiza.david.tuinventariomovil.db.DbProductos;
 
 public class UserView extends AppCompatActivity {
+
     RecyclerView rv_main;
-    ArrayList<String> idArr, nombreArr, precioArr, stockArr, descripcionArr;
+    ImageButton btnAtrasUser;
+    SearchView searchView; // <--- Declarar variable
     DbProductos dbProductos;
-    CustomAdapter customAdapter;
-    ImageView ivProduct1;
+    ProductoAdapter productoAdapter;
+    List<Producto> listaProductos;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -31,55 +27,80 @@ public class UserView extends AppCompatActivity {
         setContentView(R.layout.activity_user_view);
 
         rv_main = findViewById(R.id.rvMain);
+        btnAtrasUser = findViewById(R.id.btnAtrasUser);
+        searchView = findViewById(R.id.buscarProductosUser); // <--- Vincular ID
 
-        // 1. Inicializar la Base de Datos y los ArrayLists
-        dbProductos = new DbProductos(UserView.this);
-        idArr = new ArrayList<>();
-        nombreArr = new ArrayList<>();
-        precioArr = new ArrayList<>();
-        stockArr = new ArrayList<>();
-        descripcionArr = new ArrayList<>();
+        dbProductos = new DbProductos(this);
+        listaProductos = new ArrayList<>();
 
+        // Adapter configurado como USUARIO (false)
+        productoAdapter = new ProductoAdapter(this, listaProductos, false);
 
-        storeDataInArrays();
+        rv_main.setAdapter(productoAdapter);
+        rv_main.setLayoutManager(new LinearLayoutManager(this));
+        rv_main.setHasFixedSize(true);
+        rv_main.setItemViewCacheSize(20);
 
-        customAdapter = new CustomAdapter(UserView.this, idArr, nombreArr, precioArr, stockArr, descripcionArr);
-        rv_main.setAdapter(customAdapter);
-        rv_main.setLayoutManager(new LinearLayoutManager(UserView.this));
+        loadDataInBackground();
 
-        ivProduct1 = findViewById(R.id.ivProduct1);
-        // ...
-    }
-    void storeDataInArrays(){
-        Cursor cursor = dbProductos.readAllData();
+        btnAtrasUser.setOnClickListener(v -> finish());
 
-        if(cursor == null || cursor.getCount() == 0){
-            Toast.makeText(this, "No hay productos.", Toast.LENGTH_SHORT).show();
-        } else{
-            while (cursor.moveToNext()){
-                idArr.add(cursor.getString(0));
-                nombreArr.add("Producto: "+cursor.getString(1));
-                precioArr.add("Precio: "+cursor.getString(2));
-                stockArr.add("Cantidad: "+cursor.getString(3));
-                descripcionArr.add("Descripción: "+cursor.getString(4)); // descripcion
+        // --- LÓGICA DEL BUSCADOR ---
+        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                return false;
             }
-        }
-        if (cursor != null) {
-            cursor.close();
-        }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                // Llamamos al método filtrar que ya tienes en el Adapter
+                if (productoAdapter != null) {
+                    productoAdapter.filtrar(newText);
+                }
+                return true;
+            }
+        });
+    }
+
+    void loadDataInBackground() {
+        new Thread(() -> {
+            Cursor cursor = dbProductos.readAllData();
+            List<Producto> tempList = new ArrayList<>();
+
+            if (cursor != null && cursor.getCount() > 0) {
+                while (cursor.moveToNext()) {
+                    try {
+                        String id = cursor.getString(0);
+                        String nombre = cursor.getString(1);
+                        double precio = Double.parseDouble(cursor.getString(2));
+                        int stock = Integer.parseInt(cursor.getString(3));
+                        String descripcion = cursor.getString(4);
+                        String ruta = cursor.getString(6);
+
+                        tempList.add(new Producto(id, nombre, precio, stock, descripcion, ruta));
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                }
+                cursor.close();
+            }
+
+            runOnUiThread(() -> {
+                if (isFinishing()) return;
+
+                if (tempList.isEmpty()) {
+                    Toast.makeText(UserView.this, "No hay productos.", Toast.LENGTH_SHORT).show();
+                } else {
+                    productoAdapter.actualizarLista(tempList);
+                }
+            });
+        }).start();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        idArr.clear();
-        nombreArr.clear();
-        precioArr.clear();
-        stockArr.clear();
-        descripcionArr.clear();
-        storeDataInArrays();
-        if (customAdapter != null) {
-            customAdapter.notifyDataSetChanged();
-        }
+        loadDataInBackground();
     }
 }

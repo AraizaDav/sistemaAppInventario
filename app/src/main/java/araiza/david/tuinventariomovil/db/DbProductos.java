@@ -56,5 +56,38 @@ public class DbProductos extends DbHelper {
         return existe;
     }
 
+    public Cursor obtenerProductoPorId(String id) {
+        DbHelper dbHelper = new DbHelper(context);
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        return db.rawQuery("SELECT * FROM " + TABLE_PRODUCTOS + " WHERE id = ?", new String[]{id});
+    }
+
+    // 2. Método para Actualizar
+    public boolean editarProducto(String id, String nombre, Float precio, Integer stock, String descripcion, String nuevaRutaImagen) {
+        DbHelper dbHelper = new DbHelper(context);
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+        values.put("nombre", nombre);
+        values.put("precio", precio);
+        values.put("stock", stock);
+        values.put("descripcion", descripcion);
+
+        if (nuevaRutaImagen != null) {
+            values.put("imagen", nuevaRutaImagen);
+        }
+        int filasAfectadas = db.update(TABLE_PRODUCTOS, values, "id = ?", new String[]{id});
+        return filasAfectadas > 0;
+    }
+
+
+    public boolean eliminarProducto(String id) {
+        DbHelper dbHelper = new DbHelper(context);
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+
+        long result = db.delete(TABLE_PRODUCTOS, "id = ?", new String[]{id});
+
+        return result > 0;
+    }
 
 }

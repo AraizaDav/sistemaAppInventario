@@ -72,7 +72,7 @@ public class MainActivity extends AppCompatActivity {
             // 1. Decisión de vista
             if (rol.equals("Admin")) {
                 // Ir a la vista del Administrador
-                Intent intent = new Intent(MainActivity.this, AdminActivity .class);
+                Intent intent = new Intent(MainActivity.this, AdminActivity.class);
                 startActivity(intent);
                 finish();
             } else if (rol.equals("Usuario")) {
@@ -85,5 +85,5 @@ public class MainActivity extends AppCompatActivity {
             // Credenciales incorrectas
             Toast.makeText(this, "Usuario o contraseña incorrectos", Toast.LENGTH_SHORT).show();
         }
-    }
-}
+    } // Cierre del método ValidarCredenciales
+} // Cierre de la clase MainActivity

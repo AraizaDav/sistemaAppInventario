@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
@@ -7,145 +8,181 @@
     android:layout_height="match_parent"
     tools:context=".FormCrearProducto">
 
-    <!-- Título -->
-    <TextView
-        android:id="@+id/textView8"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Crear Producto"
-        android:textSize="22sp"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="20dp"/>
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
-    <!-- Imagen -->
-    <ImageButton
-        android:id="@+id/imagenProducto"
-        android:layout_width="150dp"
-        android:layout_height="130dp"
-        android:background="@color/zxing_transparent"
-        android:scaleType="fitCenter"
-        app:srcCompat="@drawable/outline_add_a_photo_24"
-        app:layout_constraintTop_toBottomOf="@id/textView8"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="20dp"/>
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:textColor="@color/white"
+            android:layout_height="wrap_content"
+            android:padding="16dp">
 
-    <!-- Nombre -->
+            <ImageButton
+                android:id="@+id/btnAtrasUser"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="10dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Regresar"
+                app:layout_constraintBottom_toBottomOf="@+id/tvTitulo"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:srcCompat="@drawable/arrow_ios_back_svgrepo_com"
+                app:tint="?attr/colorOnSurface"
+                android:scaleType="fitCenter"/>
 
-    <!-- Precio -->
+            <TextView
+                android:id="@+id/tvTitulo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Crear Producto"
+                android:textColor="@color/white"
+                android:textStyle="bold"
+                android:textSize="22sp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Stock -->
+            <ImageButton
+                android:id="@+id/imagenProducto"
+                android:layout_width="150dp"
+                android:layout_height="130dp"
+                android:layout_marginTop="20dp"
+                android:background="@android:color/transparent"
+                android:scaleType="fitCenter"
+                android:contentDescription="Foto del producto"
+                app:srcCompat="@drawable/outline_add_a_photo_24"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/tvTitulo" />
 
-    <!-- Descripción -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutNombre"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:hint="Nombre del Producto"
+                android:textColorHint="@color/white"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/imagenProducto">
 
-    <!-- Código de Barras -->
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/txtNombre"
+                    android:textColor="@color/white"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapSentences" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- Botón escanear -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutPrecio"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:hint="Precio ($)"
+                android:textColorHint="@color/white"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/layoutNombre">
 
-    <!-- Botón Crear -->
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/txtPrecio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="numberDecimal" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-    <EditText
-        android:id="@+id/txtNombre"
-        android:layout_width="280dp"
-        android:layout_height="45dp"
-        android:layout_marginTop="16dp"
-        android:hint="Nombre del Producto"
-        android:inputType="text"
-        android:textAlignment="center"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.488"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/imagenProducto" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutStock"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:hint="Stock"
+                android:textColorHint="@color/white"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/layoutPrecio">
 
-    <EditText
-        android:id="@+id/txtPrecio"
-        android:layout_width="280dp"
-        android:layout_height="45dp"
-        android:layout_marginTop="20dp"
-        android:hint="$00.00"
-        android:inputType="numberDecimal"
-        android:textAlignment="center"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.488"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/txtNombre" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/txtStock"
+                    android:textColor="@color/white"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-    <EditText
-        android:id="@+id/txtStock"
-        android:layout_width="280dp"
-        android:layout_height="45dp"
-        android:layout_marginTop="8dp"
-        android:hint="Stock"
-        android:inputType="number"
-        android:textAlignment="center"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.488"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/txtPrecio" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutDescripcion"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:hint="Descripción"
+                android:textColorHint="@color/white"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/layoutStock">
 
-    <EditText
-        android:id="@+id/txtDescripcion"
-        android:layout_width="280dp"
-        android:layout_height="45dp"
-        android:layout_marginTop="16dp"
-        android:hint="Descripción"
-        android:inputType="text"
-        android:textAlignment="center"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.488"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/txtStock" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/txtDescripcion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/white"
+                    android:inputType="textMultiLine"
+                    android:maxLines="3"/>
+            </com.google.android.material.textfield.TextInputLayout>
 
-    <EditText
-        android:id="@+id/txtCodeBarras"
-        android:layout_width="220dp"
-        android:layout_height="45dp"
-        android:layout_marginStart="64dp"
-        android:layout_marginTop="16dp"
-        android:hint="Código de Barras"
-        android:inputType="text"
-        android:textAlignment="center"
-        app:layout_constraintEnd_toStartOf="@+id/btnEscanear"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/txtDescripcion" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutCodeBarras"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:hint="Código de Barras"
+                android:textColorHint="@color/white"
+                app:endIconMode="custom"
+                app:endIconDrawable="@drawable/barcode_scan_svgrepo_com"
+                app:endIconContentDescription="Escanear"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/layoutDescripcion">
 
-    <ImageButton
-        android:id="@+id/btnEscanear"
-        android:layout_width="45dp"
-        android:layout_height="45dp"
-        android:layout_marginStart="12dp"
-        android:background="@color/zxing_transparent"
-        android:contentDescription="Escanear Código"
-        android:src="@android:drawable/ic_menu_camera"
-        android:tint="#FFFFFF"
-        app:layout_constraintBottom_toBottomOf="@id/txtCodeBarras"
-        app:layout_constraintStart_toEndOf="@id/txtCodeBarras"
-        app:layout_constraintTop_toTopOf="@id/txtCodeBarras"
-        app:layout_constraintVertical_bias="0.0" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/txtCodeBarras"
+                    android:layout_width="match_parent"
+                    android:textColor="@color/white"
+                    android:layout_height="wrap_content"
+                    android:inputType="text" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- Botón Cancelar -->
+            <Button
+                android:id="@+id/btnCancelarCrear"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:layout_marginEnd="8dp"
+                android:text="Cancelar"
+                app:backgroundTint="#D32F2F"
+                android:textColor="#FFFFFF"
+                app:layout_constraintEnd_toStartOf="@+id/btnCrearProducto"
+                app:layout_constraintHorizontal_weight="1"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/layoutCodeBarras" />
 
-    <Button
-        android:id="@+id/btnCrearProducto"
-        android:layout_width="130dp"
-        android:layout_height="50dp"
-        android:layout_marginStart="204dp"
-        android:layout_marginTop="48dp"
-        android:text="Crear"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/txtCodeBarras" />
+            <Button
+                android:id="@+id/btnCrearProducto"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:layout_marginStart="8dp"
+                android:text="Crear"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_weight="1"
+                app:layout_constraintStart_toEndOf="@+id/btnCancelarCrear"
+                app:layout_constraintTop_toBottomOf="@+id/layoutCodeBarras" />
 
-    <Button
-        android:id="@+id/btnCancelarCrear"
-        android:layout_width="130dp"
-        android:layout_height="50dp"
-        android:layout_marginTop="48dp"
-        android:layout_marginEnd="224dp"
-        android:text="Cancelar"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/txtCodeBarras" />
-
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
 </androidx.constraintlayout.widget.ConstraintLayout>
