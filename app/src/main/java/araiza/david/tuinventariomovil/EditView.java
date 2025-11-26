@@ -32,7 +32,7 @@ import araiza.david.tuinventariomovil.db.DbProductos;
 
 public class EditView extends AppCompatActivity {
 
-    EditText txtNombre, txtPrecio, txtStock, txtDescripcion;
+    EditText txtNombre, txtPrecio, txtStock, txtDescripcion, txtCodeBarras;
     ImageView imagenProducto;
     ImageButton btnAtrasEditar;
     Button btnGuardarCambios, btnEliminar;
@@ -51,42 +51,49 @@ public class EditView extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_form_editar_producto);
 
-        // Vinculación
         imagenProducto = findViewById(R.id.imagenProducto);
         txtNombre = findViewById(R.id.txtNombre);
         txtPrecio = findViewById(R.id.txtPrecio);
         txtStock = findViewById(R.id.txtStock);
         txtDescripcion = findViewById(R.id.txtDescripcion);
+        txtCodeBarras = findViewById(R.id.txtCodeBarras);
+
         btnAtrasEditar = findViewById(R.id.btnAtrasUser);
-        btnGuardarCambios = findViewById(R.id.btnEditar);
+        btnGuardarCambios = findViewById(R.id.btnEditarProducto);
         btnEliminar = findViewById(R.id.btnEliminar);
 
-        // Configuración inicial de textos
         btnGuardarCambios.setText("Actualizar");
         btnEliminar.setText("Eliminar");
 
         dbProductos = new DbProductos(this);
 
-        // --- VALIDACIÓN DE ID RECIBIDO ---
         if (getIntent().hasExtra("ID_ENVIADO")) {
             idProducto = getIntent().getStringExtra("ID_ENVIADO");
-            if (idProducto == null || idProducto.isEmpty()) {
-                Toast.makeText(this, "Error: ID de producto inválido", Toast.LENGTH_SHORT).show();
-                finish();
-                return;
-            }
             llenarDatos(idProducto);
         } else {
             Toast.makeText(this, "Error: No se recibió ID", Toast.LENGTH_SHORT).show();
             finish();
-            return;
         }
 
         imagenProducto.setOnClickListener(v -> mostrarDialogoOpciones());
 
         btnGuardarCambios.setOnClickListener(v -> guardarCambios());
 
-        btnEliminar.setOnClickListener(v -> confirmarEliminacion());
+        btnEliminar.setOnClickListener(v -> {
+            new AlertDialog.Builder(EditView.this)
+                    .setTitle("Eliminar Definitivamente")
+                    .setMessage("¿Deseas eliminar este producto?")
+                    .setPositiveButton("SÍ, ELIMINAR", (dialogInterface, i) -> {
+                        if (dbProductos.eliminarProducto(idProducto)) {
+                            Toast.makeText(EditView.this, "Eliminado correctamente", Toast.LENGTH_SHORT).show();
+                            finish();
+                        } else {
+                            Toast.makeText(EditView.this, "Error al eliminar", Toast.LENGTH_SHORT).show();
+                        }
+                    })
+                    .setNegativeButton("Cancelar", null)
+                    .show();
+        });
 
         btnAtrasEditar.setOnClickListener(v -> finish());
     }
@@ -96,9 +103,11 @@ public class EditView extends AppCompatActivity {
         String precioTexto = txtPrecio.getText().toString().trim();
         String stockTexto = txtStock.getText().toString().trim();
         String descripcion = txtDescripcion.getText().toString().trim();
+        // Leemos el código aunque esté deshabilitado (será el original)
+        String codigo = txtCodeBarras.getText().toString().trim();
 
-        if (nombre.isEmpty() || precioTexto.isEmpty() || stockTexto.isEmpty()) {
-            Toast.makeText(this, "El nombre, precio y stock son obligatorios", Toast.LENGTH_SHORT).show();
+        if (nombre.isEmpty() || precioTexto.isEmpty() || stockTexto.isEmpty() || codigo.isEmpty()) {
+            Toast.makeText(this, "Faltan datos", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -106,36 +115,28 @@ public class EditView extends AppCompatActivity {
             Float precioNum = Float.parseFloat(precioTexto);
             Integer stockNum = Integer.parseInt(stockTexto);
 
-            String rutaFinal = (rutaImagenNueva != null) ? rutaImagenNueva : rutaImagenActualDB;
+            String rutaFinalParaGuardar = (rutaImagenNueva != null) ? rutaImagenNueva : rutaImagenActualDB;
 
-            boolean correcto = dbProductos.editarProducto(idProducto, nombre, precioNum, stockNum, descripcion, rutaFinal);
+            boolean correcto = dbProductos.editarProducto(
+                    idProducto,
+                    nombre,
+                    precioNum,
+                    stockNum,
+                    descripcion,
+                    codigo,
+                    rutaFinalParaGuardar
+            );
 
             if (correcto) {
                 Toast.makeText(this, "Producto Actualizado", Toast.LENGTH_SHORT).show();
                 finish();
             } else {
-                Toast.makeText(this, "No se pudo actualizar la base de datos", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Error al actualizar en BD", Toast.LENGTH_SHORT).show();
             }
 
         } catch (NumberFormatException e) {
-            Toast.makeText(this, "Error: Precio o Stock deben ser números válidos", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Precio o Stock inválidos", Toast.LENGTH_SHORT).show();
         }
-    }
-
-    private void confirmarEliminacion() {
-        new AlertDialog.Builder(EditView.this)
-                .setTitle("Eliminar Definitivamente")
-                .setMessage("¿Deseas eliminar este producto del inventario?")
-                .setPositiveButton("SÍ, ELIMINAR", (dialog, i) -> {
-                    if (dbProductos.eliminarProducto(idProducto)) {
-                        Toast.makeText(EditView.this, "Producto eliminado", Toast.LENGTH_SHORT).show();
-                        finish();
-                    } else {
-                        Toast.makeText(EditView.this, "Error al eliminar", Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .setNegativeButton("Cancelar", null)
-                .show();
     }
 
     private void llenarDatos(String id) {
@@ -145,8 +146,9 @@ public class EditView extends AppCompatActivity {
             txtPrecio.setText(cursor.getString(2));
             txtStock.setText(cursor.getString(3));
             txtDescripcion.setText(cursor.getString(4));
+            txtCodeBarras.setText(cursor.getString(5)); // Llenamos el campo (solo lectura)
 
-            rutaImagenActualDB = cursor.getString(6); // Asumiendo que índice 6 es ruta
+            rutaImagenActualDB = cursor.getString(6);
 
             Glide.with(this)
                     .load(rutaImagenActualDB)
@@ -156,17 +158,15 @@ public class EditView extends AppCompatActivity {
 
             cursor.close();
         } else {
-            Toast.makeText(this, "Producto no encontrado en BD", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "No se encontraron datos", Toast.LENGTH_SHORT).show();
             finish();
         }
     }
 
-    // --- MÉTODOS DE CÁMARA E IMAGEN (Sin cambios mayores, solo limpieza) ---
-
+    // ... (Los métodos de cámara/galería siguen igual) ...
     private void mostrarDialogoOpciones() {
         CharSequence[] opciones = {"Tomar Foto", "Galería", "Cancelar"};
-        new AlertDialog.Builder(this)
-                .setTitle("Cambiar Imagen")
+        new AlertDialog.Builder(this).setTitle("Cambiar Imagen")
                 .setItems(opciones, (dialog, item) -> {
                     if (item == 0) abrirCamara();
                     else if (item == 1) abrirGaleria();
@@ -189,7 +189,7 @@ public class EditView extends AppCompatActivity {
                     launcherCamara.launch(intent);
                 }
             } catch (IOException ex) {
-                Toast.makeText(this, "Error al crear archivo de imagen", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Error archivo", Toast.LENGTH_SHORT).show();
             }
         }
     }
@@ -209,47 +209,38 @@ public class EditView extends AppCompatActivity {
     }
 
     ActivityResultLauncher<Intent> launcherCamara = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(),
-            result -> {
+            new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK) {
                     Glide.with(this).load(currentPhotoPathCamara).into(imagenProducto);
                     rutaImagenNueva = currentPhotoPathCamara;
                 }
-            }
-    );
+            });
 
     ActivityResultLauncher<Intent> launcherGaleria = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(),
-            result -> {
+            new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                    Uri uriSeleccionada = result.getData().getData();
-                    String rutaLocal = copiarImagenAGaleriaLocal(uriSeleccionada);
+                    Uri uri = result.getData().getData();
+                    String rutaLocal = copiarImagenAGaleriaLocal(uri);
                     if (rutaLocal != null) {
                         Glide.with(this).load(rutaLocal).into(imagenProducto);
                         rutaImagenNueva = rutaLocal;
                     }
                 }
-            }
-    );
+            });
 
     private String copiarImagenAGaleriaLocal(Uri uriSource) {
         try {
             String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
             File destFile = new File(getFilesDir(), "JPEG_" + timeStamp + ".jpg");
-
-            java.io.InputStream inputStream = getContentResolver().openInputStream(uriSource);
-            java.io.FileOutputStream outputStream = new java.io.FileOutputStream(destFile);
-
-            byte[] buffer = new byte[1024];
-            int length;
-            while ((inputStream != null) && ((length = inputStream.read(buffer)) > 0)) {
-                outputStream.write(buffer, 0, length);
-            }
-            if (inputStream != null) inputStream.close();
-            outputStream.close();
+            java.io.InputStream in = getContentResolver().openInputStream(uriSource);
+            java.io.FileOutputStream out = new java.io.FileOutputStream(destFile);
+            byte[] buf = new byte[1024];
+            int len;
+            while ((in != null) && ((len = in.read(buf)) > 0)) out.write(buf, 0, len);
+            if (in != null) in.close();
+            out.close();
             return destFile.getAbsolutePath();
         } catch (IOException e) {
-            e.printStackTrace();
             return null;
         }
     }
