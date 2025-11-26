@@ -3,6 +3,7 @@ package araiza.david.tuinventariomovil;
 import android.database.Cursor;
 import android.os.Bundle;
 import android.widget.ImageButton;
+import android.widget.SearchView; // <--- Importante: Widget nativo
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -15,6 +16,7 @@ public class UserView extends AppCompatActivity {
 
     RecyclerView rv_main;
     ImageButton btnAtrasUser;
+    SearchView searchView; // <--- Declarar variable
     DbProductos dbProductos;
     ProductoAdapter productoAdapter;
     List<Producto> listaProductos;
@@ -26,10 +28,14 @@ public class UserView extends AppCompatActivity {
 
         rv_main = findViewById(R.id.rvMain);
         btnAtrasUser = findViewById(R.id.btnAtrasUser);
+        searchView = findViewById(R.id.buscarProductosUser); // <--- Vincular ID
+
         dbProductos = new DbProductos(this);
         listaProductos = new ArrayList<>();
 
+        // Adapter configurado como USUARIO (false)
         productoAdapter = new ProductoAdapter(this, listaProductos, false);
+
         rv_main.setAdapter(productoAdapter);
         rv_main.setLayoutManager(new LinearLayoutManager(this));
         rv_main.setHasFixedSize(true);
@@ -38,6 +44,23 @@ public class UserView extends AppCompatActivity {
         loadDataInBackground();
 
         btnAtrasUser.setOnClickListener(v -> finish());
+
+        // --- LÓGICA DEL BUSCADOR ---
+        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                return false;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                // Llamamos al método filtrar que ya tienes en el Adapter
+                if (productoAdapter != null) {
+                    productoAdapter.filtrar(newText);
+                }
+                return true;
+            }
+        });
     }
 
     void loadDataInBackground() {
@@ -56,7 +79,7 @@ public class UserView extends AppCompatActivity {
                         String ruta = cursor.getString(6);
 
                         tempList.add(new Producto(id, nombre, precio, stock, descripcion, ruta));
-                    } catch (NumberFormatException e) {
+                    } catch (Exception e) {
                         e.printStackTrace();
                     }
                 }
@@ -64,6 +87,8 @@ public class UserView extends AppCompatActivity {
             }
 
             runOnUiThread(() -> {
+                if (isFinishing()) return;
+
                 if (tempList.isEmpty()) {
                     Toast.makeText(UserView.this, "No hay productos.", Toast.LENGTH_SHORT).show();
                 } else {
