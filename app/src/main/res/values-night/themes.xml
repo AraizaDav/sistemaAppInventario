@@ -17,7 +17,14 @@
 
         <item name="colorDeTextoSuperior">@color/textoSuperiorDark</item>
 
-        <item name="colorIconosToolbar">@color/white</item>
+
+
+    </style>
+
+    <style name="Theme.TuInventario.ToolbarIcons" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
+        <item name="colorControlNormal">@color/white</item>
+        <item name="android:textColorPrimary">@color/white</item>
+        <item name="titleTextColor">@color/white</item>
     </style>
 
     <style name="Theme.TuInventario.PopupOverlay" parent="ThemeOverlay.AppCompat.DayNight">

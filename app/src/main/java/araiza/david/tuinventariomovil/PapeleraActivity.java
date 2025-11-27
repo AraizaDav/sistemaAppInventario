@@ -37,7 +37,7 @@ public class PapeleraActivity extends AppCompatActivity {
         String rolUsuario = sessionManager.getRol();
         boolean esAdmin = "Admin".equalsIgnoreCase(rolUsuario);
 
-        // 1. CONFIGURAR TOOLBAR
+// 1. CONFIGURAR TOOLBAR
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
@@ -45,28 +45,32 @@ public class PapeleraActivity extends AppCompatActivity {
             getSupportActionBar().setDisplayShowTitleEnabled(false);
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
-            // Cargar tu icono
+            // Cargar tu icono personalizado
             android.graphics.drawable.Drawable flecha = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.arrow_ios_back_svgrepo_com);
 
             if (flecha != null) {
-                // AQUI ESTA EL CAMBIO: Buscamos TU atributo (R.attr.colorIconosToolbar)
+                // --- AQUÍ ESTÁ EL TRUCO ---
+                // Leemos el atributo "colorDeTextoSuperior" que ya tienes en tus temas
                 android.util.TypedValue typedValue = new android.util.TypedValue();
-
-                // true = buscar en el tema actual
-                boolean encontrado = getTheme().resolveAttribute(R.attr.colorIconosToolbar, typedValue, true);
+                boolean encontrado = getTheme().resolveAttribute(R.attr.colorDeTextoSuperior, typedValue, true);
 
                 if (encontrado) {
-                    flecha.setTint(typedValue.data); // Aplicamos el color encontrado (Blanco)
+                    // Si estamos en modo Light, typedValue.data será AZUL
+                    // Si estamos en modo Dark, typedValue.data será BLANCO
+                    flecha.setTint(typedValue.data);
                 } else {
-                    // Por seguridad, si falla el atributo, poner blanco fijo
+                    // Por seguridad, blanco por defecto
                     flecha.setTint(getResources().getColor(R.color.white));
                 }
+
+                // Aplicamos el icono ya pintado
                 toolbar.setNavigationIcon(flecha);
             }
         }
 
         TextView titulo = findViewById(R.id.toolbar_title);
         if(titulo != null) titulo.setText("PAPELERA");
+
         toolbar.setNavigationOnClickListener(v -> finish());
 
         recyclerView = findViewById(R.id.listaProductos);
