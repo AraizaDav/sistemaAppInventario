@@ -37,12 +37,34 @@ public class PapeleraActivity extends AppCompatActivity {
         String rolUsuario = sessionManager.getRol();
         boolean esAdmin = "Admin".equalsIgnoreCase(rolUsuario);
 
+        // 1. CONFIGURAR TOOLBAR
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+
         if(getSupportActionBar() != null) {
             getSupportActionBar().setDisplayShowTitleEnabled(false);
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+
+            // Cargar tu icono
+            android.graphics.drawable.Drawable flecha = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.arrow_ios_back_svgrepo_com);
+
+            if (flecha != null) {
+                // AQUI ESTA EL CAMBIO: Buscamos TU atributo (R.attr.colorIconosToolbar)
+                android.util.TypedValue typedValue = new android.util.TypedValue();
+
+                // true = buscar en el tema actual
+                boolean encontrado = getTheme().resolveAttribute(R.attr.colorIconosToolbar, typedValue, true);
+
+                if (encontrado) {
+                    flecha.setTint(typedValue.data); // Aplicamos el color encontrado (Blanco)
+                } else {
+                    // Por seguridad, si falla el atributo, poner blanco fijo
+                    flecha.setTint(getResources().getColor(R.color.white));
+                }
+                toolbar.setNavigationIcon(flecha);
+            }
         }
+
         TextView titulo = findViewById(R.id.toolbar_title);
         if(titulo != null) titulo.setText("PAPELERA");
         toolbar.setNavigationOnClickListener(v -> finish());

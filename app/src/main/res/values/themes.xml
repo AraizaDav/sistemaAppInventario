@@ -1,4 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
+
     <style name="Theme.TuInventarioMovil" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/blue_brand</item>
         <item name="colorPrimaryVariant">@color/blue_dark</item>
@@ -13,6 +14,9 @@
         <item name="android:statusBarColor">@color/background_light</item>
 
         <item name="actionBarPopupTheme">@style/Theme.TuInventario.PopupOverlay</item>
+
+        <item name="colorDeTextoSuperior">@color/textoSuperiorLight</item>
+        <item name="colorIconosToolbar">@color/white</item>
     </style>
 
     <style name="Theme.TuInventario.PopupOverlay" parent="ThemeOverlay.AppCompat.DayNight">
@@ -21,4 +25,11 @@
         <item name="android:textColor">@color/text_primary_light</item>
         <item name="android:textColorPrimary">@color/text_primary_light</item>
     </style>
+
+    <style name="Theme.TuInventario.ToolbarIcons" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
+        <item name="colorControlNormal">?attr/colorIconosToolbar</item>
+        <item name="android:textColorPrimary">?attr/colorIconosToolbar</item>
+        <item name="titleTextColor">?attr/colorIconosToolbar</item>
+    </style>
+
 </resources>

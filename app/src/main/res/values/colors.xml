@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="colorOnPrimary">#1976D2</color>
     <color name="blue_brand">#1976D2</color>
     <color name="blue_dark">#0D47A1</color>
     <color name="red_error">#D32F2F</color>
@@ -12,4 +13,7 @@
 
     <color name="btns">#1976D2</color>
     <color name="fondoView">#E3F2FD</color>
+
+    <color name="textoSuperiorLight">#0D47A1</color>
+    <color name="textoSuperiorDark">#FFFFFF</color>
 </resources>
