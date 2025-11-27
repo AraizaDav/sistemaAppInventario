@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_filtrar"
+        android:title="Ordenar / Filtrar"
+        android:icon="@android:drawable/ic_menu_sort_by_size"
+        app:showAsAction="ifRoom">
+        <menu>
+            <item
+                android:id="@+id/filter_precio_asc"
+                android:title="Precio: Menor a Mayor" />
+            <item
+                android:id="@+id/filter_precio_desc"
+                android:title="Precio: Mayor a Menor" />
+            <item
+                android:id="@+id/filter_az"
+                android:title="Nombre (A-Z)" />
+        </menu>
+    </item>
+
+    <item
+        android:id="@+id/action_papelera"
+        android:title="Papelera"
+        android:icon="@android:drawable/ic_menu_delete"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_logout"
+        android:title="Cerrar Sesión"
+        app:showAsAction="never" />
+</menu>

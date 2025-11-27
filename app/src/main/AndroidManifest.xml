@@ -4,9 +4,9 @@
 
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.INTERNET" />
 
     <uses-feature android:name="android.hardware.camera" />
@@ -22,9 +22,18 @@
         android:theme="@style/Theme.TuInventarioMovil"
         tools:targetApi="31">
         <activity
+            android:name=".PapeleraActivity"
+            android:exported="false" />
+        <activity
+            android:name=".menu_main"
+            android:exported="false" />
+        <activity
             android:name=".AdminView"
             android:exported="false" />
-        <activity android:name=".EditView" android:exported="false"/>
+        <activity
+            android:name=".EditView"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="araiza.david.tuinventariomovil.fileprovider"
@@ -37,7 +46,7 @@
 
         <activity
             android:name=".FormCrearProducto"
-            android:exported="false"></activity>
+            android:exported="false" />
         <activity
             android:name="com.journeyapps.barcodescanner.CaptureActivity"
             android:screenOrientation="portrait"

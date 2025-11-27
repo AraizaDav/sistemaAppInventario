@@ -3,21 +3,28 @@ package araiza.david.tuinventariomovil;
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
-import android.widget.ImageButton;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.widget.SearchView;
 import android.widget.Toast;
+import android.widget.TextView; // Importante para el título
+
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import java.util.ArrayList;
 import java.util.List;
+
 import araiza.david.tuinventariomovil.db.DbProductos;
 
 public class UserView extends AppCompatActivity {
 
     RecyclerView rv_main;
-    ImageButton btnCerrarSesion; // Asumiendo ImageButton en tu XML
     SearchView searchView;
     DbProductos dbProductos;
     ProductoAdapter productoAdapter;
@@ -29,17 +36,22 @@ public class UserView extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_user_view);
 
-        sessionManager = new SessionManager(this);
+        // Configurar Toolbar
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        if(getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayShowTitleEnabled(false);
+        }
 
+        sessionManager = new SessionManager(this);
         rv_main = findViewById(R.id.rvMain);
-        // Asegúrate de usar el ID correcto de tu XML (ej: btnAtrasUser)
-        btnCerrarSesion = findViewById(R.id.btnAtrasUser);
         searchView = findViewById(R.id.buscarProductosUser);
 
         dbProductos = new DbProductos(this);
         listaProductos = new ArrayList<>();
 
-        productoAdapter = new ProductoAdapter(this, listaProductos, false);
+        // Adaptador: User (no admin), no papelera
+        productoAdapter = new ProductoAdapter(this, listaProductos, false, false);
 
         rv_main.setAdapter(productoAdapter);
         rv_main.setLayoutManager(new LinearLayoutManager(this));
@@ -48,19 +60,9 @@ public class UserView extends AppCompatActivity {
 
         loadDataInBackground();
 
-        // --- LÓGICA CERRAR SESIÓN ---
-        btnCerrarSesion.setOnClickListener(v -> {
-            sessionManager.logoutUser();
-            Intent intent = new Intent(UserView.this, MainActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-            finish();
-        });
-
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) { return false; }
-
             @Override
             public boolean onQueryTextChange(String newText) {
                 if (productoAdapter != null) productoAdapter.filtrar(newText);
@@ -68,45 +70,77 @@ public class UserView extends AppCompatActivity {
             }
         });
 
-        // --- BOTÓN FÍSICO (Minimizar) ---
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
-            public void handleOnBackPressed() {
-                moveTaskToBack(true);
-            }
+            public void handleOnBackPressed() { moveTaskToBack(true); }
         });
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_main, menu);
+        return true;
+    }
+
+    // ELIMINÉ EL MÉTODO onPrepareOptionsMenu PARA QUE LA PAPELERA SEA VISIBLE
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        int id = item.getItemId();
+
+        if (id == R.id.filter_precio_asc) {
+            productoAdapter.ordenarPorPrecio(true);
+            return true;
+        } else if (id == R.id.filter_precio_desc) {
+            productoAdapter.ordenarPorPrecio(false);
+            return true;
+        } else if (id == R.id.filter_az) {
+            productoAdapter.ordenarPorNombreAZ();
+            return true;
+        } else if (id == R.id.action_papelera) {
+            // AHORA EL USUARIO PUEDE ENTRAR AQUI
+            Intent intent = new Intent(UserView.this, PapeleraActivity.class);
+            startActivity(intent);
+            return true;
+        } else if (id == R.id.action_logout) {
+            mostrarDialogoCerrarSesion();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    private void mostrarDialogoCerrarSesion() {
+        new AlertDialog.Builder(this)
+                .setTitle("Cerrar sesión")
+                .setMessage("¿Estás seguro de que deseas salir?")
+                .setPositiveButton("Sí", (dialog, which) -> {
+                    sessionManager.logoutUser();
+                    Intent intent = new Intent(UserView.this, MainActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    finish();
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
     }
 
     void loadDataInBackground() {
         new Thread(() -> {
             Cursor cursor = dbProductos.readAllData();
             List<Producto> tempList = new ArrayList<>();
-
             if (cursor != null && cursor.getCount() > 0) {
                 while (cursor.moveToNext()) {
                     try {
-                        String id = cursor.getString(0);
-                        String nombre = cursor.getString(1);
-                        double precio = Double.parseDouble(cursor.getString(2));
-                        int stock = Integer.parseInt(cursor.getString(3));
-                        String descripcion = cursor.getString(4);
-                        String codigo = cursor.getString(5);
-                        String ruta = cursor.getString(6);
-                        tempList.add(new Producto(id, nombre, precio, stock, descripcion, codigo, ruta));
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
+                        tempList.add(new Producto(
+                                cursor.getString(0), cursor.getString(1), Double.parseDouble(cursor.getString(2)),
+                                Integer.parseInt(cursor.getString(3)), cursor.getString(4), cursor.getString(5), cursor.getString(6)
+                        ));
+                    } catch (Exception e) { e.printStackTrace(); }
                 }
                 cursor.close();
             }
-
             runOnUiThread(() -> {
-                if (!isFinishing() && !isDestroyed()) {
-                    productoAdapter.actualizarLista(tempList);
-                    if (tempList.isEmpty()) {
-                        Toast.makeText(UserView.this, "No hay productos.", Toast.LENGTH_SHORT).show();
-                    }
-                }
+                if (!isFinishing()) productoAdapter.actualizarLista(tempList);
             });
         }).start();
     }

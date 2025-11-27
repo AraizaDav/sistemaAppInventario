@@ -50,11 +50,10 @@
                 android:layout_marginTop="24dp"
                 android:background="@drawable/bg_search"
                 android:backgroundTint="?attr/colorSurface"
-                android:padding="4dp"
+                android:padding="0dp"
                 android:scaleType="centerCrop"
                 android:contentDescription="Foto del producto"
                 app:srcCompat="@drawable/outline_add_a_photo_24"
-                app:tint="?attr/colorOnSurface"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/tvTitulo" />

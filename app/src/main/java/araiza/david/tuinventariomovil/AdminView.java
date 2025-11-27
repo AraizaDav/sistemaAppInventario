@@ -1,70 +1,71 @@
 package araiza.david.tuinventariomovil;
 
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
-import android.view.View; // Necesario para ImageButton/Button
+import android.view.Menu;
+import android.view.MenuItem;
 import android.widget.Button;
-import android.widget.ImageButton;
 import android.widget.SearchView;
 import android.widget.Toast;
+
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import java.util.ArrayList;
 import java.util.List;
+
 import araiza.david.tuinventariomovil.db.DbProductos;
 
 public class AdminView extends AppCompatActivity {
 
     RecyclerView recyclerView;
     DbProductos dbProductos;
-
-    // OJO: Si en tu XML es <Button> usa Button, si es <ImageButton> usa ImageButton.
-    // Asumiré ImageButton basado en tu último archivo enviado, cámbialo si usas el botón rojo cuadrado.
-    ImageButton btnCerrarSesion;
-
     SearchView searchView;
     Button btnAgregar;
     ProductoAdapter productoAdapter;
     List<Producto> listaProductos;
-    SessionManager sessionManager; // <--- Sesión
+    SessionManager sessionManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_view);
 
+        // 1. CONFIGURAR TOOLBAR (AZUL Y CENTRADA)
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+
+        // ESTO OCULTA EL TÍTULO POR DEFECTO
+        if(getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayShowTitleEnabled(false);
+        }
+
         sessionManager = new SessionManager(this);
 
         recyclerView = findViewById(R.id.listaProductos);
-
-        // Asumiendo que el ID en XML es 'imageButton' o 'btnAtrasAdmin'
-        btnCerrarSesion = findViewById(R.id.imageButton); // O el ID que tengas en tu XML
-
         searchView = findViewById(R.id.buscarProductos);
         btnAgregar = findViewById(R.id.btnAgregarProducto);
 
         dbProductos = new DbProductos(this);
         listaProductos = new ArrayList<>();
 
-        productoAdapter = new ProductoAdapter(this, listaProductos, true);
+        // CONFIGURACIÓN DEL ADAPTADOR (4 Parámetros):
+        // Context, Lista, esAdmin=true, esPapelera=false
+        productoAdapter = new ProductoAdapter(this, listaProductos, true, false);
+
         recyclerView.setAdapter(productoAdapter);
         recyclerView.setHasFixedSize(true);
         recyclerView.setItemViewCacheSize(20);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
         loadDataInBackground();
-
-        // --- LÓGICA DE CERRAR SESIÓN ---
-        btnCerrarSesion.setOnClickListener(v -> {
-            sessionManager.logoutUser(); // Borra datos
-            Intent intent = new Intent(AdminView.this, MainActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK); // Borra historial
-            startActivity(intent);
-            finish();
-        });
 
         btnAgregar.setOnClickListener(v -> {
             Intent intent = new Intent(AdminView.this, FormCrearProducto.class);
@@ -82,14 +83,59 @@ public class AdminView extends AppCompatActivity {
             }
         });
 
-        // --- MANEJO DEL BOTÓN FÍSICO "ATRÁS" ---
-        // Esto hace que la app se minimice en lugar de cerrarse o volver al login
+        // Minimizar app con botón atrás
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                moveTaskToBack(true); // Minimiza la app
+                moveTaskToBack(true);
             }
         });
+    }
+
+    // --- MENÚ ---
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_main, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        int id = item.getItemId();
+
+        if (id == R.id.filter_precio_asc) {
+            productoAdapter.ordenarPorPrecio(true);
+            return true;
+        } else if (id == R.id.filter_precio_desc) {
+            productoAdapter.ordenarPorPrecio(false);
+            return true;
+        } else if (id == R.id.filter_az) {
+            productoAdapter.ordenarPorNombreAZ();
+            return true;
+        } else if (id == R.id.action_papelera) {
+            Intent intent = new Intent(AdminView.this, PapeleraActivity.class);
+            startActivity(intent);
+            return true;
+        } else if (id == R.id.action_logout) {
+            mostrarDialogoCerrarSesion();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    private void mostrarDialogoCerrarSesion() {
+        new AlertDialog.Builder(this)
+                .setTitle("Cerrar sesión")
+                .setMessage("¿Estás seguro de que deseas salir?")
+                .setPositiveButton("Sí", (dialog, which) -> {
+                    sessionManager.logoutUser();
+                    Intent intent = new Intent(AdminView.this, MainActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    finish();
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
     }
 
     void loadDataInBackground() {
@@ -116,7 +162,7 @@ public class AdminView extends AppCompatActivity {
             }
 
             runOnUiThread(() -> {
-                if (!isFinishing() && !isDestroyed()) { // Evita crashes si sales rápido
+                if (!isFinishing() && !isDestroyed()) {
                     productoAdapter.actualizarLista(tempList);
                     if (tempList.isEmpty()) {
                         Toast.makeText(AdminView.this, "No hay productos", Toast.LENGTH_SHORT).show();

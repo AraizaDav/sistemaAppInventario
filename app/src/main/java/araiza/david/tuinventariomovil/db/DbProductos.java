@@ -4,7 +4,6 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-
 import androidx.annotation.Nullable;
 
 public class DbProductos extends DbHelper {
@@ -16,8 +15,7 @@ public class DbProductos extends DbHelper {
         this.context = context;
     }
 
-    // MÉTODO PARA INSERTAR (Actualizado para recibir código)
-    public long insertarProducto(String nombre, Float precio, Integer stock, String descripcion, String codigo, String imagen) {
+    public long insertarProducto(String nombre, double precio, int stock, String descripcion, String codigo, String rutaImagen) {
         long id = 0;
         try {
             DbHelper dbHelper = new DbHelper(context);
@@ -28,80 +26,127 @@ public class DbProductos extends DbHelper {
             values.put("precio", precio);
             values.put("stock", stock);
             values.put("descripcion", descripcion);
-            values.put("codigo", codigo); // <--- NUEVO CAMPO
-            values.put("imagen", imagen);
+            values.put("codigo", codigo);       // Asegúrate que esta columna exista en DbHelper
+            values.put("ruta_imagen", rutaImagen); // Asegúrate que esta columna exista en DbHelper
 
             id = db.insert(TABLE_PRODUCTOS, null, values);
         } catch (Exception ex) {
-            ex.toString();
+            ex.printStackTrace();
         }
         return id;
     }
 
-    // MÉTODO PARA EDITAR (EL QUE TE DABA ERROR)
-    // Ahora recibe 7 argumentos: id + 6 campos
-    public boolean editarProducto(String id, String nombre, Float precio, Integer stock, String descripcion, String codigo, String imagen) {
+    public Cursor readAllData() {
+        try {
+            SQLiteDatabase db = this.getReadableDatabase();
+            // Aseguramos que traiga TODAS las columnas
+            return db.rawQuery("SELECT id, nombre, precio, stock, descripcion, codigo, ruta_imagen FROM " + TABLE_PRODUCTOS, null);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public boolean verificarCodigoExistente(String codigo) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT id FROM " + TABLE_PRODUCTOS + " WHERE codigo = ?", new String[]{codigo});
+        boolean existe = (cursor.getCount() > 0);
+        cursor.close();
+        return existe;
+    }
+
+    // --- MÉTODOS PARA EDITAR Y ELIMINAR ---
+
+    public boolean editarProducto(String id, String nombre, float precio, int stock, String descripcion, String codigo, String rutaImagen) {
         boolean correcto = false;
-
-        DbHelper dbHelper = new DbHelper(context);
-        SQLiteDatabase db = dbHelper.getWritableDatabase();
-
+        SQLiteDatabase db = this.getWritableDatabase();
         try {
             ContentValues values = new ContentValues();
             values.put("nombre", nombre);
             values.put("precio", precio);
             values.put("stock", stock);
             values.put("descripcion", descripcion);
-            values.put("codigo", codigo); // <--- AHORA SÍ LO RECIBE Y LO GUARDA
-            values.put("imagen", imagen);
+            values.put("codigo", codigo);
+            values.put("ruta_imagen", rutaImagen);
 
-            // Actualizamos donde el ID coincida
-            long result = db.update(TABLE_PRODUCTOS, values, "id=?", new String[]{id});
-
-            if (result != -1) {
-                correcto = true;
-            }
+            db.update(TABLE_PRODUCTOS, values, "id = ?", new String[]{id});
+            correcto = true;
         } catch (Exception ex) {
-            ex.toString();
-            correcto = false;
+            ex.printStackTrace();
+        } finally {
+            db.close();
         }
         return correcto;
     }
 
-    // MÉTODO PARA ELIMINAR
     public boolean eliminarProducto(String id) {
+        // Este es para borrado físico (directo), si usas papelera usa moverAPapelera
         boolean correcto = false;
-        DbHelper dbHelper = new DbHelper(context);
-        SQLiteDatabase db = dbHelper.getWritableDatabase();
-
+        SQLiteDatabase db = this.getWritableDatabase();
         try {
-            long result = db.delete(TABLE_PRODUCTOS, "id=?", new String[]{id});
-            if (result != -1) {
-                correcto = true;
-            }
+            db.delete(TABLE_PRODUCTOS, "id = ?", new String[]{id});
+            correcto = true;
         } catch (Exception ex) {
-            ex.toString();
-            correcto = false;
+            ex.printStackTrace();
+        } finally {
+            db.close();
         }
         return correcto;
     }
 
-    // TRAER UN SOLO PRODUCTO POR ID (Para llenar el formulario de editar)
     public Cursor obtenerProductoPorId(String id) {
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = null;
-        if (db != null) {
-            cursor = db.rawQuery("SELECT * FROM " + TABLE_PRODUCTOS + " WHERE id = ?", new String[]{id});
-        }
-        return cursor;
+        return db.rawQuery("SELECT * FROM " + TABLE_PRODUCTOS + " WHERE id = ?", new String[]{id});
     }
 
-    // VALIDAR SI EL CÓDIGO YA EXISTE (Para evitar duplicados al crear)
-    public boolean verificarCodigoExistente(String codigo) {
+    // --- MÉTODOS DE PAPELERA (RECUERDA AGREGAR ESTOS SI LOS USA TU APP) ---
+    public boolean moverAPapelera(String idProducto) {
+        boolean correcto = false;
+        SQLiteDatabase db = this.getWritableDatabase();
+        try {
+            // Copiar a papelera
+            db.execSQL("INSERT INTO " + TABLE_PAPELERA + " (nombre, precio, stock, descripcion, codigo, ruta_imagen) " +
+                    "SELECT nombre, precio, stock, descripcion, codigo, ruta_imagen FROM " + TABLE_PRODUCTOS + " WHERE id = ?", new String[]{idProducto});
+            // Borrar de productos
+            db.execSQL("DELETE FROM " + TABLE_PRODUCTOS + " WHERE id = ?", new String[]{idProducto});
+            correcto = true;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        } finally {
+            db.close();
+        }
+        return correcto;
+    }
+
+    public boolean restaurarProducto(String idPapelera) {
+        boolean correcto = false;
+        SQLiteDatabase db = this.getWritableDatabase();
+        try {
+            // Copiar a productos
+            db.execSQL("INSERT INTO " + TABLE_PRODUCTOS + " (nombre, precio, stock, descripcion, codigo, ruta_imagen) " +
+                    "SELECT nombre, precio, stock, descripcion, codigo, ruta_imagen FROM " + TABLE_PAPELERA + " WHERE id = ?", new String[]{idPapelera});
+            // Borrar de papelera
+            db.execSQL("DELETE FROM " + TABLE_PAPELERA + " WHERE id = ?", new String[]{idPapelera});
+            correcto = true;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        } finally {
+            db.close();
+        }
+        return correcto;
+    }
+
+    public boolean eliminarDefinitivamente(String idPapelera) {
+        boolean correcto = false;
+        SQLiteDatabase db = this.getWritableDatabase();
+        try {
+            db.delete(TABLE_PAPELERA, "id = ?", new String[]{idPapelera});
+            correcto = true;
+        } catch (Exception ex) { ex.printStackTrace(); } finally { db.close(); }
+        return correcto;
+    }
+
+    public Cursor leerPapelera() {
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_PRODUCTOS + " WHERE codigo = ?", new String[]{codigo});
-        boolean existe = (cursor.getCount() > 0);
-        cursor.close();
-        return existe;
+        return db.rawQuery("SELECT * FROM " + TABLE_PAPELERA, null);
     }
 }

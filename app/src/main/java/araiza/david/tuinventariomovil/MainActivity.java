@@ -16,18 +16,17 @@ public class MainActivity extends AppCompatActivity {
     public Button btnLogin;
     public EditText etUsuario, etPassword;
     DbHelper dbHelper;
-    SessionManager sessionManager; // <--- 1. Variable nueva
+    SessionManager sessionManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // 2. VERIFICAR SESIÓN ANTES DE CARGAR LA VISTA
         sessionManager = new SessionManager(this);
         if (sessionManager.checkLogin()) {
             String rolGuardado = sessionManager.getRol();
             redirigirSegunRol(rolGuardado);
-            return; // Detenemos la ejecución del resto del onCreate
+            return;
         }
 
         setContentView(R.layout.activity_main);
@@ -53,7 +52,7 @@ public class MainActivity extends AppCompatActivity {
         String rol = dbHelper.validarLogin(usuario, pass);
 
         if (rol != null) {
-            // 3. GUARDAR SESIÓN AL INGRESAR
+            //GUARDAR SESIÓN AL INGRESAR
             sessionManager.crearSesionLogin(rol);
             Toast.makeText(this, "Bienvenido " + rol, Toast.LENGTH_SHORT).show();
             redirigirSegunRol(rol);
@@ -61,8 +60,6 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(this, "Usuario o contraseña incorrectos", Toast.LENGTH_SHORT).show();
         }
     }
-
-    // Método auxiliar para no repetir código
     private void redirigirSegunRol(String rol) {
         Intent intent;
         if (rol.equals("Admin")) {
