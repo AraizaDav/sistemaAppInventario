@@ -77,7 +77,6 @@ public class FormCrearProducto extends AppCompatActivity {
             integrator.initiateScan();
         });
 
-        // --- LÓGICA DE GUARDADO ACTUALIZADA ---
         btnCrearProducto.setOnClickListener(v -> {
             String nombre = Objects.requireNonNull(txtNombre.getText()).toString().trim();
             String precioStr = Objects.requireNonNull(txtPrecio.getText()).toString().trim();
@@ -92,13 +91,11 @@ public class FormCrearProducto extends AppCompatActivity {
 
             DbProductos dbValidacion = new DbProductos(this);
 
-            // 1. VALIDAR EN PRODUCTOS ACTIVOS
             if (dbValidacion.verificarCodigoExistente(codeBarras)) {
                 layoutCodeBarras.setError("¡El código ya existe en el inventario!");
                 Toast.makeText(this, "Código duplicado", Toast.LENGTH_SHORT).show();
                 return;
             }
-            // 2. VALIDAR EN LA PAPELERA (NUEVO REQUERIMIENTO)
             else if (dbValidacion.verificarCodigoEnPapelera(codeBarras)) {
                 layoutCodeBarras.setError("¡Código en Papelera!");
                 Toast.makeText(this, "HAY UN PRODUCTO EN LA PAPELERA CON ESE CODIGO", Toast.LENGTH_LONG).show();
@@ -126,9 +123,15 @@ public class FormCrearProducto extends AppCompatActivity {
         });
 
         btnCancelarCrear.setOnClickListener(v -> finish());
-    }
 
-    // ... (El resto de métodos de cámara/galería se mantiene igual) ...
+        // --- RECIBIR CÓDIGO DESDE ADMIN (AUTORRELLENADO) ---
+        if (getIntent().hasExtra("CODIGO_ESCANEADO")) {
+            String codigoRecibido = getIntent().getStringExtra("CODIGO_ESCANEADO");
+            txtCodeBarras.setText(codigoRecibido);
+            // Opcional: Poner foco en el nombre para facilitar la captura rápida
+            txtNombre.requestFocus();
+        }
+    }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {

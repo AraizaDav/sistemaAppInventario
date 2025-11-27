@@ -14,10 +14,7 @@
         android:background="?attr/colorSurface"
         android:elevation="4dp"
         android:theme="@style/Theme.TuInventario.ToolbarIcons"
-        app:popupTheme="?attr/actionBarPopupTheme"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:popupTheme="?attr/actionBarPopupTheme">
 
         <TextView
             android:id="@+id/toolbar_title"
@@ -30,15 +27,34 @@
             android:layout_gravity="center" />
     </androidx.appcompat.widget.Toolbar>
 
-    <SearchView
-        android:id="@+id/buscarProductos"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="12dp"
-        android:background="@drawable/bg_search"
-        android:backgroundTint="?attr/colorSurface"
-        android:iconifiedByDefault="false"
-        android:queryHint="Buscar en papelera..." />
+        android:orientation="horizontal"
+        android:layout_margin="12dp">
+
+        <SearchView
+            android:id="@+id/buscarProductos"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/bg_search"
+            android:backgroundTint="?attr/colorSurface"
+            android:iconifiedByDefault="false"
+            android:queryHint="Buscar en papelera..." />
+
+        <ImageButton
+            android:id="@+id/btnEscanearPapelera"
+            android:layout_width="50dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_search"
+            android:backgroundTint="?attr/colorSurface"
+            android:src="@drawable/barcode_scan_svgrepo_com"
+            app:tint="@color/blue_brand"
+            android:scaleType="centerInside"
+            android:padding="10dp"/>
+    </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/listaProductos"

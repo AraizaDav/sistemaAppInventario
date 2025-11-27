@@ -29,18 +29,38 @@
             android:layout_gravity="center" />
     </androidx.appcompat.widget.Toolbar>
 
-    <SearchView
-        android:id="@+id/buscarProductos"
+    <LinearLayout
+        android:id="@+id/layoutBuscador"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_margin="12dp"
-        android:background="@drawable/bg_search"
-        android:backgroundTint="?attr/colorSurface"
-        android:iconifiedByDefault="false"
-        android:queryHint="Buscar producto"
+        android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/toolbar" />
+        app:layout_constraintTop_toBottomOf="@+id/toolbar">
+
+        <SearchView
+            android:id="@+id/buscarProductos"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/bg_search"
+            android:backgroundTint="?attr/colorSurface"
+            android:iconifiedByDefault="false"
+            android:queryHint="Buscar producto" />
+
+        <ImageButton
+            android:id="@+id/btnEscanear"
+            android:layout_width="50dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_search"
+            android:backgroundTint="?attr/colorSurface"
+            android:src="@drawable/barcode_scan_svgrepo_com"
+            app:tint="@color/blue_brand"
+            android:scaleType="centerInside"
+            android:padding="10dp"/>
+    </LinearLayout>
 
     <Button
         android:id="@+id/btnAgregarProducto"
@@ -55,7 +75,7 @@
         app:cornerRadius="20dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/buscarProductos" />
+        app:layout_constraintTop_toBottomOf="@+id/layoutBuscador" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/listaProductos"

@@ -20,18 +20,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <TextView
-        android:id="@+id/tvSubtitulo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Inicia sesión para continuar"
-        android:textColor="?android:attr/textColorSecondary"
-        android:textSize="16sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/tvBienvenida" />
-
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/layoutUsuario"
         android:layout_width="match_parent"
@@ -44,12 +32,11 @@
         app:hintTextColor="@color/blue_brand"
         app:boxCornerRadiusTopEnd="12dp"
         app:boxCornerRadiusTopStart="12dp"
-        app:startIconDrawable="@android:drawable/ic_menu_myplaces"
+        app:startIconDrawable="@drawable/user_svgrepo_com__1_"
         app:startIconTint="?attr/colorOnSurface"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/tvSubtitulo">
-
+        app:layout_constraintTop_toBottomOf="@+id/tvBienvenida">
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/txtUsuarioLogin"
             android:layout_width="match_parent"

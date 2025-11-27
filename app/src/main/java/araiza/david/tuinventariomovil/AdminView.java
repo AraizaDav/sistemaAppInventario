@@ -1,22 +1,27 @@
 package araiza.david.tuinventariomovil;
 
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.SearchView;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.zxing.integration.android.IntentIntegrator;
+import com.google.zxing.integration.android.IntentResult;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +34,7 @@ public class AdminView extends AppCompatActivity {
     DbProductos dbProductos;
     SearchView searchView;
     Button btnAgregar;
+    ImageButton btnEscanear;
     ProductoAdapter productoAdapter;
     List<Producto> listaProductos;
     SessionManager sessionManager;
@@ -49,6 +55,7 @@ public class AdminView extends AppCompatActivity {
         recyclerView = findViewById(R.id.listaProductos);
         searchView = findViewById(R.id.buscarProductos);
         btnAgregar = findViewById(R.id.btnAgregarProducto);
+        btnEscanear = findViewById(R.id.btnEscanear);
 
         dbProductos = new DbProductos(this);
         listaProductos = new ArrayList<>();
@@ -65,6 +72,16 @@ public class AdminView extends AppCompatActivity {
         btnAgregar.setOnClickListener(v -> {
             Intent intent = new Intent(AdminView.this, FormCrearProducto.class);
             startActivity(intent);
+        });
+
+        btnEscanear.setOnClickListener(v -> {
+            IntentIntegrator integrator = new IntentIntegrator(AdminView.this);
+            integrator.setDesiredBarcodeFormats(IntentIntegrator.ALL_CODE_TYPES);
+            integrator.setPrompt("Escanea el código del producto");
+            integrator.setCameraId(0);
+            integrator.setBeepEnabled(true);
+            integrator.setBarcodeImageEnabled(false);
+            scanLauncher.launch(integrator.createScanIntent());
         });
 
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
@@ -86,6 +103,30 @@ public class AdminView extends AppCompatActivity {
         });
     }
 
+    private final ActivityResultLauncher<Intent> scanLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                IntentResult intentResult = IntentIntegrator.parseActivityResult(result.getResultCode(), result.getData());
+                if (intentResult != null && intentResult.getContents() != null) {
+                    String codigo = intentResult.getContents();
+
+                    if (dbProductos.verificarCodigoExistente(codigo)) {
+                        // A) SI EXISTE: Poner texto en buscador
+                        searchView.setIconified(false);
+                        searchView.setQuery(codigo, false);
+                        searchView.clearFocus();
+                        // El filtro se aplicará, pero cuidado con onResume (ver corrección abajo)
+                        Toast.makeText(this, "Producto encontrado", Toast.LENGTH_SHORT).show();
+                    } else {
+                        // B) NO EXISTE: Redirigir
+                        Intent intent = new Intent(AdminView.this, FormCrearProducto.class);
+                        intent.putExtra("CODIGO_ESCANEADO", codigo);
+                        startActivity(intent);
+                    }
+                }
+            }
+    );
+
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_main, menu);
@@ -95,33 +136,13 @@ public class AdminView extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
-
-        // --- FILTROS DE FECHA (NUEVOS) ---
-        if (id == R.id.filter_recientes) {
-            productoAdapter.ordenarPorFecha(true); // TRUE = Recientes primero
-            return true;
-        } else if (id == R.id.filter_antiguos) {
-            productoAdapter.ordenarPorFecha(false); // FALSE = Viejos primero
-            return true;
-
-            // --- FILTROS EXISTENTES ---
-        } else if (id == R.id.filter_precio_asc) {
-            productoAdapter.ordenarPorPrecio(true);
-            return true;
-        } else if (id == R.id.filter_precio_desc) {
-            productoAdapter.ordenarPorPrecio(false);
-            return true;
-        } else if (id == R.id.filter_az) {
-            productoAdapter.ordenarPorNombreAZ();
-            return true;
-        } else if (id == R.id.action_papelera) {
-            Intent intent = new Intent(AdminView.this, PapeleraActivity.class);
-            startActivity(intent);
-            return true;
-        } else if (id == R.id.action_logout) {
-            mostrarDialogoCerrarSesion();
-            return true;
-        }
+        if (id == R.id.filter_recientes) { productoAdapter.ordenarPorFecha(true); return true; }
+        else if (id == R.id.filter_antiguos) { productoAdapter.ordenarPorFecha(false); return true; }
+        else if (id == R.id.filter_precio_asc) { productoAdapter.ordenarPorPrecio(true); return true; }
+        else if (id == R.id.filter_precio_desc) { productoAdapter.ordenarPorPrecio(false); return true; }
+        else if (id == R.id.filter_az) { productoAdapter.ordenarPorNombreAZ(); return true; }
+        else if (id == R.id.action_papelera) { startActivity(new Intent(AdminView.this, PapeleraActivity.class)); return true; }
+        else if (id == R.id.action_logout) { mostrarDialogoCerrarSesion(); return true; }
         return super.onOptionsItemSelected(item);
     }
 
@@ -140,25 +161,19 @@ public class AdminView extends AppCompatActivity {
                 .show();
     }
 
+    // --- AQUÍ ESTÁ LA SOLUCIÓN AL PROBLEMA DE TENER QUE BORRAR UN DÍGITO ---
     void loadDataInBackground() {
         new Thread(() -> {
             Cursor cursor = dbProductos.readAllData();
             List<Producto> tempList = new ArrayList<>();
-
             if (cursor != null && cursor.getCount() > 0) {
                 while (cursor.moveToNext()) {
                     try {
-                        String id = cursor.getString(0);
-                        String nombre = cursor.getString(1);
-                        double precio = Double.parseDouble(cursor.getString(2));
-                        int stock = Integer.parseInt(cursor.getString(3));
-                        String descripcion = cursor.getString(4);
-                        String codigo = cursor.getString(5);
-                        String ruta = cursor.getString(6);
-                        tempList.add(new Producto(id, nombre, precio, stock, descripcion, codigo, ruta));
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
+                        tempList.add(new Producto(
+                                cursor.getString(0), cursor.getString(1), Double.parseDouble(cursor.getString(2)),
+                                Integer.parseInt(cursor.getString(3)), cursor.getString(4), cursor.getString(5), cursor.getString(6)
+                        ));
+                    } catch (Exception e) { e.printStackTrace(); }
                 }
                 cursor.close();
             }
@@ -166,9 +181,15 @@ public class AdminView extends AppCompatActivity {
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) {
                     productoAdapter.actualizarLista(tempList);
+
+                    // ¡ESTA LÍNEA ARREGLA EL BUG!
+                    // Si hay texto en el buscador (porque el escáner lo puso), volvemos a filtrar
+                    // inmediatamente después de cargar la lista completa.
+                    if (searchView != null && !searchView.getQuery().toString().isEmpty()) {
+                        productoAdapter.filtrar(searchView.getQuery().toString());
+                    }
                 }
             });
-
         }).start();
     }
 
