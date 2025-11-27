@@ -4,7 +4,6 @@
 
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -21,17 +20,43 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.TuInventarioMovil"
         tools:targetApi="31">
+
+        <activity
+            android:name=".Splash"
+            android:screenOrientation="portrait"
+            android:exported="true"> <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".MainActivity"
+            android:screenOrientation="portrait"
+            android:exported="true" />
+
         <activity
             android:name=".PapeleraActivity"
+            android:screenOrientation="portrait"
             android:exported="false" />
         <activity
             android:name=".menu_main"
             android:exported="false" />
         <activity
             android:name=".AdminView"
+            android:screenOrientation="portrait"
+            android:exported="false" />
+        <activity
+            android:name=".UserView"
+            android:screenOrientation="portrait"
             android:exported="false" />
         <activity
             android:name=".EditView"
+            android:screenOrientation="portrait"
+            android:exported="false" />
+        <activity
+            android:name=".FormCrearProducto"
+            android:screenOrientation="portrait"
             android:exported="false" />
 
         <provider
@@ -45,24 +70,10 @@
         </provider>
 
         <activity
-            android:name=".FormCrearProducto"
-            android:exported="false" />
-        <activity
             android:name="com.journeyapps.barcodescanner.CaptureActivity"
-            android:screenOrientation="portrait"
+            android:screenOrientation="fullSensor"
             tools:replace="screenOrientation" />
-        <activity
-            android:name=".UserView"
-            android:exported="false" />
-        <activity
-            android:name=".MainActivity"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
 
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
     </application>
 
 </manifest>
