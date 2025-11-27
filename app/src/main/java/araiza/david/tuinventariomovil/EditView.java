@@ -79,16 +79,20 @@ public class EditView extends AppCompatActivity {
 
         btnGuardarCambios.setOnClickListener(v -> guardarCambios());
 
+        // --- CORRECCIÓN AQUÍ: USAR PAPELERA ---
         btnEliminar.setOnClickListener(v -> {
             new AlertDialog.Builder(EditView.this)
-                    .setTitle("Eliminar Definitivamente")
-                    .setMessage("¿Deseas eliminar este producto?")
-                    .setPositiveButton("SÍ, ELIMINAR", (dialogInterface, i) -> {
-                        if (dbProductos.eliminarProducto(idProducto)) {
-                            Toast.makeText(EditView.this, "Eliminado correctamente", Toast.LENGTH_SHORT).show();
+                    .setTitle("Mover a Papelera") // Título actualizado
+                    .setMessage("¿Deseas enviar este producto a la papelera?") // Mensaje actualizado
+                    .setPositiveButton("SÍ, BORRAR", (dialogInterface, i) -> {
+
+                        // ANTES: dbProductos.eliminarProducto(idProducto) -> Borrado definitivo
+                        // AHORA: Usamos moverAPapelera
+                        if (dbProductos.moverAPapelera(idProducto)) {
+                            Toast.makeText(EditView.this, "Enviado a la papelera", Toast.LENGTH_SHORT).show();
                             finish();
                         } else {
-                            Toast.makeText(EditView.this, "Error al eliminar", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(EditView.this, "Error al mover a papelera", Toast.LENGTH_SHORT).show();
                         }
                     })
                     .setNegativeButton("Cancelar", null)
@@ -103,7 +107,6 @@ public class EditView extends AppCompatActivity {
         String precioTexto = txtPrecio.getText().toString().trim();
         String stockTexto = txtStock.getText().toString().trim();
         String descripcion = txtDescripcion.getText().toString().trim();
-        // Leemos el código aunque esté deshabilitado (será el original)
         String codigo = txtCodeBarras.getText().toString().trim();
 
         if (nombre.isEmpty() || precioTexto.isEmpty() || stockTexto.isEmpty() || codigo.isEmpty()) {
@@ -146,8 +149,7 @@ public class EditView extends AppCompatActivity {
             txtPrecio.setText(cursor.getString(2));
             txtStock.setText(cursor.getString(3));
             txtDescripcion.setText(cursor.getString(4));
-            txtCodeBarras.setText(cursor.getString(5)); // Llenamos el campo (solo lectura)
-
+            txtCodeBarras.setText(cursor.getString(5));
             rutaImagenActualDB = cursor.getString(6);
 
             Glide.with(this)
@@ -163,7 +165,6 @@ public class EditView extends AppCompatActivity {
         }
     }
 
-    // ... (Los métodos de cámara/galería siguen igual) ...
     private void mostrarDialogoOpciones() {
         CharSequence[] opciones = {"Tomar Foto", "Galería", "Cancelar"};
         new AlertDialog.Builder(this).setTitle("Cambiar Imagen")

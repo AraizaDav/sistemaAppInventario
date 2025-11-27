@@ -38,11 +38,8 @@ public class AdminView extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_view);
 
-        // 1. CONFIGURAR TOOLBAR (AZUL Y CENTRADA)
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-
-        // ESTO OCULTA EL TÍTULO POR DEFECTO
         if(getSupportActionBar() != null) {
             getSupportActionBar().setDisplayShowTitleEnabled(false);
         }
@@ -56,8 +53,6 @@ public class AdminView extends AppCompatActivity {
         dbProductos = new DbProductos(this);
         listaProductos = new ArrayList<>();
 
-        // CONFIGURACIÓN DEL ADAPTADOR (4 Parámetros):
-        // Context, Lista, esAdmin=true, esPapelera=false
         productoAdapter = new ProductoAdapter(this, listaProductos, true, false);
 
         recyclerView.setAdapter(productoAdapter);
@@ -83,7 +78,6 @@ public class AdminView extends AppCompatActivity {
             }
         });
 
-        // Minimizar app con botón atrás
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -92,7 +86,6 @@ public class AdminView extends AppCompatActivity {
         });
     }
 
-    // --- MENÚ ---
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_main, menu);
@@ -103,7 +96,16 @@ public class AdminView extends AppCompatActivity {
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
 
-        if (id == R.id.filter_precio_asc) {
+        // --- FILTROS DE FECHA (NUEVOS) ---
+        if (id == R.id.filter_recientes) {
+            productoAdapter.ordenarPorFecha(true); // TRUE = Recientes primero
+            return true;
+        } else if (id == R.id.filter_antiguos) {
+            productoAdapter.ordenarPorFecha(false); // FALSE = Viejos primero
+            return true;
+
+            // --- FILTROS EXISTENTES ---
+        } else if (id == R.id.filter_precio_asc) {
             productoAdapter.ordenarPorPrecio(true);
             return true;
         } else if (id == R.id.filter_precio_desc) {
@@ -164,11 +166,9 @@ public class AdminView extends AppCompatActivity {
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) {
                     productoAdapter.actualizarLista(tempList);
-                    if (tempList.isEmpty()) {
-                        Toast.makeText(AdminView.this, "No hay productos", Toast.LENGTH_SHORT).show();
-                    }
                 }
             });
+
         }).start();
     }
 

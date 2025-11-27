@@ -12,7 +12,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
@@ -27,9 +26,8 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
     private List<Producto> listaProductos;
     private List<Producto> listaOriginal;
     private boolean esAdmin;
-    private boolean esPapelera; // <--- NUEVA BANDERA
+    private boolean esPapelera;
 
-    // Constructor actualizado
     public ProductoAdapter(Context context, List<Producto> listaProductos, boolean esAdmin, boolean esPapelera) {
         this.context = context;
         this.listaProductos = listaProductos;
@@ -54,7 +52,6 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
         holder.tvCodigo.setText("Cod: " + producto.getCodigo());
         holder.tvDescripcion.setText(producto.getDescripcion());
 
-        // Lógica de visualización de botones
         if (esAdmin) {
             holder.btnEditar.setVisibility(View.VISIBLE);
             holder.btnEliminar.setVisibility(View.VISIBLE);
@@ -62,12 +59,11 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
             if (esPapelera) {
                 // MODO PAPELERA
                 holder.btnEditar.setText("RESTAURAR");
-                holder.btnEditar.setBackgroundColor(Color.parseColor("#4CAF50")); // Verde
-                holder.btnEliminar.setText("BORRAR FIN");
+                holder.btnEditar.setBackgroundColor(Color.parseColor("#4CAF50"));
+                holder.btnEliminar.setText("BORRAR");
             } else {
                 // MODO NORMAL ADMIN
                 holder.btnEditar.setText("EDITAR");
-                // (Color original del XML)
                 holder.btnEliminar.setText("ELIMINAR");
             }
         } else {
@@ -116,14 +112,33 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
         notifyDataSetChanged();
     }
 
-    // --- MÉTODOS DE ORDENAMIENTO (Mantenemos los que te di antes) ---
+    // --- ORDENAR POR PRECIO ---
     public void ordenarPorPrecio(final boolean ascendente) {
         java.util.Collections.sort(listaProductos, (p1, p2) -> ascendente ? Double.compare(p1.getPrecio(), p2.getPrecio()) : Double.compare(p2.getPrecio(), p1.getPrecio()));
         notifyDataSetChanged();
     }
 
+    // --- ORDENAR POR NOMBRE (A-Z) ---
     public void ordenarPorNombreAZ() {
         java.util.Collections.sort(listaProductos, (p1, p2) -> p1.getNombre().compareToIgnoreCase(p2.getNombre()));
+        notifyDataSetChanged();
+    }
+
+    // --- NUEVO: ORDENAR POR FECHA (USANDO ID) ---
+    public void ordenarPorFecha(final boolean masRecientePrimero) {
+        java.util.Collections.sort(listaProductos, (p1, p2) -> {
+            // Convertimos el ID (String) a Long para comparar numéricamente
+            long id1 = Long.parseLong(p1.getId());
+            long id2 = Long.parseLong(p2.getId());
+
+            if (masRecientePrimero) {
+                // De mayor a menor (3, 2, 1)
+                return Long.compare(id2, id1);
+            } else {
+                // De menor a mayor (1, 2, 3)
+                return Long.compare(id1, id2);
+            }
+        });
         notifyDataSetChanged();
     }
 
@@ -143,29 +158,24 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
             btnEditar = itemView.findViewById(R.id.btnEditar);
             btnEliminar = itemView.findViewById(R.id.btnEliminar);
 
-            // BOTÓN 1 (EDITAR o RESTAURAR)
             btnEditar.setOnClickListener(v -> {
                 int pos = getAdapterPosition();
                 Producto p = listaProductos.get(pos);
                 if (esPapelera) {
-                    // ACCIÓN: RESTAURAR
                     DbProductos db = new DbProductos(context);
                     if(db.restaurarProducto(p.getId())) {
                         Toast.makeText(context, "Producto Restaurado", Toast.LENGTH_SHORT).show();
                         listaProductos.remove(pos);
                         notifyItemRemoved(pos);
-                        // Truco para refrescar la actividad si es necesario
                         if(context instanceof PapeleraActivity) ((PapeleraActivity)context).cargarDatosPapelera();
                     }
                 } else {
-                    // ACCIÓN: IR A EDITAR
                     Intent intent = new Intent(context, EditView.class);
                     intent.putExtra("ID_ENVIADO", p.getId());
                     context.startActivity(intent);
                 }
             });
 
-            // BOTÓN 2 (ELIMINAR o BORRAR DEF)
             btnEliminar.setOnClickListener(v -> {
                 int pos = getAdapterPosition();
                 Producto p = listaProductos.get(pos);

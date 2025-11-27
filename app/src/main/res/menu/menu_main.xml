@@ -9,6 +9,13 @@
         app:showAsAction="ifRoom">
         <menu>
             <item
+                android:id="@+id/filter_recientes"
+                android:title="Más Recientes" />
+            <item
+                android:id="@+id/filter_antiguos"
+                android:title="Más Antiguos" />
+
+            <item
                 android:id="@+id/filter_precio_asc"
                 android:title="Precio: Menor a Mayor" />
             <item

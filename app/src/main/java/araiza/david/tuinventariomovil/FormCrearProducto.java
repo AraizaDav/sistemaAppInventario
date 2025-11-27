@@ -19,6 +19,8 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.request.RequestOptions;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.zxing.integration.android.IntentIntegrator;
@@ -41,9 +43,9 @@ public class FormCrearProducto extends AppCompatActivity {
     TextInputEditText txtNombre, txtPrecio, txtStock, txtDescripcion, txtCodeBarras;
     TextInputLayout layoutCodeBarras;
 
-    String rutaImagen = null; // Aquí guardaremos la ruta final
+    String rutaImagen = null;
     Uri uriFotoCamara = null;
-    String currentPhotoPath = null; // Para guardar la ruta absoluta de la cámara
+    String currentPhotoPath = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,7 +65,6 @@ public class FormCrearProducto extends AppCompatActivity {
         layoutCodeBarras = findViewById(R.id.layoutCodeBarras);
 
         btnAtras.setOnClickListener(v -> finish());
-
         imagenProducto.setOnClickListener(v -> mostrarDialogoOpciones());
 
         layoutCodeBarras.setEndIconOnClickListener(v -> {
@@ -76,6 +77,7 @@ public class FormCrearProducto extends AppCompatActivity {
             integrator.initiateScan();
         });
 
+        // --- LÓGICA DE GUARDADO ACTUALIZADA ---
         btnCrearProducto.setOnClickListener(v -> {
             String nombre = Objects.requireNonNull(txtNombre.getText()).toString().trim();
             String precioStr = Objects.requireNonNull(txtPrecio.getText()).toString().trim();
@@ -89,10 +91,20 @@ public class FormCrearProducto extends AppCompatActivity {
             }
 
             DbProductos dbValidacion = new DbProductos(this);
+
+            // 1. VALIDAR EN PRODUCTOS ACTIVOS
             if (dbValidacion.verificarCodigoExistente(codeBarras)) {
-                layoutCodeBarras.setError("¡Código ya existe!");
+                layoutCodeBarras.setError("¡El código ya existe en el inventario!");
+                Toast.makeText(this, "Código duplicado", Toast.LENGTH_SHORT).show();
                 return;
-            } else {
+            }
+            // 2. VALIDAR EN LA PAPELERA (NUEVO REQUERIMIENTO)
+            else if (dbValidacion.verificarCodigoEnPapelera(codeBarras)) {
+                layoutCodeBarras.setError("¡Código en Papelera!");
+                Toast.makeText(this, "HAY UN PRODUCTO EN LA PAPELERA CON ESE CODIGO", Toast.LENGTH_LONG).show();
+                return;
+            }
+            else {
                 layoutCodeBarras.setError(null);
             }
 
@@ -100,12 +112,11 @@ public class FormCrearProducto extends AppCompatActivity {
                 Float precio = Float.parseFloat(precioStr);
                 Integer stock = Integer.parseInt(stockStr);
 
-                // IMPORTANTE: Aquí se inserta el producto
                 long id = dbValidacion.insertarProducto(nombre, precio, stock, descripcion, codeBarras, rutaImagen);
 
                 if (id > 0) {
                     Toast.makeText(this, "REGISTRO GUARDADO", Toast.LENGTH_LONG).show();
-                    finish(); // Cerrar al guardar
+                    finish();
                 } else {
                     Toast.makeText(this, "ERROR AL GUARDAR EN BD", Toast.LENGTH_LONG).show();
                 }
@@ -117,22 +128,18 @@ public class FormCrearProducto extends AppCompatActivity {
         btnCancelarCrear.setOnClickListener(v -> finish());
     }
 
-    // --- RESULTADO DEL ESCÁNER ---
+    // ... (El resto de métodos de cámara/galería se mantiene igual) ...
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         IntentResult result = IntentIntegrator.parseActivityResult(requestCode, resultCode, data);
         if (result != null) {
-            if (result.getContents() == null) {
-                Toast.makeText(this, "Escaneo cancelado", Toast.LENGTH_SHORT).show();
-            } else {
-                txtCodeBarras.setText(result.getContents());
-            }
+            if (result.getContents() != null) txtCodeBarras.setText(result.getContents());
         } else {
             super.onActivityResult(requestCode, resultCode, data);
         }
     }
 
-    // --- MANEJO DE IMÁGENES ---
     private void mostrarDialogoOpciones() {
         CharSequence[] opciones = {"Tomar Foto", "Galería", "Cancelar"};
         new AlertDialog.Builder(this).setTitle("Seleccionar Imagen")
@@ -171,11 +178,8 @@ public class FormCrearProducto extends AppCompatActivity {
 
     private File crearArchivoImagen() throws IOException {
         String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
-        String imageFileName = "JPEG_" + timeStamp + "_";
         File storageDir = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
-        File image = File.createTempFile(imageFileName, ".jpg", storageDir);
-
-        // Guardamos la ruta absoluta del archivo
+        File image = File.createTempFile("JPEG_" + timeStamp + "_", ".jpg", storageDir);
         currentPhotoPath = image.getAbsolutePath();
         return image;
     }
@@ -183,9 +187,8 @@ public class FormCrearProducto extends AppCompatActivity {
     ActivityResultLauncher<Intent> launcherCamara = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK) {
-                    // Usamos la ruta absoluta del archivo creado, no el URI
                     rutaImagen = currentPhotoPath;
-                    imagenProducto.setImageURI(uriFotoCamara);
+                    Glide.with(this).load(rutaImagen).apply(new RequestOptions().centerCrop()).into(imagenProducto);
                 }
             });
 
@@ -193,36 +196,26 @@ public class FormCrearProducto extends AppCompatActivity {
             new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                     Uri uri = result.getData().getData();
-                    // COPIAMOS LA IMAGEN A LA CARPETA LOCAL DE LA APP
                     String rutaLocal = copiarImagenAGaleriaLocal(uri);
                     if (rutaLocal != null) {
                         rutaImagen = rutaLocal;
-                        imagenProducto.setImageURI(Uri.parse(rutaLocal));
+                        Glide.with(this).load(rutaImagen).apply(new RequestOptions().centerCrop()).into(imagenProducto);
                     }
                 }
             });
 
-    // Mismo método que usamos en EditView
     private String copiarImagenAGaleriaLocal(Uri uriSource) {
         try {
             String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
             File destFile = new File(getFilesDir(), "IMG_" + timeStamp + ".jpg");
-
             InputStream in = getContentResolver().openInputStream(uriSource);
             FileOutputStream out = new FileOutputStream(destFile);
-
             byte[] buf = new byte[1024];
             int len;
-            while ((in != null) && ((len = in.read(buf)) > 0)) {
-                out.write(buf, 0, len);
-            }
+            while ((in != null) && ((len = in.read(buf)) > 0)) out.write(buf, 0, len);
             if (in != null) in.close();
             out.close();
-
             return destFile.getAbsolutePath();
-        } catch (IOException e) {
-            e.printStackTrace();
-            return null;
-        }
+        } catch (IOException e) { return null; }
     }
 }

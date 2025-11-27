@@ -15,6 +15,8 @@ public class DbProductos extends DbHelper {
         this.context = context;
     }
 
+    // --- CRUD NORMAL ---
+
     public long insertarProducto(String nombre, double precio, int stock, String descripcion, String codigo, String rutaImagen) {
         long id = 0;
         try {
@@ -26,8 +28,8 @@ public class DbProductos extends DbHelper {
             values.put("precio", precio);
             values.put("stock", stock);
             values.put("descripcion", descripcion);
-            values.put("codigo", codigo);       // Asegúrate que esta columna exista en DbHelper
-            values.put("ruta_imagen", rutaImagen); // Asegúrate que esta columna exista en DbHelper
+            values.put("codigo", codigo);
+            values.put("ruta_imagen", rutaImagen);
 
             id = db.insert(TABLE_PRODUCTOS, null, values);
         } catch (Exception ex) {
@@ -39,22 +41,16 @@ public class DbProductos extends DbHelper {
     public Cursor readAllData() {
         try {
             SQLiteDatabase db = this.getReadableDatabase();
-            // Aseguramos que traiga TODAS las columnas
-            return db.rawQuery("SELECT id, nombre, precio, stock, descripcion, codigo, ruta_imagen FROM " + TABLE_PRODUCTOS, null);
+            return db.rawQuery("SELECT * FROM " + TABLE_PRODUCTOS, null);
         } catch (Exception e) {
             return null;
         }
     }
 
-    public boolean verificarCodigoExistente(String codigo) {
+    public Cursor obtenerProductoPorId(String id) {
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT id FROM " + TABLE_PRODUCTOS + " WHERE codigo = ?", new String[]{codigo});
-        boolean existe = (cursor.getCount() > 0);
-        cursor.close();
-        return existe;
+        return db.rawQuery("SELECT * FROM " + TABLE_PRODUCTOS + " WHERE id = ?", new String[]{id});
     }
-
-    // --- MÉTODOS PARA EDITAR Y ELIMINAR ---
 
     public boolean editarProducto(String id, String nombre, float precio, int stock, String descripcion, String codigo, String rutaImagen) {
         boolean correcto = false;
@@ -78,8 +74,8 @@ public class DbProductos extends DbHelper {
         return correcto;
     }
 
+    // Borrado físico directo (Cuidado: esto no pasa por papelera)
     public boolean eliminarProducto(String id) {
-        // Este es para borrado físico (directo), si usas papelera usa moverAPapelera
         boolean correcto = false;
         SQLiteDatabase db = this.getWritableDatabase();
         try {
@@ -93,20 +89,38 @@ public class DbProductos extends DbHelper {
         return correcto;
     }
 
-    public Cursor obtenerProductoPorId(String id) {
+    // --- VALIDACIONES ---
+
+    // 1. Verificar si existe en inventario activo
+    public boolean verificarCodigoExistente(String codigo) {
         SQLiteDatabase db = this.getReadableDatabase();
-        return db.rawQuery("SELECT * FROM " + TABLE_PRODUCTOS + " WHERE id = ?", new String[]{id});
+        Cursor cursor = db.rawQuery("SELECT id FROM " + TABLE_PRODUCTOS + " WHERE codigo = ?", new String[]{codigo});
+        boolean existe = (cursor.getCount() > 0);
+        cursor.close();
+        return existe;
     }
 
-    // --- MÉTODOS DE PAPELERA (RECUERDA AGREGAR ESTOS SI LOS USA TU APP) ---
+    // 2. Verificar si existe en PAPELERA (Para tu validación nueva)
+    public boolean verificarCodigoEnPapelera(String codigo) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        // Nota: Asegúrate de buscar en TABLE_PAPELERA
+        Cursor cursor = db.rawQuery("SELECT id FROM " + TABLE_PAPELERA + " WHERE codigo = ?", new String[]{codigo});
+        boolean existe = (cursor.getCount() > 0);
+        cursor.close();
+        return existe;
+    }
+
+    // --- MÉTODOS DE PAPELERA ---
+
     public boolean moverAPapelera(String idProducto) {
         boolean correcto = false;
         SQLiteDatabase db = this.getWritableDatabase();
         try {
-            // Copiar a papelera
+            // A. Copiar a papelera
             db.execSQL("INSERT INTO " + TABLE_PAPELERA + " (nombre, precio, stock, descripcion, codigo, ruta_imagen) " +
                     "SELECT nombre, precio, stock, descripcion, codigo, ruta_imagen FROM " + TABLE_PRODUCTOS + " WHERE id = ?", new String[]{idProducto});
-            // Borrar de productos
+
+            // B. Borrar de productos
             db.execSQL("DELETE FROM " + TABLE_PRODUCTOS + " WHERE id = ?", new String[]{idProducto});
             correcto = true;
         } catch (Exception ex) {
@@ -121,10 +135,11 @@ public class DbProductos extends DbHelper {
         boolean correcto = false;
         SQLiteDatabase db = this.getWritableDatabase();
         try {
-            // Copiar a productos
+            // A. Copiar de vuelta a productos
             db.execSQL("INSERT INTO " + TABLE_PRODUCTOS + " (nombre, precio, stock, descripcion, codigo, ruta_imagen) " +
                     "SELECT nombre, precio, stock, descripcion, codigo, ruta_imagen FROM " + TABLE_PAPELERA + " WHERE id = ?", new String[]{idPapelera});
-            // Borrar de papelera
+
+            // B. Borrar de papelera
             db.execSQL("DELETE FROM " + TABLE_PAPELERA + " WHERE id = ?", new String[]{idPapelera});
             correcto = true;
         } catch (Exception ex) {
@@ -141,12 +156,20 @@ public class DbProductos extends DbHelper {
         try {
             db.delete(TABLE_PAPELERA, "id = ?", new String[]{idPapelera});
             correcto = true;
-        } catch (Exception ex) { ex.printStackTrace(); } finally { db.close(); }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        } finally {
+            db.close();
+        }
         return correcto;
     }
 
     public Cursor leerPapelera() {
-        SQLiteDatabase db = this.getReadableDatabase();
-        return db.rawQuery("SELECT * FROM " + TABLE_PAPELERA, null);
+        try {
+            SQLiteDatabase db = this.getReadableDatabase();
+            return db.rawQuery("SELECT * FROM " + TABLE_PAPELERA, null);
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

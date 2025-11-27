@@ -7,7 +7,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.SearchView;
 import android.widget.Toast;
-import android.widget.TextView; // Importante para el título
+import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
@@ -36,7 +36,6 @@ public class UserView extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_user_view);
 
-        // Configurar Toolbar
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         if(getSupportActionBar() != null) {
@@ -50,7 +49,6 @@ public class UserView extends AppCompatActivity {
         dbProductos = new DbProductos(this);
         listaProductos = new ArrayList<>();
 
-        // Adaptador: User (no admin), no papelera
         productoAdapter = new ProductoAdapter(this, listaProductos, false, false);
 
         rv_main.setAdapter(productoAdapter);
@@ -82,13 +80,20 @@ public class UserView extends AppCompatActivity {
         return true;
     }
 
-    // ELIMINÉ EL MÉTODO onPrepareOptionsMenu PARA QUE LA PAPELERA SEA VISIBLE
-
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
 
-        if (id == R.id.filter_precio_asc) {
+        // --- FILTROS DE FECHA (NUEVOS) ---
+        if (id == R.id.filter_recientes) {
+            productoAdapter.ordenarPorFecha(true);
+            return true;
+        } else if (id == R.id.filter_antiguos) {
+            productoAdapter.ordenarPorFecha(false);
+            return true;
+
+            // --- FILTROS EXISTENTES ---
+        } else if (id == R.id.filter_precio_asc) {
             productoAdapter.ordenarPorPrecio(true);
             return true;
         } else if (id == R.id.filter_precio_desc) {
@@ -98,7 +103,6 @@ public class UserView extends AppCompatActivity {
             productoAdapter.ordenarPorNombreAZ();
             return true;
         } else if (id == R.id.action_papelera) {
-            // AHORA EL USUARIO PUEDE ENTRAR AQUI
             Intent intent = new Intent(UserView.this, PapeleraActivity.class);
             startActivity(intent);
             return true;
