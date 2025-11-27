@@ -6,11 +6,19 @@
 
         <item name="android:colorBackground">@color/background_light</item>
         <item name="colorOnBackground">@color/text_primary_light</item>
-
         <item name="colorSurface">@color/surface_light</item>
         <item name="colorOnSurface">@color/text_primary_light</item>
 
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:statusBarColor">@color/background_light</item>
+
+        <item name="actionBarPopupTheme">@style/Theme.TuInventario.PopupOverlay</item>
+    </style>
+
+    <style name="Theme.TuInventario.PopupOverlay" parent="ThemeOverlay.AppCompat.DayNight">
+        <item name="android:colorBackground">@color/surface_light</item>
+        <item name="colorSurface">@color/surface_light</item>
+        <item name="android:textColor">@color/text_primary_light</item>
+        <item name="android:textColorPrimary">@color/text_primary_light</item>
     </style>
 </resources>
