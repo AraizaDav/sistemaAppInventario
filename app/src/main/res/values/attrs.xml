@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <attr name="colorDeTextoSuperior" format="color"/>
-    <attr name="colorIconosToolbar" format="color|reference" />
+    <attr name="colorDeTextoSuperior" format="color" />
 </resources>

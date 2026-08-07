@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <external-files-path name="mis_imagenes" path="Pictures" />
-    <external-files-path name="my_images" path="." />
-    <files-path name="mis_fotos_internas" path="." />
+    <!-- Las fotos de la camara se guardan en el almacenamiento interno de la app,
+         asi no hacen falta permisos de almacenamiento y el sistema puede limpiarlas. -->
+    <files-path
+        name="fotos_producto"
+        path="fotos/" />
+
+    <!-- Archivos CSV generados al exportar el inventario. -->
+    <files-path
+        name="exportes_inventario"
+        path="exportes/" />
+
+    <!-- Tarjetas PNG generadas al compartir un producto. -->
+    <files-path
+        name="tarjetas_compartidas"
+        path="compartidos/" />
 </paths>

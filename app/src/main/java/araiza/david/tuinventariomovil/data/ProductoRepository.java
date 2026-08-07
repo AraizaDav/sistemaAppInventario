@@ -1,0 +1,357 @@
+package araiza.david.tuinventariomovil.data;
+
+import android.content.Context;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import araiza.david.tuinventariomovil.data.api.ApiService;
+import araiza.david.tuinventariomovil.data.api.ErrorApi;
+import araiza.david.tuinventariomovil.data.api.RetrofitClient;
+import araiza.david.tuinventariomovil.data.local.InventarioDb;
+import araiza.david.tuinventariomovil.data.local.ProductoDao;
+import araiza.david.tuinventariomovil.data.local.ProductoEntity;
+import araiza.david.tuinventariomovil.data.model.LoginRequest;
+import araiza.david.tuinventariomovil.data.model.LoginResponse;
+import araiza.david.tuinventariomovil.data.model.PaginaProductos;
+import araiza.david.tuinventariomovil.data.model.Producto;
+import araiza.david.tuinventariomovil.data.model.ProductoRequest;
+import araiza.david.tuinventariomovil.data.model.VersionInventario;
+import araiza.david.tuinventariomovil.util.AppExecutors;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+/**
+ * Unica puerta de entrada a los datos del inventario.
+ *
+ * Funciona contra la copia local: la pantalla se pinta con lo que hay guardado y la
+ * red solo sirve para ponerlo al dia. Asi la app abre al instante y sigue siendo
+ * consultable sin cobertura, en vez de quedarse en blanco esperando al servidor.
+ *
+ * Antes cada comprobacion descargaba el inventario entero con las fotos dentro.
+ * Ahora primero se pregunta por una firma de unas decenas de bytes y solo se baja
+ * la lista cuando esa firma no coincide con la de la copia local.
+ */
+public final class ProductoRepository {
+
+    /** Productos por peticion. El servidor no sirve mas de 500 de una vez. */
+    private static final int TAMANO_PAGINA = 200;
+
+    /** Tope de paginas por sincronizacion, por si el servidor devolviera basura. */
+    private static final int PAGINAS_MAXIMAS = 50;
+
+    private static final String CLAVE_ACTIVOS = "activos";
+    private static final String CLAVE_PAPELERA = "papelera";
+
+    private static volatile ProductoRepository instancia;
+
+    private final ProductoDao dao;
+
+    private ProductoRepository(Context context) {
+        this.dao = InventarioDb.obtener(context).productos();
+    }
+
+    public static void inicializar(@NonNull Context context) {
+        if (instancia == null) {
+            synchronized (ProductoRepository.class) {
+                if (instancia == null) {
+                    instancia = new ProductoRepository(context);
+                }
+            }
+        }
+    }
+
+    public static ProductoRepository obtener() {
+        ProductoRepository local = instancia;
+        if (local == null) {
+            throw new IllegalStateException(
+                    "ProductoRepository.inicializar() debe llamarse en Application.onCreate()");
+        }
+        return local;
+    }
+
+    /**
+     * Se pide en cada llamada en lugar de guardarse: al cambiar la direccion del
+     * servidor desde los ajustes, RetrofitClient rehace el cliente y el repositorio
+     * debe usar el nuevo.
+     */
+    private ApiService api() {
+        return RetrofitClient.api();
+    }
+
+    /** Resultado de una sincronizacion. */
+    public interface SincronizacionCallback {
+
+        /**
+         * @param productos lista nueva, o {@code null} si el servidor confirmo que
+         *                  no habia cambios y la copia local sigue valiendo.
+         */
+        void alCompletar(@Nullable List<Producto> productos);
+
+        void alFallar(String mensaje);
+    }
+
+    // ------------------------------------------------------------------ lectura
+
+    /**
+     * Entrega lo que haya guardado en el movil, sin tocar la red. Es lo primero que
+     * se pinta al abrir una pantalla.
+     */
+    public void cargarLocal(boolean papelera, @NonNull RespuestaCallback<List<Producto>> callback) {
+        AppExecutors.enSegundoPlano(() -> {
+            List<Producto> guardados = ProductoEntity.aModelos(dao.porListado(papelera));
+            List<Producto> resultado = Collections.unmodifiableList(guardados);
+            AppExecutors.enHiloPrincipal(() -> callback.alCompletar(resultado));
+        });
+    }
+
+    /**
+     * Pone al dia la copia local.
+     *
+     * @param forzar descarga aunque la firma no haya cambiado (tirar para refrescar).
+     */
+    public void sincronizar(boolean papelera, boolean forzar,
+                            @NonNull SincronizacionCallback callback) {
+        api().obtenerVersion().enqueue(new Callback<VersionInventario>() {
+            @Override
+            public void onResponse(@NonNull Call<VersionInventario> llamada,
+                                   @NonNull Response<VersionInventario> respuesta) {
+                if (!respuesta.isSuccessful() || respuesta.body() == null) {
+                    callback.alFallar(ErrorApi.deRespuesta(respuesta));
+                    return;
+                }
+
+                String firmaRemota = respuesta.body().firma();
+                String clave = clave(papelera);
+
+                AppExecutors.enSegundoPlano(() -> {
+                    String firmaLocal = dao.firma(clave);
+                    boolean alDia = !forzar
+                            && firmaLocal != null
+                            && firmaLocal.equals(firmaRemota);
+
+                    AppExecutors.enHiloPrincipal(() -> {
+                        if (alDia) {
+                            callback.alCompletar(null);
+                        } else {
+                            descargarPaginas(papelera, firmaRemota, callback);
+                        }
+                    });
+                });
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<VersionInventario> llamada,
+                                  @NonNull Throwable t) {
+                callback.alFallar(ErrorApi.deFallo(t));
+            }
+        });
+    }
+
+    /**
+     * Busca un producto concreto. Si el servidor no responde se recurre a la copia
+     * local, para que abrir una ficha sin cobertura siga funcionando.
+     */
+    public void obtenerPorId(Integer id, @NonNull RespuestaCallback<Producto> callback) {
+        api().obtenerProductoPorId(id).enqueue(new Callback<Producto>() {
+            @Override
+            public void onResponse(@NonNull Call<Producto> llamada,
+                                   @NonNull Response<Producto> respuesta) {
+                if (respuesta.isSuccessful() && respuesta.body() != null) {
+                    Producto dato = respuesta.body();
+                    AppExecutors.enSegundoPlano(() -> dao.guardarUno(ProductoEntity.desde(dato)));
+                    callback.alCompletar(dato);
+                } else {
+                    // Un 404 es una respuesta valida del servidor: el producto ya no
+                    // existe y la copia local esta obsoleta, no hay que recurrir a ella.
+                    callback.alFallar(ErrorApi.deRespuesta(respuesta));
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<Producto> llamada, @NonNull Throwable t) {
+                String error = ErrorApi.deFallo(t);
+                AppExecutors.enSegundoPlano(() -> {
+                    ProductoEntity guardado = dao.porId(id != null ? id : 0);
+                    AppExecutors.enHiloPrincipal(() -> {
+                        if (guardado != null) {
+                            callback.alCompletar(guardado.aModelo());
+                        } else {
+                            callback.alFallar(error);
+                        }
+                    });
+                });
+            }
+        });
+    }
+
+    // ---------------------------------------------------------------- escritura
+
+    public void crear(ProductoRequest producto, @NonNull RespuestaCallback<Producto> callback) {
+        api().crearProducto(producto).enqueue(nuevoCallbackMutacion(callback));
+    }
+
+    public void actualizar(Integer id, ProductoRequest producto,
+                           @NonNull RespuestaCallback<Producto> callback) {
+        api().actualizarProducto(id, producto).enqueue(nuevoCallbackMutacion(callback));
+    }
+
+    public void moverAPapelera(Integer id, @NonNull RespuestaCallback<Void> callback) {
+        api().moverAPapelera(id).enqueue(nuevoCallbackMutacion(callback));
+    }
+
+    public void restaurar(Integer id, @NonNull RespuestaCallback<Void> callback) {
+        api().restaurarProducto(id).enqueue(nuevoCallbackMutacion(callback));
+    }
+
+    public void eliminarDefinitivamente(Integer id, @NonNull RespuestaCallback<Void> callback) {
+        api().eliminarDefinitivamente(id).enqueue(nuevoCallbackMutacion(callback));
+    }
+
+    public void login(String usuario, String password,
+                      @NonNull RespuestaCallback<LoginResponse> callback) {
+        api().validarLogin(new LoginRequest(usuario, password))
+                .enqueue(new Callback<LoginResponse>() {
+                    @Override
+                    public void onResponse(@NonNull Call<LoginResponse> llamada,
+                                           @NonNull Response<LoginResponse> respuesta) {
+                        if (respuesta.isSuccessful() && respuesta.body() != null) {
+                            callback.alCompletar(respuesta.body());
+                        } else {
+                            callback.alFallar(ErrorApi.deRespuesta(respuesta));
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<LoginResponse> llamada,
+                                          @NonNull Throwable t) {
+                        callback.alFallar(ErrorApi.deFallo(t));
+                    }
+                });
+    }
+
+    /**
+     * Comprueba que el servidor responde y devuelve su resumen del inventario.
+     * Se usa en los ajustes para probar la direccion configurada.
+     */
+    public void comprobarConexion(@NonNull RespuestaCallback<VersionInventario> callback) {
+        api().obtenerVersion().enqueue(new Callback<VersionInventario>() {
+            @Override
+            public void onResponse(@NonNull Call<VersionInventario> llamada,
+                                   @NonNull Response<VersionInventario> respuesta) {
+                if (respuesta.isSuccessful() && respuesta.body() != null) {
+                    callback.alCompletar(respuesta.body());
+                } else {
+                    callback.alFallar(ErrorApi.deRespuesta(respuesta));
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<VersionInventario> llamada,
+                                  @NonNull Throwable t) {
+                callback.alFallar(ErrorApi.deFallo(t));
+            }
+        });
+    }
+
+    /** Olvida las firmas: la proxima sincronizacion volvera a descargar los listados. */
+    public void invalidarCache() {
+        AppExecutors.enSegundoPlano(dao::borrarFirmas);
+    }
+
+    /** Vacia la copia local. Se llama al cerrar sesion. */
+    public void limpiar() {
+        AppExecutors.enSegundoPlano(() -> {
+            dao.borrarTodo();
+            dao.borrarFirmas();
+        });
+    }
+
+    // ------------------------------------------------------------------ interno
+
+    private static String clave(boolean papelera) {
+        return papelera ? CLAVE_PAPELERA : CLAVE_ACTIVOS;
+    }
+
+    /**
+     * Descarga el listado pagina a pagina y lo guarda en local.
+     *
+     * La firma se anota solo al terminar: si la descarga se corta a la mitad, la
+     * copia local queda marcada como desfasada y el siguiente intento la rehace.
+     */
+    private void descargarPaginas(boolean papelera, String firma,
+                                  SincronizacionCallback callback) {
+        List<Producto> acumulado = new ArrayList<>();
+        pedirPagina(papelera, 1, acumulado, firma, callback);
+    }
+
+    private void pedirPagina(boolean papelera, int pagina, List<Producto> acumulado,
+                             String firma, SincronizacionCallback callback) {
+        Call<PaginaProductos> llamada = papelera
+                ? api().obtenerProductosEnPapelera(pagina, TAMANO_PAGINA)
+                : api().obtenerProductos(pagina, TAMANO_PAGINA);
+
+        llamada.enqueue(new Callback<PaginaProductos>() {
+            @Override
+            public void onResponse(@NonNull Call<PaginaProductos> call,
+                                   @NonNull Response<PaginaProductos> respuesta) {
+                if (!respuesta.isSuccessful() || respuesta.body() == null) {
+                    callback.alFallar(ErrorApi.deRespuesta(respuesta));
+                    return;
+                }
+
+                PaginaProductos cuerpo = respuesta.body();
+                acumulado.addAll(cuerpo.items());
+
+                if (cuerpo.hayMas() && pagina < PAGINAS_MAXIMAS) {
+                    pedirPagina(papelera, pagina + 1, acumulado, firma, callback);
+                    return;
+                }
+
+                guardarYEntregar(papelera, acumulado, firma, callback);
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<PaginaProductos> call, @NonNull Throwable t) {
+                callback.alFallar(ErrorApi.deFallo(t));
+            }
+        });
+    }
+
+    private void guardarYEntregar(boolean papelera, List<Producto> productos, String firma,
+                                  SincronizacionCallback callback) {
+        List<Producto> resultado = Collections.unmodifiableList(new ArrayList<>(productos));
+
+        AppExecutors.enSegundoPlano(() -> {
+            dao.reemplazarListado(papelera, ProductoEntity.desde(resultado),
+                    clave(papelera), firma);
+            AppExecutors.enHiloPrincipal(() -> callback.alCompletar(resultado));
+        });
+    }
+
+    private <T> Callback<T> nuevoCallbackMutacion(RespuestaCallback<T> callback) {
+        return new Callback<T>() {
+            @Override
+            public void onResponse(@NonNull Call<T> llamada, @NonNull Response<T> respuesta) {
+                if (respuesta.isSuccessful()) {
+                    // La escritura cambia la firma del servidor de todas formas;
+                    // olvidar la local evita que un sondeo en vuelo la de por buena.
+                    invalidarCache();
+                    callback.alCompletar(respuesta.body());
+                } else {
+                    callback.alFallar(ErrorApi.deRespuesta(respuesta));
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<T> llamada, @NonNull Throwable t) {
+                callback.alFallar(ErrorApi.deFallo(t));
+            }
+        };
+    }
+}

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Estilos compartidos por los temas claro y oscuro. -->
+
+    <style name="Widget.TuInventario.Boton" parent="Widget.MaterialComponents.Button">
+        <item name="cornerRadius">12dp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.02</item>
+        <item name="backgroundTint">@color/blue_brand</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Widget.TuInventario.Boton.Peligro">
+        <item name="backgroundTint">@color/red_error</item>
+    </style>
+
+    <style name="Widget.TuInventario.Boton.Accion" parent="Widget.MaterialComponents.Button">
+        <item name="cornerRadius">10dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Widget.TuInventario.Boton.Accion.Editar">
+        <item name="backgroundTint">@color/accion_editar</item>
+    </style>
+
+    <style name="Widget.TuInventario.Boton.Accion.Eliminar">
+        <item name="backgroundTint">@color/red_error</item>
+    </style>
+
+    <style name="Widget.TuInventario.CampoTexto" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="boxBackgroundColor">?attr/colorSurface</item>
+        <item name="boxStrokeColor">@color/blue_brand</item>
+        <item name="hintTextColor">@color/blue_brand</item>
+    </style>
+
+    <style name="Widget.TuInventario.Tarjeta" parent="Widget.MaterialComponents.CardView">
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">3dp</item>
+        <item name="cardBackgroundColor">?attr/colorSurface</item>
+    </style>
+
+    <style name="Widget.TuInventario.BotonIcono" parent="Widget.AppCompat.ImageButton">
+        <item name="android:background">@drawable/bg_pildora</item>
+        <item name="android:backgroundTint">?attr/colorSurface</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="android:padding">10dp</item>
+        <item name="tint">@color/blue_brand</item>
+    </style>
+
+    <style name="Theme.TuInventario.Dialogo" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorPrimary">@color/blue_brand</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.TuInventario.Dialogo</item>
+    </style>
+
+    <style name="ShapeAppearance.TuInventario.Dialogo" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+
+    <style name="TextoTituloBarra">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.05</item>
+        <item name="android:textColor">?attr/colorDeTextoSuperior</item>
+    </style>
+
+
+    <style name="EncabezadoSeccion">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">20dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.06</item>
+    </style>
+
+    <style name="OpcionAjuste">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+</resources>

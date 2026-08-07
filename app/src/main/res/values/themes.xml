@@ -1,21 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <style name="Theme.TuInventarioMovil" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/blue_brand</item>
         <item name="colorPrimaryVariant">@color/blue_dark</item>
         <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/blue_brand</item>
+        <item name="colorError">@color/red_error</item>
 
         <item name="android:colorBackground">@color/background_light</item>
         <item name="colorOnBackground">@color/text_primary_light</item>
         <item name="colorSurface">@color/surface_light</item>
         <item name="colorOnSurface">@color/text_primary_light</item>
-
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:statusBarColor">@color/background_light</item>
+        <item name="android:textColorSecondary">@color/text_secondary_light</item>
+        <item name="colorDeTextoSuperior">@color/textoSuperiorLight</item>
 
         <item name="actionBarPopupTheme">@style/Theme.TuInventario.PopupOverlay</item>
+        <item name="materialButtonStyle">@style/Widget.TuInventario.Boton</item>
+        <item name="textInputStyle">@style/Widget.TuInventario.CampoTexto</item>
+        <item name="materialCardViewStyle">@style/Widget.TuInventario.Tarjeta</item>
+        <item name="materialAlertDialogTheme">@style/Theme.TuInventario.Dialogo</item>
 
-        <item name="colorDeTextoSuperior">@color/textoSuperiorLight</item>
+        <!-- Desde Android 15 el contraste de las barras lo aporta el propio contenido.
+             Estos valores siguen aplicando en versiones anteriores. -->
+        <item name="android:statusBarColor">@color/surface_light</item>
+        <item name="android:navigationBarColor">@color/background_light</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:enforceStatusBarContrast" tools:targetApi="q">false</item>
+        <item name="android:enforceNavigationBarContrast" tools:targetApi="q">false</item>
     </style>
 
     <style name="Theme.TuInventario.PopupOverlay" parent="ThemeOverlay.AppCompat.DayNight">
@@ -25,10 +37,25 @@
         <item name="android:textColorPrimary">@color/text_primary_light</item>
     </style>
 
-    <style name="Theme.TuInventario.ToolbarIcons" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
+    <style name="Theme.TuInventario.ToolbarIcons" parent="ThemeOverlay.AppCompat.ActionBar">
         <item name="colorControlNormal">@color/textoSuperiorLight</item>
         <item name="android:textColorPrimary">@color/textoSuperiorLight</item>
         <item name="titleTextColor">@color/textoSuperiorLight</item>
+    </style>
+
+    <!-- Tema del splash: la ventana ya muestra la imagen antes de inflar el layout,
+         asi que no hay parpadeo blanco al arrancar. -->
+    <!-- Desde Android 12 el sistema pinta su propia pantalla de arranque antes que
+         la nuestra. Sin declararla aqui salia con los colores por defecto y se veian
+         dos arranques seguidos; asi el sistema usa el mismo fondo y el mismo icono,
+         y el paso a la pantalla de bienvenida es continuo. -->
+    <style name="Theme.TuInventario.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/black</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.TuInventarioMovil</item>
+        <item name="android:statusBarColor">@color/black</item>
+        <item name="android:navigationBarColor">@color/black</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 
 </resources>

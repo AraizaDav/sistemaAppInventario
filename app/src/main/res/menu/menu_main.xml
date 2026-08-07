@@ -3,38 +3,58 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
+        android:id="@+id/action_vista"
+        android:icon="@drawable/ic_vista_cuadricula"
+        android:title="@string/menu_vista_cuadricula"
+        app:showAsAction="ifRoom" />
+
+    <item
         android:id="@+id/action_filtrar"
-        android:title="Ordenar / Filtrar"
-        android:icon="@android:drawable/ic_menu_sort_by_size"
+        android:icon="@drawable/ic_ordenar"
+        android:title="@string/menu_ordenar"
         app:showAsAction="ifRoom">
         <menu>
-            <item
-                android:id="@+id/filter_recientes"
-                android:title="Más Recientes" />
-            <item
-                android:id="@+id/filter_antiguos"
-                android:title="Más Antiguos" />
-
-            <item
-                android:id="@+id/filter_precio_asc"
-                android:title="Precio: Menor a Mayor" />
-            <item
-                android:id="@+id/filter_precio_desc"
-                android:title="Precio: Mayor a Menor" />
-            <item
-                android:id="@+id/filter_az"
-                android:title="Nombre (A-Z)" />
+            <group
+                android:id="@+id/grupo_orden"
+                android:checkableBehavior="single">
+                <item
+                    android:id="@+id/filter_recientes"
+                    android:checked="true"
+                    android:title="@string/menu_recientes" />
+                <item
+                    android:id="@+id/filter_antiguos"
+                    android:title="@string/menu_antiguos" />
+                <item
+                    android:id="@+id/filter_precio_asc"
+                    android:title="@string/menu_precio_asc" />
+                <item
+                    android:id="@+id/filter_precio_desc"
+                    android:title="@string/menu_precio_desc" />
+                <item
+                    android:id="@+id/filter_az"
+                    android:title="@string/menu_nombre_az" />
+                <item
+                    android:id="@+id/filter_stock_asc"
+                    android:title="@string/menu_stock_asc" />
+            </group>
         </menu>
     </item>
 
     <item
         android:id="@+id/action_papelera"
-        android:title="Papelera"
-        android:icon="@android:drawable/ic_menu_delete"
+        android:icon="@drawable/ic_papelera"
+        android:title="@string/menu_papelera"
         app:showAsAction="never" />
 
     <item
-        android:id="@+id/action_logout"
-        android:title="Cerrar Sesión"
+        android:id="@+id/action_exportar"
+        android:icon="@drawable/ic_exportar"
+        android:title="@string/menu_exportar"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_ajustes"
+        android:icon="@drawable/ic_ajustes"
+        android:title="@string/titulo_ajustes"
         app:showAsAction="never" />
 </menu>

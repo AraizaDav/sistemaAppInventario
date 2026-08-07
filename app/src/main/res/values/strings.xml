@@ -1,7 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Tu Inventario Movil</string>
-    <string name="nombreProducto">"Nombre del producto: "</string>
-    <string name="descripcion">"Descripción: "</string>
-    <string name="precio">Precio</string>
-    <string name="stock">"Stock: "</string>
+
+    <!-- Login -->
+    <string name="titulo_bienvenida">Bienvenido</string>
+    <string name="hint_usuario">Usuario</string>
+    <string name="hint_password">Contraseña</string>
+    <string name="accion_ingresar">INGRESAR</string>
+    <string name="accion_ingresando">Iniciando sesión…</string>
+    <string name="error_usuario_vacio">Ingresa tu usuario</string>
+    <string name="error_password_vacio">Ingresa tu contraseña</string>
+    <string name="bienvenida_usuario">¡Bienvenido %1$s!</string>
+    <string name="error_rol_desconocido">Tu usuario no tiene un rol válido asignado</string>
+
+    <!-- Listado -->
+    <string name="titulo_administrador">ADMINISTRADOR</string>
+    <string name="titulo_usuario">USUARIO</string>
+    <string name="titulo_papelera">PAPELERA</string>
+    <string name="hint_buscar">Buscar por nombre o código</string>
+    <string name="hint_buscar_papelera">Buscar en la papelera</string>
+    <string name="accion_agregar_producto">AGREGAR PRODUCTO</string>
+    <string name="desc_escanear">Escanear código</string>
+    <!-- Frase que lee TalkBack al posarse en una fila del listado. -->
+    <string name="desc_fila_producto">%1$s, %2$s, %3$s en existencias, código %4$s</string>
+    <string name="vacio_inventario">Aún no hay productos en el inventario</string>
+    <string name="vacio_papelera">La papelera está vacía</string>
+    <string name="vacio_busqueda">Ningún producto coincide con la búsqueda</string>
+
+    <!-- Item -->
+    <string name="formato_codigo">Cód: %1$s</string>
+    <string name="formato_stock">Stock: %1$d</string>
+    <string name="accion_editar">EDITAR</string>
+    <string name="accion_eliminar">ELIMINAR</string>
+    <string name="accion_restaurar">RESTAURAR</string>
+    <string name="accion_borrar">BORRAR</string>
+
+    <!-- Formularios -->
+    <string name="titulo_crear_producto">CREAR PRODUCTO</string>
+    <string name="titulo_editar_producto">EDITAR PRODUCTO</string>
+    <string name="hint_nombre">Nombre del producto</string>
+    <string name="hint_precio">Precio</string>
+    <string name="hint_stock">Stock</string>
+    <string name="hint_descripcion">Descripción</string>
+    <string name="hint_codigo">Código de barras</string>
+    <string name="hint_codigo_no_editable">Código de barras (no editable)</string>
+    <string name="accion_crear">Crear</string>
+    <string name="accion_cancelar">Cancelar</string>
+    <string name="accion_actualizar">Actualizar</string>
+    <string name="desc_foto_producto">Foto del producto</string>
+    <string name="desc_regresar">Regresar</string>
+    <string name="seleccionar_imagen">Imagen del producto</string>
+    <string name="opcion_camara">Tomar foto</string>
+    <string name="opcion_galeria">Elegir de la galería</string>
+    <string name="opcion_quitar_imagen">Quitar imagen</string>
+
+    <!-- Validaciones -->
+    <string name="error_campo_requerido">Campo obligatorio</string>
+    <string name="error_precio_invalido">Ingresa un precio válido</string>
+    <string name="error_precio_negativo">El precio no puede ser negativo</string>
+    <string name="error_stock_invalido">Ingresa un stock válido</string>
+    <string name="error_stock_negativo">El stock no puede ser negativo</string>
+
+    <!-- Mensajes -->
+    <string name="msg_producto_creado">Producto guardado</string>
+    <string name="msg_producto_actualizado">Producto actualizado</string>
+    <string name="msg_producto_no_encontrado">No se encontró el producto</string>
+    <string name="msg_imagen_error">No se pudo procesar la imagen</string>
+    <string name="msg_sin_camara">No hay una cámara disponible</string>
+    <string name="msg_permiso_camara">Se necesita permiso de cámara para tomar la foto</string>
+    <string name="msg_escaneo_no_encontrado">Ese código no está en el inventario</string>
+    <string name="msg_escaneo_no_en_papelera">Ese código no está en la papelera</string>
+    <string name="msg_escaneo_crear">Producto nuevo: completa los datos</string>
+    <string name="prompt_escaneo">Enfoca el código del producto</string>
+
+    <!-- Diálogos -->
+    <string name="dialogo_confirmar">Confirmar</string>
+    <string name="dialogo_si">Sí</string>
+    <string name="dialogo_no">No</string>
+    <string name="dialogo_cerrar_sesion_titulo">Cerrar sesión</string>
+    <string name="dialogo_cerrar_sesion_msg">¿Deseas salir de tu cuenta?</string>
+    <string name="dialogo_papelera_msg">¿Mover este producto a la papelera?</string>
+    <string name="dialogo_borrar_msg">Esta acción no se puede deshacer. ¿Eliminar el producto definitivamente?</string>
+    <string name="dialogo_descartar_titulo">Descartar cambios</string>
+    <string name="dialogo_descartar_msg">Tienes cambios sin guardar. ¿Salir de todos modos?</string>
+    <string name="dialogo_descartar_salir">Salir</string>
+
+    <!-- Menú -->
+    <string name="menu_ordenar">Ordenar</string>
+    <string name="menu_recientes">Más recientes</string>
+    <string name="menu_antiguos">Más antiguos</string>
+    <string name="menu_precio_asc">Precio: menor a mayor</string>
+    <string name="menu_precio_desc">Precio: mayor a menor</string>
+    <string name="menu_nombre_az">Nombre (A-Z)</string>
+    <string name="menu_papelera">Papelera</string>
+    <string name="menu_cerrar_sesion">Cerrar sesión</string>
+
+    <!-- Detalle -->
+    <string name="titulo_detalle">DETALLE</string>
+    <string name="etiqueta_existencias">Existencias</string>
+    <string name="etiqueta_precio">Precio unitario</string>
+    <string name="formato_valor_total">%1$s en total</string>
+    <string name="etiqueta_codigo">Código de barras</string>
+    <string name="desc_codigo_barras">Código de barras del producto</string>
+    <string name="sin_codigo">Sin código</string>
+    <string name="aviso_agotado">Producto agotado</string>
+    <plurals name="aviso_stock_bajo">
+        <item quantity="one">Queda %d unidad o menos</item>
+        <item quantity="other">Quedan %d unidades o menos</item>
+    </plurals>
+    <string name="accion_compartir">Compartir</string>
+    <string name="compartir_pie">Producto: %1$s\nID: %2$s\nStock: %3$s</string>
+    <string name="msg_generando_tarjeta">Preparando la imagen…</string>
+    <string name="msg_compartir_error">No se pudo generar la imagen</string>
+
+    <!-- Resumen y filtros -->
+    <string name="formato_resumen">%1$s · %2$s · %3$s en existencias</string>
+
+    <plurals name="conteo_productos">
+        <item quantity="one">%d producto</item>
+        <item quantity="other">%d productos</item>
+    </plurals>
+
+    <plurals name="conteo_unidades">
+        <item quantity="one">%d unidad</item>
+        <item quantity="other">%d unidades</item>
+    </plurals>
+    <string name="filtro_todos">Todos</string>
+    <string name="filtro_stock_bajo">Stock bajo (%1$d)</string>
+    <string name="filtro_agotados">Agotados (%1$d)</string>
+    <string name="vacio_stock_bajo">Ningún producto tiene el stock bajo</string>
+    <string name="vacio_agotados">No hay productos agotados</string>
+
+    <!-- Menú -->
+    <string name="menu_stock_asc">Menor stock primero</string>
+    <string name="menu_vista_cuadricula">Ver en cuadrícula</string>
+    <string name="menu_vista_lista">Ver en lista</string>
+    <string name="menu_exportar">Exportar a Excel</string>
+
+    <!-- Deshacer -->
+    <string name="msg_producto_a_papelera">Producto movido a la papelera</string>
+    <string name="accion_deshacer">DESHACER</string>
+    <string name="msg_producto_restaurado">Producto restaurado</string>
+    <string name="msg_producto_eliminado">Producto eliminado definitivamente</string>
+
+    <!-- Exportar -->
+    <string name="accion_exportar">Exportar inventario</string>
+    <string name="export_asunto">Inventario en Excel</string>
+    <string name="msg_nada_que_exportar">No hay productos que exportar</string>
+    <string name="msg_export_error">No se pudo generar el archivo de Excel</string>
+
+    <!-- Ajustes -->
+    <string name="titulo_ajustes">AJUSTES</string>
+    <string name="seccion_apariencia">Apariencia</string>
+    <string name="seccion_inventario">Inventario</string>
+    <string name="seccion_servidor">Servidor</string>
+    <string name="seccion_acerca_de">Acerca de</string>
+    <string name="tema_sistema">Seguir al sistema</string>
+    <string name="tema_claro">Claro</string>
+    <string name="tema_oscuro">Oscuro</string>
+    <string name="ajuste_umbral_titulo">Aviso de stock bajo</string>
+    <string name="ajuste_umbral_desc">Los productos con esta cantidad o menos se marcan en naranja.</string>
+    <string name="ajuste_umbral_hint">Unidades</string>
+    <string name="ajuste_servidor_desc">Dirección de la API. Cámbiala si tu servidor o túnel cambió de dirección.</string>
+    <string name="ajuste_servidor_hint">https://mi-servidor.com/</string>
+    <string name="servidor_por_defecto">Usando la dirección incluida en la app</string>
+    <string name="servidor_personalizado">Usando una dirección personalizada</string>
+    <string name="accion_restaurar_url">Restaurar</string>
+    <string name="accion_probar_conexion">Probar conexión</string>
+    <string name="conexion_probando">Conectando…</string>
+    <plurals name="conexion_correcta">
+        <item quantity="one">Conexión correcta: %d producto disponible</item>
+        <item quantity="other">Conexión correcta: %d productos disponibles</item>
+    </plurals>
+    <string name="error_umbral_minimo">El aviso debe ser de al menos 1 unidad</string>
+    <string name="error_umbral_invalido">Escribe un número de unidades válido</string>
+    <string name="error_url_invalida">Debe empezar por http:// o https://</string>
+    <string name="rol_administrador">Administrador</string>
+    <string name="rol_usuario">Usuario</string>
+    <string name="formato_version">Versión %1$s</string>
+
+    <!-- Sincronizacion entre dispositivos -->
+    <string name="msg_inventario_actualizado">Inventario actualizado</string>
+    <string name="sync_producto_nuevo">Se añadió «%1$s» al inventario</string>
+    <string name="sync_producto_modificado">«%1$s» acaba de cambiar</string>
+    <string name="sync_producto_eliminado">«%1$s» salió del inventario</string>
+
+    <string name="sync_detalle_stock">El stock cambió de %1$d a %2$d</string>
+    <string name="sync_detalle_precio">El precio cambió a %1$s</string>
+    <string name="sync_detalle_generico">Este producto acaba de actualizarse</string>
+    <string name="sync_detalle_a_papelera">Este producto se movió a la papelera</string>
+
+    <plurals name="sync_varios_cambios">
+        <item quantity="one">%d cambio en el inventario</item>
+        <item quantity="other">%d cambios en el inventario</item>
+    </plurals>
 </resources>
