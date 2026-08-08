@@ -1,13 +1,17 @@
 package araiza.david.tuinventariomovil.ui;
 
+import android.Manifest;
 import android.content.Intent;
 import android.content.res.TypedArray;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -24,6 +28,7 @@ import araiza.david.tuinventariomovil.data.api.RetrofitClient;
 import araiza.david.tuinventariomovil.data.model.VersionInventario;
 import araiza.david.tuinventariomovil.data.model.Rol;
 import araiza.david.tuinventariomovil.databinding.ActivityAjustesBinding;
+import araiza.david.tuinventariomovil.util.AvisoStock;
 import araiza.david.tuinventariomovil.util.Ui;
 
 
@@ -38,6 +43,21 @@ public class AjustesActivity extends AppCompatActivity {
     private ActivityAjustesBinding vista;
     private Preferencias preferencias;
     private SessionManager sesion;
+
+    // Se declara despues de las vistas a proposito: un inicializador de campo no
+    // puede referirse a campos declarados mas abajo.
+    private final ActivityResultLauncher<String> permisoNotificaciones =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(),
+                    concedido -> {
+                        if (Boolean.TRUE.equals(concedido)) {
+                            activarAvisoDiario();
+                        } else {
+                            vista.switchAvisoDiario.setChecked(false);
+                            preferencias.guardarAvisoDiario(false);
+                            Ui.aviso(vista.getRoot(),
+                                    getString(R.string.msg_aviso_diario_sin_permiso));
+                        }
+                    });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,6 +80,7 @@ public class AjustesActivity extends AppCompatActivity {
         mostrarSesion();
         prepararTema();
         prepararUmbral();
+        prepararAvisoDiario();
         prepararServidor();
         prepararCerrarSesion();
 
@@ -161,6 +182,47 @@ public class AjustesActivity extends AppCompatActivity {
         vista.layoutUmbral.setError(null);
         preferencias.guardarUmbralStockBajo(valor);
         return true;
+    }
+
+    // ------------------------------------------------------------- aviso diario
+
+    /**
+     * Interruptor del recordatorio diario.
+     *
+     * Desde Android 13 hace falta permiso explicito de notificaciones, asi que no
+     * basta con guardar la preferencia: si el usuario lo deniega, el interruptor
+     * vuelve atras en lugar de quedarse encendido prometiendo avisos que no van a
+     * llegar.
+     */
+    private void prepararAvisoDiario() {
+        vista.switchAvisoDiario.setChecked(preferencias.avisoDiarioActivo());
+
+        vista.switchAvisoDiario.setOnCheckedChangeListener((boton, activo) -> {
+            if (!boton.isPressed()) return;
+
+            if (!activo) {
+                preferencias.guardarAvisoDiario(false);
+                AvisoStock.cancelar(this);
+                return;
+            }
+
+            if (AvisoStock.puedeNotificar(this)) {
+                activarAvisoDiario();
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                permisoNotificaciones.launch(Manifest.permission.POST_NOTIFICATIONS);
+            } else {
+                // En versiones antiguas no hay permiso que pedir: el usuario las
+                // desactivo desde los ajustes del sistema.
+                vista.switchAvisoDiario.setChecked(false);
+                Ui.aviso(vista.getRoot(), getString(R.string.msg_aviso_diario_sin_permiso));
+            }
+        });
+    }
+
+    private void activarAvisoDiario() {
+        preferencias.guardarAvisoDiario(true);
+        AvisoStock.programar(this);
+        Ui.aviso(vista.getRoot(), getString(R.string.msg_aviso_diario_activado));
     }
 
     // ----------------------------------------------------------------- servidor

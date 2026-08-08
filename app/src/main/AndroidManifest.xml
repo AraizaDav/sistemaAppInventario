@@ -5,6 +5,18 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Acuse de recibo tactil al escanear durante un recuento. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Desde Android 13 el aviso diario de existencias necesita permiso explicito.
+         La app funciona igual sin el: solo se pierde ese recordatorio. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Solo hasta Android 9: guardar en Descargas era escribir en almacenamiento
+         compartido. Desde Android 10 se hace via MediaStore y no hace falta. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
 
     <!-- La galeria se abre con el selector del sistema (PickVisualMedia), que no
          necesita permisos de almacenamiento. -->
@@ -35,6 +47,10 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
 
         <activity
@@ -68,6 +84,11 @@
         <activity
             android:name=".ui.DetalleProductoActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".ui.ConteoActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.AdminView" />
 
         <activity
             android:name=".ui.AjustesActivity"

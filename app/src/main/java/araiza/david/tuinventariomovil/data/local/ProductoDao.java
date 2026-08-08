@@ -27,6 +27,14 @@ public interface ProductoDao {
     @Nullable
     ProductoEntity porId(int id);
 
+    /**
+     * Incluye los de la papelera a proposito: un codigo repetido con algo que esta
+     * en la papelera tambien lo rechaza el servidor, y conviene avisar antes.
+     */
+    @Query("SELECT * FROM productos WHERE codigo = :codigo COLLATE NOCASE LIMIT 1")
+    @Nullable
+    ProductoEntity porCodigo(String codigo);
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void guardar(List<ProductoEntity> productos);
 
@@ -48,15 +56,19 @@ public interface ProductoDao {
      */
     @Transaction
     default void reemplazarListado(boolean papelera, List<ProductoEntity> productos,
-                                   String clave, String firma) {
+                                   String clave, String firma, long instante) {
         borrarListado(papelera);
         guardar(productos);
-        guardarFirma(new FirmaEntity(clave, firma));
+        guardarFirma(new FirmaEntity(clave, firma, instante));
     }
 
     @Query("SELECT firma FROM firmas WHERE clave = :clave")
     @Nullable
     String firma(String clave);
+
+    /** Cuando se guardo por ultima vez este listado; 0 si nunca. */
+    @Query("SELECT IFNULL((SELECT instante FROM firmas WHERE clave = :clave), 0)")
+    long instante(String clave);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void guardarFirma(FirmaEntity firma);

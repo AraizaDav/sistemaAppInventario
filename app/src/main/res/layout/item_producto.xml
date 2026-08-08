@@ -25,6 +25,25 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:src="@drawable/ic_producto_sin_imagen" />
 
+        <!-- Marca de seleccion. Va encima de la foto porque es el elemento mas
+             grande y estable de la fila, y ahi se ve tanto en lista como en
+             cuadricula sin desplazar nada. -->
+        <ImageView
+            android:id="@+id/iconoSeleccion"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:background="@drawable/bg_seleccion"
+            android:contentDescription="@null"
+            android:scaleType="center"
+            android:src="@drawable/ic_check"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@id/imgProducto"
+            app:layout_constraintEnd_toEndOf="@id/imgProducto"
+            app:layout_constraintStart_toStartOf="@id/imgProducto"
+            app:layout_constraintTop_toTopOf="@id/imgProducto"
+            app:tint="@color/white" />
+
+
         <TextView
             android:id="@+id/tvNombreProducto"
             android:layout_width="0dp"

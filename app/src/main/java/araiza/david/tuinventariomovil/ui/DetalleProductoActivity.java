@@ -1,9 +1,15 @@
 package araiza.david.tuinventariomovil.ui;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
+
+import java.util.List;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.Nullable;
@@ -17,10 +23,13 @@ import com.google.android.material.snackbar.Snackbar;
 import araiza.david.tuinventariomovil.R;
 import araiza.david.tuinventariomovil.data.Preferencias;
 import araiza.david.tuinventariomovil.data.SessionManager;
+import araiza.david.tuinventariomovil.data.model.MovimientoStock;
 import araiza.david.tuinventariomovil.data.model.Producto;
 import araiza.david.tuinventariomovil.databinding.ActivityDetalleProductoBinding;
+import araiza.david.tuinventariomovil.databinding.ItemMovimientoBinding;
 import araiza.david.tuinventariomovil.util.AppExecutors;
 import araiza.david.tuinventariomovil.util.CodigoBarras;
+import araiza.david.tuinventariomovil.util.Fechas;
 import araiza.david.tuinventariomovil.util.Imagenes;
 import araiza.david.tuinventariomovil.util.TarjetaCompartir;
 import araiza.david.tuinventariomovil.util.Ui;
@@ -94,6 +103,10 @@ public class DetalleProductoActivity extends AppCompatActivity {
         });
 
         vista.btnCompartir.setOnClickListener(v -> compartirFicha());
+
+        // Mantener pulsado el codigo lo copia: normalmente hace falta para pegarlo
+        // en un pedido o en un buscador, y transcribirlo a mano invita a errarlo.
+        vista.tvCodigo.setOnLongClickListener(v -> copiarCodigo());
     }
 
     private void observarModelo() {
@@ -112,6 +125,8 @@ public class DetalleProductoActivity extends AppCompatActivity {
             Boolean cerrar = evento != null ? evento.consumir() : null;
             if (cerrar != null) finish();
         });
+
+        modelo.movimientos().observe(this, this::pintarHistorial);
 
         modelo.cambioRemoto().observe(this, evento -> {
             String texto = evento != null ? evento.consumir() : null;
@@ -179,6 +194,81 @@ public class DetalleProductoActivity extends AppCompatActivity {
                 .error(R.drawable.ic_producto_sin_imagen)
                 .fitCenter()
                 .into(vista.imgProducto);
+    }
+
+    /**
+     * Pinta las ultimas lineas del historial.
+     *
+     * Se inflan a mano en un LinearLayout en vez de montar un RecyclerView: son
+     * quince como mucho, y una lista con su propio scroll dentro del scroll de la
+     * ficha da mas problemas de los que resuelve.
+     */
+    private void pintarHistorial(@Nullable List<MovimientoStock> movimientos) {
+        vista.contenedorHistorial.removeAllViews();
+
+        if (movimientos == null || movimientos.isEmpty()) {
+            vista.tarjetaHistorial.setVisibility(View.GONE);
+            return;
+        }
+        vista.tarjetaHistorial.setVisibility(View.VISIBLE);
+
+        LayoutInflater inflador = getLayoutInflater();
+        for (MovimientoStock movimiento : movimientos) {
+            ItemMovimientoBinding linea =
+                    ItemMovimientoBinding.inflate(inflador, vista.contenedorHistorial, false);
+            rellenarMovimiento(linea, movimiento);
+            vista.contenedorHistorial.addView(linea.getRoot());
+        }
+    }
+
+    private void rellenarMovimiento(ItemMovimientoBinding linea, MovimientoStock movimiento) {
+        int diferencia = movimiento.diferencia();
+
+        linea.tvVariacion.setText(getString(diferencia >= 0
+                ? R.string.historial_variacion_mas
+                : R.string.historial_variacion_menos, diferencia));
+        // Verde lo que entra, rojo lo que sale: se lee de un vistazo sin leer cifras.
+        linea.tvVariacion.setTextColor(getColor(
+                diferencia >= 0 ? R.color.stock_ok : R.color.stock_agotado));
+
+        linea.tvDescripcionMovimiento.setText(movimiento.esAlta()
+                ? getString(R.string.historial_alta, movimiento.getStockNuevo())
+                : getString(R.string.historial_cambio,
+                movimiento.getStockAnterior(), movimiento.getStockNuevo()));
+
+        linea.tvDetalleMovimiento.setText(detalleDeMovimiento(movimiento));
+    }
+
+    /** Fecha, autor y motivo, saltando lo que venga vacio. */
+    private String detalleDeMovimiento(MovimientoStock movimiento) {
+        StringBuilder detalle = new StringBuilder(Fechas.legible(movimiento.getFecha()));
+        if (!movimiento.getUsuario().isEmpty()) {
+            detalle.append(" · ").append(movimiento.getUsuario());
+        }
+        if (!movimiento.getNota().isEmpty() && !movimiento.esAlta()) {
+            detalle.append(" · ").append(movimiento.getNota());
+        }
+        return detalle.toString();
+    }
+
+    /** @return false si no habia codigo que copiar, para no consumir el gesto. */
+    private boolean copiarCodigo() {
+        Producto actual = modelo.producto().getValue();
+        String codigo = actual != null ? actual.getCodigo() : "";
+        if (codigo.isEmpty()) return false;
+
+        ClipboardManager portapapeles = getSystemService(ClipboardManager.class);
+        if (portapapeles == null) return false;
+
+        portapapeles.setPrimaryClip(
+                ClipData.newPlainText(getString(R.string.etiqueta_codigo), codigo));
+
+        // Desde Android 13 el sistema muestra su propio aviso al copiar; repetirlo
+        // saldria duplicado en pantalla.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            Ui.aviso(vista.getRoot(), getString(R.string.msg_codigo_copiado));
+        }
+        return true;
     }
 
     private void mostrarCodigoDeBarras(String codigo) {

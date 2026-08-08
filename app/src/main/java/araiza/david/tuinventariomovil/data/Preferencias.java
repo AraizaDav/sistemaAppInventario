@@ -6,6 +6,9 @@ import android.content.SharedPreferences;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
 
+import araiza.david.tuinventariomovil.data.model.FiltroStock;
+import araiza.david.tuinventariomovil.data.model.OrdenProducto;
+
 /**
  * Ajustes que el usuario controla desde la app.
  *
@@ -19,6 +22,10 @@ public final class Preferencias {
     private static final String KEY_TEMA = "tema";
     private static final String KEY_VISTA_CUADRICULA = "vistaCuadricula";
     private static final String KEY_UMBRAL_STOCK = "umbralStockBajo";
+    private static final String KEY_AVISO_DIARIO = "avisoDiarioStock";
+    private static final String KEY_ORDEN = "ordenListado";
+    private static final String KEY_FILTRO_STOCK = "filtroStock";
+    private static final String KEY_ESCANEO_CONTINUO = "escaneoContinuo";
 
     /** Por debajo de esta cantidad un producto se marca como stock bajo. */
     public static final int UMBRAL_STOCK_POR_DEFECTO = 5;
@@ -152,5 +159,67 @@ public final class Preferencias {
 
     public void guardarUmbralStockBajo(int umbral) {
         prefs.edit().putInt(KEY_UMBRAL_STOCK, Math.max(1, umbral)).apply();
+    }
+
+    // ------------------------------------------------------------ aviso diario
+
+    /** Recordatorio diario de existencias; desactivado mientras no se pida. */
+    public boolean avisoDiarioActivo() {
+        return prefs.getBoolean(KEY_AVISO_DIARIO, false);
+    }
+
+    public void guardarAvisoDiario(boolean activo) {
+        prefs.edit().putBoolean(KEY_AVISO_DIARIO, activo).apply();
+    }
+
+    // -------------------------------------------------------- vista del listado
+
+    /**
+     * Como estaba ordenado el listado la ultima vez.
+     *
+     * Se guarda el nombre de la constante y no su posicion: reordenar el enum
+     * cambiaria el significado de los valores ya guardados en los moviles.
+     */
+    public OrdenProducto orden() {
+        return leerEnum(KEY_ORDEN, OrdenProducto.class, OrdenProducto.RECIENTES);
+    }
+
+    public void guardarOrden(OrdenProducto orden) {
+        prefs.edit().putString(KEY_ORDEN, orden.name()).apply();
+    }
+
+    public FiltroStock filtroStock() {
+        return leerEnum(KEY_FILTRO_STOCK, FiltroStock.class, FiltroStock.TODOS);
+    }
+
+    public void guardarFiltroStock(FiltroStock filtro) {
+        prefs.edit().putString(KEY_FILTRO_STOCK, filtro.name()).apply();
+    }
+
+    // -------------------------------------------------------------- recuento
+
+    /**
+     * Si el lector se reabre solo tras cada lectura durante un recuento.
+     *
+     * Apagado por defecto: reabrirlo impide corregir sobre la marcha, y solo
+     * compensa contando muchas unidades iguales seguidas.
+     */
+    public boolean escaneoContinuo() {
+        return prefs.getBoolean(KEY_ESCANEO_CONTINUO, false);
+    }
+
+    public void guardarEscaneoContinuo(boolean continuo) {
+        prefs.edit().putBoolean(KEY_ESCANEO_CONTINUO, continuo).apply();
+    }
+
+    /** Cae al valor por defecto si lo guardado ya no existe en el enum. */
+    private <T extends Enum<T>> T leerEnum(String clave, Class<T> tipo, T porDefecto) {
+        String guardado = prefs.getString(clave, null);
+        if (guardado == null) return porDefecto;
+        try {
+            return Enum.valueOf(tipo, guardado);
+        } catch (IllegalArgumentException e) {
+            return porDefecto;
+        }
     }
 }

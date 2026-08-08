@@ -1,15 +1,10 @@
 package araiza.david.tuinventariomovil.util;
 
 import android.content.Context;
-import android.content.Intent;
-import android.net.Uri;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.FileProvider;
 
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -33,9 +28,6 @@ import araiza.david.tuinventariomovil.data.model.Producto;
  */
 public final class ExportadorExcel {
 
-    private static final String AUTORIDAD_FICHEROS =
-            "araiza.david.tuinventariomovil.fileprovider";
-
     private static final String MIME =
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
@@ -53,47 +45,33 @@ public final class ExportadorExcel {
     }
 
     public interface Resultado {
-        void alTerminar(@Nullable Uri archivo, @Nullable String error);
+        void alTerminar(@Nullable Descargas.Guardado archivo, @Nullable String error);
     }
 
-    /** Genera el libro en segundo plano y devuelve su Uri en el hilo principal. */
+    /**
+     * Genera el libro y lo deja en la carpeta Descargas del movil.
+     *
+     * Antes se escribia en el almacenamiento interno de la app y solo se podia
+     * llegar a el compartiendolo en el momento; asi queda como cualquier otra
+     * descarga y se decide despues que hacer con el.
+     */
     public static void exportarAsync(@NonNull Context context,
                                      @NonNull List<Producto> productos,
                                      @NonNull Resultado resultado) {
         Context app = context.getApplicationContext();
         AppExecutors.enSegundoPlano(() -> {
             try {
-                Uri uri = escribir(app, productos);
-                AppExecutors.enHiloPrincipal(() -> resultado.alTerminar(uri, null));
-            } catch (IOException | IllegalArgumentException e) {
+                String marca = new SimpleDateFormat("yyyyMMdd_HHmm", Locale.US)
+                        .format(new Date());
+                Descargas.Guardado guardado = Descargas.guardar(app,
+                        "inventario_" + marca + ".xlsx", MIME,
+                        salida -> escribirLibro(salida, productos));
+
+                AppExecutors.enHiloPrincipal(() -> resultado.alTerminar(guardado, null));
+            } catch (IOException | IllegalArgumentException | SecurityException e) {
                 AppExecutors.enHiloPrincipal(() -> resultado.alTerminar(null, e.getMessage()));
             }
         });
-    }
-
-    private static Uri escribir(Context context, List<Producto> productos) throws IOException {
-        File carpeta = new File(context.getFilesDir(), "exportes");
-        if (!carpeta.exists() && !carpeta.mkdirs()) {
-            throw new IOException("No se pudo crear la carpeta de exportes");
-        }
-
-        // Solo se conserva el ultimo export: los anteriores ya se compartieron.
-        File[] previos = carpeta.listFiles();
-        if (previos != null) {
-            for (File viejo : previos) {
-                //noinspection ResultOfMethodCallIgnored
-                viejo.delete();
-            }
-        }
-
-        String marca = new SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(new Date());
-        File archivo = new File(carpeta, "inventario_" + marca + ".xlsx");
-
-        try (OutputStream salida = new FileOutputStream(archivo)) {
-            escribirLibro(salida, productos);
-        }
-
-        return FileProvider.getUriForFile(context, AUTORIDAD_FICHEROS, archivo);
     }
 
     /**
@@ -330,12 +308,4 @@ public final class ExportadorExcel {
         return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>";
     }
 
-    public static Intent intentDeCompartir(@NonNull Uri archivo, @NonNull String asunto) {
-        Intent envio = new Intent(Intent.ACTION_SEND);
-        envio.setType(MIME);
-        envio.putExtra(Intent.EXTRA_STREAM, archivo);
-        envio.putExtra(Intent.EXTRA_SUBJECT, asunto);
-        envio.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        return envio;
-    }
 }

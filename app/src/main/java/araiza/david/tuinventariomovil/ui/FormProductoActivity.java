@@ -1,9 +1,12 @@
 package araiza.david.tuinventariomovil.ui;
 
 import android.Manifest;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.ImageView;
@@ -24,6 +27,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
 import com.journeyapps.barcodescanner.ScanContract;
 import com.journeyapps.barcodescanner.ScanOptions;
 
@@ -31,6 +35,7 @@ import java.io.File;
 import java.io.IOException;
 
 import araiza.david.tuinventariomovil.R;
+import araiza.david.tuinventariomovil.data.model.Producto;
 import araiza.david.tuinventariomovil.databinding.ActivityFormProductoBinding;
 import araiza.david.tuinventariomovil.util.FuenteImagen;
 import araiza.david.tuinventariomovil.util.Ui;
@@ -158,6 +163,7 @@ public abstract class FormProductoActivity extends AppCompatActivity {
 
         if (codigoEditable()) {
             vista.layoutCodeBarras.setEndIconOnClickListener(v -> lanzarEscanerDeCodigo());
+            vigilarCodigoRepetido();
         }
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -167,6 +173,63 @@ public abstract class FormProductoActivity extends AppCompatActivity {
             }
         });
     }
+
+    /**
+     * Comprueba contra la copia local, segun se escribe, si el codigo ya existe.
+     *
+     * El servidor tambien lo rechaza, pero recibir el error despues de rellenar toda
+     * la ficha es tarde; y sin aviso es facil dar de alta un repetido creyendo que
+     * el producto no estaba.
+     */
+    private void vigilarCodigoRepetido() {
+        vista.txtCodeBarras.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int i, int c, int a) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int i, int c, int a) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                modelo.comprobarCodigo(s != null ? s.toString() : null);
+            }
+        });
+    }
+
+    private void avisarDeCodigoRepetido(@Nullable Producto ocupante) {
+        if (ocupante == null || !codigoEditable()) {
+            // Solo se limpia el aviso de duplicado; los errores de validacion los
+            // pone y quita el propio guardado.
+            if (avisoDeCodigoVisible) {
+                vista.layoutCodeBarras.setError(null);
+                avisoDeCodigoVisible = false;
+            }
+            return;
+        }
+
+        avisoDeCodigoVisible = true;
+        vista.layoutCodeBarras.setError(getString(ocupante.isEnPapelera()
+                ? R.string.error_codigo_en_papelera
+                : R.string.error_codigo_repetido));
+
+        if (ocupante.getId() == null) return;
+
+        // Casi siempre lo que se queria era ese producto, no crear otro.
+        Snackbar.make(vista.getRoot(),
+                        getString(R.string.msg_codigo_ya_usado, ocupante.getNombre()),
+                        Snackbar.LENGTH_LONG)
+                .setAction(R.string.accion_abrir_ficha, v -> {
+                    Intent intent = new Intent(this, DetalleProductoActivity.class);
+                    intent.putExtra(DetalleProductoActivity.EXTRA_ID, ocupante.getId());
+                    startActivity(intent);
+                })
+                .show();
+    }
+
+    /** Evita borrar un error de validacion que puso el guardado. */
+    private boolean avisoDeCodigoVisible;
 
     private void observarModelo() {
         modelo.guardando().observe(this, ocupado -> {
@@ -183,6 +246,8 @@ public abstract class FormProductoActivity extends AppCompatActivity {
         });
 
         modelo.vistaPrevia().observe(this, this::pintarVistaPrevia);
+
+        modelo.codigoOcupado().observe(this, this::avisarDeCodigoRepetido);
 
         modelo.mensaje().observe(this, evento -> {
             String texto = evento != null ? evento.consumir() : null;
@@ -328,6 +393,14 @@ public abstract class FormProductoActivity extends AppCompatActivity {
 
         Integer stock = leerStock();
         if (stock == null) return;
+
+        // Ultima barrera antes de mandarlo: el servidor lo rechazaria igual, pero
+        // asi el mensaje sale al instante y senala el campo.
+        Producto ocupante = modelo.codigoOcupado().getValue();
+        if (ocupante != null && codigoEditable()) {
+            avisarDeCodigoRepetido(ocupante);
+            return;
+        }
 
         alPulsarGuardar(nombre, precio, stock, descripcion, codigo);
     }

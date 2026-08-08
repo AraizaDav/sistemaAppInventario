@@ -30,6 +30,25 @@
             tools:text="ADMINISTRADOR" />
     </androidx.appcompat.widget.Toolbar>
 
+    <!-- Aviso de que lo que se ve sale de la copia guardada. Discreto y sin boton:
+         no hay nada que el usuario pueda hacer salvo saberlo. -->
+    <TextView
+        android:id="@+id/bannerConexion"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/stock_bajo"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="8dp"
+        android:textColor="@color/white"
+        android:textSize="13sp"
+        android:visibility="gone"
+        tools:text="Sin conexión · actualizado hace 2 h"
+        tools:visibility="visible" />
+
+
     <LinearLayout
         android:id="@+id/barraBusqueda"
         android:layout_width="match_parent"

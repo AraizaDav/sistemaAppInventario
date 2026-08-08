@@ -164,6 +164,26 @@
                             android:singleLine="true"
                             android:textColor="?attr/colorOnSurface" />
                     </com.google.android.material.textfield.TextInputLayout>
+
+                    <!-- SwitchMaterial y no MaterialSwitch: este ultimo es un
+                         componente de Material 3 y exige un tema Theme.Material3;
+                         con el tema Material 2 de la app reventaba al inflar. -->
+                    <com.google.android.material.switchmaterial.SwitchMaterial
+                        android:id="@+id/switchAvisoDiario"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:minHeight="48dp"
+                        android:text="@string/ajuste_aviso_diario"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/ajuste_aviso_diario_desc"
+                        android:textColor="?android:attr/textColorSecondary"
+                        android:textSize="13sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

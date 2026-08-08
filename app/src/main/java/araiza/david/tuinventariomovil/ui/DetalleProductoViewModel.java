@@ -8,9 +8,13 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import java.util.Collections;
+import java.util.List;
+
 import araiza.david.tuinventariomovil.R;
 import araiza.david.tuinventariomovil.data.ProductoRepository;
 import araiza.david.tuinventariomovil.data.RespuestaCallback;
+import araiza.david.tuinventariomovil.data.model.MovimientoStock;
 import araiza.david.tuinventariomovil.data.model.Producto;
 import araiza.david.tuinventariomovil.util.Evento;
 import araiza.david.tuinventariomovil.util.Sondeo;
@@ -37,6 +41,8 @@ public class DetalleProductoViewModel extends AndroidViewModel {
     private final MutableLiveData<Evento<String>> mensaje = new MutableLiveData<>();
     private final MutableLiveData<Evento<Boolean>> cerrar = new MutableLiveData<>();
     private final MutableLiveData<Evento<String>> cambioRemoto = new MutableLiveData<>();
+    private final MutableLiveData<List<MovimientoStock>> movimientos =
+            new MutableLiveData<>(Collections.emptyList());
 
     @Nullable
     private Integer idProducto;
@@ -61,21 +67,54 @@ public class DetalleProductoViewModel extends AndroidViewModel {
         return cerrar;
     }
 
+    /** Ultimos cambios de existencias de este producto. */
+    public LiveData<List<MovimientoStock>> movimientos() {
+        return movimientos;
+    }
+
     /** Aviso de que otra persona acaba de tocar justo este producto. */
     public LiveData<Evento<String>> cambioRemoto() {
         return cambioRemoto;
     }
 
+    /** Cuantas lineas de historial se piden: caben en pantalla sin paginar. */
+    private static final int MOVIMIENTOS_VISIBLES = 15;
+
     public void cargar(int id) {
         if (idProducto != null) return;
         idProducto = id;
         descargar(true);
+        cargarMovimientos();
+    }
+
+    /**
+     * Trae el historial. Va aparte de la ficha para que un fallo aqui no impida ver
+     * el producto: el historial es informacion util, pero secundaria.
+     */
+    private void cargarMovimientos() {
+        if (idProducto == null) return;
+
+        repositorio.obtenerMovimientos(idProducto, MOVIMIENTOS_VISIBLES,
+                new RespuestaCallback<List<MovimientoStock>>() {
+                    @Override
+                    public void alCompletar(List<MovimientoStock> lista) {
+                        movimientos.setValue(lista);
+                    }
+
+                    @Override
+                    public void alFallar(String error) {
+                        // Sin conexion el historial simplemente no aparece; avisar de
+                        // ello taparia el mensaje de lo que si importa.
+                        movimientos.setValue(Collections.emptyList());
+                    }
+                });
     }
 
     /** Vuelve a pedir los datos; se usa al regresar de la pantalla de edicion. */
     public void recargar() {
         if (idProducto == null || producto.getValue() == null) return;
         descargar(false);
+        cargarMovimientos();
     }
 
     private void descargar(boolean cerrarSiFalla) {
@@ -132,6 +171,8 @@ public class DetalleProductoViewModel extends AndroidViewModel {
                 if (cambio) {
                     producto.setValue(dato);
                     cambioRemoto.setValue(new Evento<>(describirCambio(anterior, dato)));
+                    // El cambio de otra persona ya dejo su linea en el historial.
+                    if (anterior.getStock() != dato.getStock()) cargarMovimientos();
                 }
                 reprogramar(cambio);
             }

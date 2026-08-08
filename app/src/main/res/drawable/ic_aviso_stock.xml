@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Icono para la barra de notificaciones: una caja con un signo de admiracion.
+
+    Va sin android:tint y con la figura en blanco solido a proposito. Android
+    convierte el icono pequeno de una notificacion en una silueta usando solo su
+    canal alfa: cualquier color se pierde, y una figura con detalle interior -como
+    el marcador de producto sin imagen- sale como una mancha ilegible.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Caja: tapa superior y cuerpo, con el hueco central para el signo. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M20,4H4C2.9,4 2,4.9 2,6v2h20V6C22,4.9 21.1,4 20,4z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M3,10v9c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2v-9H3zM13,17h-2v-2h2V17zM13,13.5h-2V12h2V13.5z" />
+</vector>

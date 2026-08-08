@@ -1,6 +1,8 @@
 package araiza.david.tuinventariomovil.ui;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -9,9 +11,13 @@ import android.widget.SearchView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.view.ActionMode;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -24,19 +30,29 @@ import com.journeyapps.barcodescanner.ScanContract;
 import com.journeyapps.barcodescanner.ScanIntentResult;
 import com.journeyapps.barcodescanner.ScanOptions;
 
+import java.text.DateFormat;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Set;
 
 import araiza.david.tuinventariomovil.R;
 import araiza.david.tuinventariomovil.data.Preferencias;
 import araiza.david.tuinventariomovil.data.SessionManager;
 import araiza.david.tuinventariomovil.data.model.CambiosInventario;
+import araiza.david.tuinventariomovil.data.model.EstadoDatos;
 import araiza.david.tuinventariomovil.data.model.FiltroStock;
 import araiza.david.tuinventariomovil.data.model.OrdenProducto;
 import araiza.david.tuinventariomovil.data.model.Producto;
 import araiza.david.tuinventariomovil.data.model.ResumenInventario;
 import araiza.david.tuinventariomovil.databinding.ActivityListadoBinding;
 import araiza.david.tuinventariomovil.ui.adapter.ProductoAdapter;
+import araiza.david.tuinventariomovil.util.Descargas;
+import araiza.david.tuinventariomovil.util.EtiquetasPdf;
 import araiza.david.tuinventariomovil.util.ExportadorExcel;
+import araiza.david.tuinventariomovil.util.ListaFaltantes;
+import araiza.david.tuinventariomovil.util.ResumenProductos;
+import araiza.david.tuinventariomovil.util.TiempoRelativo;
 import araiza.david.tuinventariomovil.util.Ui;
 
 /**
@@ -59,8 +75,35 @@ public abstract class ListadoActivity extends AppCompatActivity
     /** true mientras corre un refresco pedido a mano, para confirmarlo al acabar. */
     private boolean esperandoRefrescoManual;
 
+    /**
+     * El aviso de existencias se da una sola vez por visita a la pantalla. Repetirlo
+     * en cada sincronizacion lo convertiria en ruido y acabaria ignorandose.
+     */
+    private boolean avisoDeExistenciasDado;
+
     private final ActivityResultLauncher<ScanOptions> escaner =
             registerForActivityResult(new ScanContract(), this::alEscanear);
+
+    /** Barra contextual mientras hay productos marcados. */
+    @Nullable
+    private ActionMode modoSeleccion;
+
+    /** Descarga que espera al permiso de almacenamiento en Android 9 y anteriores. */
+    @Nullable
+    private Runnable descargaPendiente;
+
+    private final ActivityResultLauncher<String> permisoAlmacenamiento =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(),
+                    concedido -> {
+                        Runnable pendiente = descargaPendiente;
+                        descargaPendiente = null;
+                        if (Boolean.TRUE.equals(concedido) && pendiente != null) {
+                            pendiente.run();
+                        } else {
+                            Ui.aviso(vista.getRoot(),
+                                    getString(R.string.msg_sin_permiso_descarga));
+                        }
+                    });
 
     // ---------------------------------------------------------- configuracion
 
@@ -135,6 +178,27 @@ public abstract class ListadoActivity extends AppCompatActivity
         observarModelo();
 
         modelo.cargarSiHaceFalta();
+
+        if (savedInstanceState == null) atenderAccesoDirecto();
+    }
+
+    /**
+     * Ejecuta lo que se pidio desde el acceso directo del lanzador.
+     *
+     * Solo en la primera creacion: repetirlo tras una rotacion volveria a abrir el
+     * lector encima de lo que el usuario estuviera haciendo.
+     */
+    private void atenderAccesoDirecto() {
+        String accion = getIntent().getStringExtra(Splash.EXTRA_ACCION);
+        if (accion == null) return;
+        // Se consume para que no vuelva a dispararse al regresar a esta pantalla.
+        getIntent().removeExtra(Splash.EXTRA_ACCION);
+
+        if (Splash.ACCION_ESCANEAR.equals(accion)) {
+            lanzarEscaner();
+        } else if (Splash.ACCION_CONTEO.equals(accion) && permitirExportar()) {
+            startActivity(new Intent(this, ConteoActivity.class));
+        }
     }
 
     @Override
@@ -275,10 +339,48 @@ public abstract class ListadoActivity extends AppCompatActivity
             if (producto != null) ofrecerDeshacer(producto);
         });
 
+        modelo.estadoDatos().observe(this, this::pintarEstadoDeConexion);
+
+        modelo.seleccionados().observe(this, this::alCambiarLaSeleccion);
+
+        modelo.loteAPapelera().observe(this, evento -> {
+            List<Producto> movidos = evento != null ? evento.consumir() : null;
+            if (movidos != null) ofrecerDeshacerLote(movidos);
+        });
+
         modelo.cambiosRemotos().observe(this, evento -> {
             CambiosInventario cambios = evento != null ? evento.consumir() : null;
             if (cambios != null) avisarDeCambiosRemotos(cambios);
         });
+    }
+
+    /**
+     * Muestra si lo que hay en pantalla sale de la copia guardada.
+     *
+     * Es un aviso permanente y sin boton: no hay nada que el usuario pueda hacer
+     * salvo saberlo. Lo importante no es que falle la red, sino la antiguedad de lo
+     * que esta leyendo, porque decidir sobre un inventario de hace horas creyendolo
+     * actual es peor que no verlo.
+     */
+    private void pintarEstadoDeConexion(@Nullable EstadoDatos estado) {
+        if (estado == null || !estado.desconectado()) {
+            vista.bannerConexion.setVisibility(View.GONE);
+            return;
+        }
+
+        vista.bannerConexion.setVisibility(View.VISIBLE);
+        vista.bannerConexion.setText(estado.sabeCuando()
+                ? getString(R.string.conexion_sin_red, antiguedad(estado.ultimoExito()))
+                : getString(R.string.conexion_sin_red_sin_fecha));
+    }
+
+    private String antiguedad(long instante) {
+        return TiempoRelativo.describir(instante, System.currentTimeMillis(),
+                new TiempoRelativo.Plantilla(
+                        getString(R.string.tiempo_recien),
+                        getString(R.string.tiempo_minutos),
+                        getString(R.string.tiempo_horas),
+                        getString(R.string.tiempo_dias)));
     }
 
     /**
@@ -308,6 +410,19 @@ public abstract class ListadoActivity extends AppCompatActivity
         }
 
         Snackbar.make(vista.getRoot(), texto, Snackbar.LENGTH_LONG).show();
+    }
+
+    /**
+     * Igual que al enviar un producto suelto, un lote enviado por error se revierte
+     * desde el propio aviso; es justo donde mas duele equivocarse.
+     */
+    private void ofrecerDeshacerLote(List<Producto> movidos) {
+        Snackbar.make(vista.getRoot(),
+                        getString(R.string.msg_lote_a_papelera, movidos.size()),
+                        Snackbar.LENGTH_LONG)
+                .setAction(R.string.accion_deshacer,
+                        v -> modelo.deshacerLoteAPapelera(movidos))
+                .show();
     }
 
     /** Un borrado accidental se revierte desde el propio aviso. */
@@ -346,6 +461,56 @@ public abstract class ListadoActivity extends AppCompatActivity
 
         vista.chipStockBajo.setText(getString(R.string.filtro_stock_bajo, resumen.conStockBajo()));
         vista.chipAgotados.setText(getString(R.string.filtro_agotados, resumen.agotados()));
+
+        avisarDeExistencias(resumen);
+    }
+
+    /**
+     * Saca a la vista lo que ya se sabia pero habia que ir a buscar.
+     *
+     * Los chips de stock bajo y agotados llevan la cifra desde hace tiempo, pero hay
+     * que fijarse en ellos; el aviso lo pone delante al entrar, con un atajo directo
+     * a la lista de afectados.
+     */
+    private void avisarDeExistencias(ResumenInventario resumen) {
+        if (avisoDeExistenciasDado) return;
+        // Con el inventario aun vacio no hay nada que avisar: o esta cargando o
+        // el filtro deja la lista sin nada.
+        if (resumen.totalProductos() == 0) return;
+
+        avisoDeExistenciasDado = true;
+
+        String texto;
+        FiltroStock destino;
+
+        // Lo agotado manda: es lo que ya no se puede vender.
+        if (resumen.agotados() > 0) {
+            texto = getResources().getQuantityString(
+                    R.plurals.aviso_inicio_agotados, resumen.agotados(), resumen.agotados());
+            destino = FiltroStock.AGOTADO;
+        } else if (resumen.conStockBajo() > 0) {
+            texto = getResources().getQuantityString(R.plurals.aviso_inicio_stock_bajo,
+                    resumen.conStockBajo(), resumen.conStockBajo());
+            destino = FiltroStock.BAJO;
+        } else {
+            return;
+        }
+
+        Snackbar.make(vista.getRoot(), texto, Snackbar.LENGTH_LONG)
+                .setAction(R.string.accion_ver, v -> marcarFiltro(destino))
+                .show();
+    }
+
+    /** Mueve el chip correspondiente; el listener del grupo aplica el filtro. */
+    private void marcarFiltro(FiltroStock filtro) {
+        if (filtro == FiltroStock.AGOTADO) {
+            vista.chipAgotados.setChecked(true);
+        } else if (filtro == FiltroStock.BAJO) {
+            vista.chipStockBajo.setChecked(true);
+        } else {
+            vista.chipTodos.setChecked(true);
+        }
+        vista.listaProductos.scrollToPosition(0);
     }
 
     // ------------------------------------------------------------------ escaner
@@ -387,6 +552,11 @@ public abstract class ListadoActivity extends AppCompatActivity
     public boolean onPrepareOptionsMenu(Menu menu) {
         ocultarSiProcede(menu, R.id.action_papelera, mostrarOpcionPapelera());
         ocultarSiProcede(menu, R.id.action_exportar, permitirExportar());
+        // Reponer y etiquetar son tareas de quien administra el inventario, y en la
+        // papelera no tienen sentido.
+        ocultarSiProcede(menu, R.id.action_conteo, permitirExportar());
+        ocultarSiProcede(menu, R.id.action_faltantes, permitirExportar());
+        ocultarSiProcede(menu, R.id.action_etiquetas, permitirExportar());
         ocultarSiProcede(menu, R.id.action_ajustes, mostrarAjustes());
 
         MenuItem vistaItem = menu.findItem(R.id.action_vista);
@@ -427,6 +597,18 @@ public abstract class ListadoActivity extends AppCompatActivity
             exportarInventario();
             return true;
         }
+        if (id == R.id.action_conteo) {
+            startActivity(new Intent(this, ConteoActivity.class));
+            return true;
+        }
+        if (id == R.id.action_faltantes) {
+            mostrarFaltantes();
+            return true;
+        }
+        if (id == R.id.action_etiquetas) {
+            generarEtiquetas();
+            return true;
+        }
         if (id == R.id.action_papelera) {
             startActivity(new Intent(this, PapeleraActivity.class));
             return true;
@@ -449,22 +631,166 @@ public abstract class ListadoActivity extends AppCompatActivity
         invalidateOptionsMenu();
     }
 
-    private void exportarInventario() {
-        List<Producto> productos = modelo.todos();
+    /**
+     * Ofrece la lista de lo que hay que reponer y la deja lista para mandar.
+     *
+     * Todo viene marcado: lo normal es querer la lista entera, y desmarcar lo que
+     * sobra es menos trabajo que ir marcando uno a uno.
+     */
+    private void mostrarFaltantes() {
+        List<Producto> candidatos = ListaFaltantes.candidatos(
+                modelo.todos(), preferencias.umbralStockBajo());
+
+        if (candidatos.isEmpty()) {
+            Ui.aviso(vista.getRoot(), getString(R.string.msg_sin_faltantes));
+            return;
+        }
+
+        CharSequence[] etiquetas = new CharSequence[candidatos.size()];
+        boolean[] marcados = new boolean[candidatos.size()];
+        for (int i = 0; i < candidatos.size(); i++) {
+            etiquetas[i] = ListaFaltantes.resumen(candidatos.get(i),
+                    getString(R.string.faltantes_agotado),
+                    getString(R.string.faltantes_quedan));
+            marcados[i] = true;
+        }
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.titulo_faltantes)
+                .setMultiChoiceItems(etiquetas, marcados,
+                        (dialogo, indice, marcado) -> marcados[indice] = marcado)
+                .setPositiveButton(R.string.accion_compartir_lista,
+                        (d, w) -> compartirFaltantes(candidatos, marcados))
+                .setNegativeButton(R.string.accion_cancelar, null)
+                .show();
+    }
+
+    private void compartirFaltantes(List<Producto> candidatos, boolean[] marcados) {
+        List<Producto> elegidos = new ArrayList<>();
+        for (int i = 0; i < candidatos.size(); i++) {
+            if (marcados[i]) elegidos.add(candidatos.get(i));
+        }
+
+        if (elegidos.isEmpty()) {
+            Ui.aviso(vista.getRoot(), getString(R.string.msg_nada_seleccionado));
+            return;
+        }
+
+        String fecha = DateFormat.getDateInstance(DateFormat.MEDIUM).format(new Date());
+        String texto = ListaFaltantes.componer(elegidos, new ListaFaltantes.Plantilla(
+                getString(R.string.faltantes_encabezado, fecha),
+                getString(R.string.faltantes_linea_agotado),
+                getString(R.string.faltantes_linea_bajo),
+                getString(R.string.faltantes_pie)));
+
+        // Texto plano: el destino habitual es un chat, no un archivo adjunto.
+        Intent envio = new Intent(Intent.ACTION_SEND);
+        envio.setType("text/plain");
+        envio.putExtra(Intent.EXTRA_TEXT, texto);
+        envio.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.faltantes_asunto));
+        startActivity(Intent.createChooser(envio, getString(R.string.accion_compartir_lista)));
+    }
+
+    /**
+     * Genera etiquetas de los productos que se estan viendo.
+     *
+     * Se usa la lista filtrada y no el inventario entero: asi se puede buscar
+     * "cable", ver los cuatro que salen e imprimir solo esos.
+     */
+    private void generarEtiquetas() {
+        generarEtiquetasDe(modelo.visibles());
+    }
+
+    private void generarEtiquetasDe(List<Producto> productos) {
         if (productos.isEmpty()) {
             Ui.aviso(vista.getRoot(), getString(R.string.msg_nada_que_exportar));
             return;
         }
 
-        ExportadorExcel.exportarAsync(this, productos, (archivo, error) -> {
-            if (archivo == null) {
-                Ui.aviso(vista.getRoot(), getString(R.string.msg_export_error));
-                return;
-            }
-            Intent envio = ExportadorExcel.intentDeCompartir(
-                    archivo, getString(R.string.export_asunto));
-            startActivity(Intent.createChooser(envio, getString(R.string.accion_exportar)));
-        });
+        conPermisoDeDescarga(() -> EtiquetasPdf.generarAsync(this, productos,
+                (archivo, etiquetas, error) -> {
+                    if (archivo == null) {
+                        Ui.aviso(vista.getRoot(), getString(error == null
+                                ? R.string.msg_etiquetas_sin_codigo
+                                : R.string.msg_etiquetas_error));
+                        return;
+                    }
+                    avisarDeDescarga(archivo, getResources().getQuantityString(
+                            R.plurals.msg_etiquetas_listas, etiquetas, etiquetas));
+                }));
+    }
+
+    private void exportarInventario() {
+        exportarProductos(modelo.todos());
+    }
+
+    private void exportarProductos(List<Producto> productos) {
+        if (productos.isEmpty()) {
+            Ui.aviso(vista.getRoot(), getString(R.string.msg_nada_que_exportar));
+            return;
+        }
+
+        conPermisoDeDescarga(() -> ExportadorExcel.exportarAsync(this, productos,
+                (archivo, error) -> {
+                    if (archivo == null) {
+                        Ui.aviso(vista.getRoot(), getString(R.string.msg_export_error));
+                        return;
+                    }
+                    avisarDeDescarga(archivo, getString(R.string.msg_export_listo));
+                }));
+    }
+
+    /**
+     * Confirma que el archivo quedo guardado y ofrece abrirlo.
+     *
+     * El archivo va a la carpeta Descargas y no a un dialogo de compartir: primero
+     * se guarda, y ya se decide despues que hacer con el.
+     */
+    private void avisarDeDescarga(Descargas.Guardado archivo, String encabezado) {
+        String texto = encabezado + " - " + getString(R.string.msg_guardado_en_descargas);
+        Snackbar aviso = Snackbar.make(vista.getRoot(), texto, Snackbar.LENGTH_LONG);
+
+        Intent abrir = intentParaAbrir(archivo);
+        if (abrir != null) {
+            aviso.setAction(R.string.accion_abrir, v -> startActivity(abrir));
+        }
+        aviso.show();
+    }
+
+    /**
+     * @return null si no hay forma de abrirlo: en Android 9 y anteriores el archivo
+     * se escribe directamente en disco y no queda un content:// que ofrecer.
+     */
+    @Nullable
+    private Intent intentParaAbrir(Descargas.Guardado archivo) {
+        if (archivo.uri() == null) return null;
+
+        Intent abrir = new Intent(Intent.ACTION_VIEW);
+        abrir.setDataAndType(archivo.uri(), getContentResolver().getType(archivo.uri()));
+        abrir.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+        // Sin una app capaz de abrirlo, ofrecer el boton solo llevaria a un error.
+        return abrir.resolveActivity(getPackageManager()) != null ? abrir : null;
+    }
+
+    /**
+     * Ejecuta la descarga, pidiendo permiso antes si la version de Android lo exige.
+     *
+     * Desde Android 10 se escribe via MediaStore y no hace falta ningun permiso;
+     * por debajo, escribir en Descargas es tocar el almacenamiento compartido y el
+     * sistema lo protege.
+     */
+    private void conPermisoDeDescarga(Runnable descarga) {
+        boolean concedido = ContextCompat.checkSelfPermission(this,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+
+        if (!Descargas.necesitaPermiso() || concedido) {
+            descarga.run();
+            return;
+        }
+
+        descargaPendiente = descarga;
+        permisoAlmacenamiento.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE);
     }
 
     private static OrdenProducto ordenDeMenu(int id) {
@@ -474,6 +800,7 @@ public abstract class ListadoActivity extends AppCompatActivity
         if (id == R.id.filter_precio_desc) return OrdenProducto.PRECIO_DESC;
         if (id == R.id.filter_az) return OrdenProducto.NOMBRE_AZ;
         if (id == R.id.filter_stock_asc) return OrdenProducto.STOCK_ASC;
+        if (id == R.id.filter_valor_desc) return OrdenProducto.VALOR_DESC;
         return null;
     }
 
@@ -489,6 +816,8 @@ public abstract class ListadoActivity extends AppCompatActivity
                 return R.id.filter_az;
             case STOCK_ASC:
                 return R.id.filter_stock_asc;
+            case VALOR_DESC:
+                return R.id.filter_valor_desc;
             case RECIENTES:
             default:
                 return R.id.filter_recientes;
@@ -504,13 +833,165 @@ public abstract class ListadoActivity extends AppCompatActivity
         finish();
     }
 
-    /** Abre la ficha del producto; disponible en todos los modos. */
+    /**
+     * Abre la ficha del producto, salvo que haya una seleccion en marcha: entonces
+     * el toque marca y desmarca, que es lo que se espera de este modo.
+     */
     @Override
     public void alTocar(Producto producto) {
+        if (modelo.haySeleccion()) {
+            modelo.alternarSeleccion(producto);
+            return;
+        }
         if (producto.getId() == null) return;
+
         Intent intent = new Intent(this, DetalleProductoActivity.class);
         intent.putExtra(DetalleProductoActivity.EXTRA_ID, producto.getId());
         startActivity(intent);
+    }
+
+    @Override
+    public void alMantenerPulsado(Producto producto) {
+        modelo.alternarSeleccion(producto);
+    }
+
+    // ------------------------------------------------------- seleccion multiple
+
+    /**
+     * Abre, actualiza o cierra la barra contextual segun lo que haya marcado.
+     *
+     * Se reacciona al estado del ViewModel en lugar de manejar la barra desde cada
+     * toque: asi la seleccion sobrevive a una rotacion, que destruye el ActionMode.
+     */
+    private void alCambiarLaSeleccion(Set<Integer> marcados) {
+        adaptador.setSeleccion(marcados);
+
+        if (marcados.isEmpty()) {
+            if (modoSeleccion != null) {
+                ActionMode cerrando = modoSeleccion;
+                modoSeleccion = null;
+                cerrando.finish();
+            }
+            return;
+        }
+
+        if (modoSeleccion == null) {
+            modoSeleccion = startSupportActionMode(new SeleccionCallback());
+        }
+        if (modoSeleccion != null) {
+            modoSeleccion.setTitle(getString(R.string.sel_titulo, marcados.size()));
+            // Saber cuantas unidades y cuanto dinero se lleva marcado evita tener
+            // que sumarlo aparte antes de exportarlo o borrarlo.
+            ResumenInventario resumen = modelo.resumenSeleccion();
+            modoSeleccion.setSubtitle(getString(R.string.sel_resumen,
+                    getResources().getQuantityString(R.plurals.conteo_unidades,
+                            resumen.unidadesTotales(), resumen.unidadesTotales()),
+                    Ui.moneda(resumen.valorTotal())));
+            modoSeleccion.invalidate();
+        }
+    }
+
+    /** Acciones disponibles sobre lo seleccionado. */
+    private final class SeleccionCallback implements ActionMode.Callback {
+
+        @Override
+        public boolean onCreateActionMode(ActionMode modo, Menu menu) {
+            modo.getMenuInflater().inflate(R.menu.menu_seleccion, menu);
+            return true;
+        }
+
+        @Override
+        public boolean onPrepareActionMode(ActionMode modo, Menu menu) {
+            boolean papelera = esPapelera();
+            boolean admin = modoAdaptador() != ProductoAdapter.Modo.LECTURA;
+
+            // En la papelera se restaura o se borra del todo; fuera de ella, se
+            // manda a la papelera. Exportar solo tiene sentido con inventario vivo.
+            ocultarSiProcede(menu, R.id.sel_eliminar, admin && !papelera);
+            ocultarSiProcede(menu, R.id.sel_restaurar, papelera);
+            ocultarSiProcede(menu, R.id.sel_borrar, papelera);
+            ocultarSiProcede(menu, R.id.sel_etiquetas, permitirExportar());
+            ocultarSiProcede(menu, R.id.sel_excel, permitirExportar());
+            return true;
+        }
+
+        @Override
+        public boolean onActionItemClicked(ActionMode modo, MenuItem item) {
+            return ejecutarAccionDeSeleccion(item.getItemId());
+        }
+
+        @Override
+        public void onDestroyActionMode(ActionMode modo) {
+            modoSeleccion = null;
+            // Cerrar la barra con el boton de atras tambien limpia lo marcado.
+            modelo.limpiarSeleccion();
+        }
+    }
+
+    private boolean ejecutarAccionDeSeleccion(int id) {
+        List<Producto> elegidos = modelo.productosSeleccionados();
+        if (elegidos.isEmpty()) {
+            Ui.aviso(vista.getRoot(), getString(R.string.sel_nada_seleccionado));
+            return true;
+        }
+
+        if (id == R.id.sel_todos) {
+            modelo.seleccionarVisibles();
+            return true;
+        }
+        if (id == R.id.sel_compartir) {
+            compartirSeleccion(elegidos);
+            return true;
+        }
+        if (id == R.id.sel_etiquetas) {
+            generarEtiquetasDe(elegidos);
+            return true;
+        }
+        if (id == R.id.sel_excel) {
+            exportarProductos(elegidos);
+            return true;
+        }
+        if (id == R.id.sel_eliminar) {
+            confirmarLote(R.plurals.sel_confirmar_papelera, elegidos.size(),
+                    () -> modelo.moverSeleccionAPapelera());
+            return true;
+        }
+        if (id == R.id.sel_restaurar) {
+            modelo.restaurarSeleccion();
+            return true;
+        }
+        if (id == R.id.sel_borrar) {
+            confirmarLote(R.plurals.sel_confirmar_borrado, elegidos.size(),
+                    () -> modelo.eliminarSeleccionDefinitivamente());
+            return true;
+        }
+        return false;
+    }
+
+    private void confirmarLote(int plural, int cantidad, Runnable accion) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.dialogo_confirmar)
+                .setMessage(getResources().getQuantityString(plural, cantidad, cantidad))
+                .setPositiveButton(R.string.dialogo_si, (d, w) -> accion.run())
+                .setNegativeButton(R.string.dialogo_no, null)
+                .show();
+    }
+
+    /** Manda los productos elegidos como texto plano, sin adjuntar nada. */
+    private void compartirSeleccion(List<Producto> elegidos) {
+        String fecha = DateFormat.getDateInstance(DateFormat.MEDIUM).format(new Date());
+        String texto = ResumenProductos.componer(elegidos, new ResumenProductos.Plantilla(
+                getString(R.string.sel_encabezado, fecha),
+                getString(R.string.sel_linea),
+                getString(R.string.sel_pie)));
+
+        Intent envio = new Intent(Intent.ACTION_SEND);
+        envio.setType("text/plain");
+        envio.putExtra(Intent.EXTRA_TEXT, texto);
+        envio.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.sel_asunto));
+        startActivity(Intent.createChooser(envio, getString(R.string.accion_compartir)));
+
+        modelo.limpiarSeleccion();
     }
 
     // Implementaciones por defecto de ProductoAdapter.Acciones: en modo LECTURA

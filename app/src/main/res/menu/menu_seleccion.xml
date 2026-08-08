@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Acciones del modo de seleccion multiple. No todas aplican en las tres pantallas:
+    ListadoActivity oculta las que no correspondan segun el rol y el listado.
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/sel_todos"
+        android:icon="@drawable/ic_vista_lista"
+        android:title="@string/sel_seleccionar_todos"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/sel_compartir"
+        android:icon="@drawable/ic_compartir"
+        android:title="@string/accion_compartir"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/sel_eliminar"
+        android:icon="@drawable/ic_papelera"
+        android:title="@string/accion_eliminar"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/sel_restaurar"
+        android:icon="@drawable/ic_agregar"
+        android:title="@string/accion_restaurar"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/sel_borrar"
+        android:icon="@drawable/ic_papelera"
+        android:title="@string/accion_borrar"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/sel_etiquetas"
+        android:title="@string/menu_etiquetas"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/sel_excel"
+        android:title="@string/menu_exportar"
+        app:showAsAction="never" />
+</menu>

@@ -133,6 +133,7 @@
 
     <!-- Menú -->
     <string name="menu_stock_asc">Menor stock primero</string>
+    <string name="menu_valor_desc">Mayor valor en existencias</string>
     <string name="menu_vista_cuadricula">Ver en cuadrícula</string>
     <string name="menu_vista_lista">Ver en lista</string>
     <string name="menu_exportar">Exportar a Excel</string>
@@ -194,4 +195,154 @@
         <item quantity="one">%d cambio en el inventario</item>
         <item quantity="other">%d cambios en el inventario</item>
     </plurals>
+
+    <!-- Ajuste rápido de existencias tras escanear -->
+    <string name="titulo_ajuste_rapido">Ajustar existencias</string>
+    <string name="ajuste_stock_actual">Ahora hay %1$d</string>
+    <string name="ajuste_hint_cantidad">Cantidad</string>
+    <string name="ajuste_entrada">Entrada</string>
+    <string name="ajuste_salida">Salida</string>
+    <string name="ajuste_fijar">Dejar en</string>
+    <string name="ajuste_nota_conteo">Conteo</string>
+    <string name="ajuste_resultado">Quedará en %1$d</string>
+    <string name="ajuste_resultado_negativo">No puede quedar por debajo de cero</string>
+    <string name="accion_guardar">Guardar</string>
+    <string name="accion_abrir_ficha">Abrir ficha</string>
+    <string name="msg_stock_ajustado">%1$s: %2$d → %3$d</string>
+    <string name="desc_ajuste_menos">Restar uno</string>
+    <string name="desc_ajuste_mas">Sumar uno</string>
+
+    <!-- Aviso de existencias al entrar -->
+    <string name="accion_ver">VER</string>
+    <plurals name="aviso_inicio_agotados">
+        <item quantity="one">Tienes %d producto agotado</item>
+        <item quantity="other">Tienes %d productos agotados</item>
+    </plurals>
+    <plurals name="aviso_inicio_stock_bajo">
+        <item quantity="one">%d producto está por debajo del mínimo</item>
+        <item quantity="other">%d productos están por debajo del mínimo</item>
+    </plurals>
+
+    <!-- Aviso de código de barras ya usado -->
+    <string name="error_codigo_repetido">Ese código ya está en el inventario</string>
+    <string name="error_codigo_en_papelera">Ese código lo tiene un producto de la papelera</string>
+    <string name="msg_codigo_ya_usado">«%1$s» ya usa ese código</string>
+
+    <!-- Lista de faltantes -->
+    <string name="menu_faltantes">Productos por reponer</string>
+    <string name="titulo_faltantes">Productos por reponer</string>
+    <string name="msg_sin_faltantes">Ningún producto está por debajo del mínimo</string>
+    <string name="msg_nada_seleccionado">No seleccionaste ningún producto</string>
+    <string name="faltantes_agotado">AGOTADO</string>
+    <string name="faltantes_quedan">quedan %1$d</string>
+    <string name="faltantes_encabezado">Productos por reponer — %1$s\n</string>
+    <string name="faltantes_linea_agotado">• %1$s: AGOTADO</string>
+    <string name="faltantes_linea_bajo">• %1$s: quedan %2$d</string>
+    <string name="faltantes_pie">Total: %1$d productos por reponer</string>
+    <string name="faltantes_asunto">Productos por reponer</string>
+    <string name="accion_compartir_lista">Compartir lista</string>
+
+    <!-- Etiquetas imprimibles -->
+    <string name="menu_etiquetas">Lista etiquetas</string>
+    <string name="etiquetas_asunto">Etiquetas de productos</string>
+    <string name="msg_etiquetas_sin_codigo">Ningún producto visible tiene código de barras</string>
+    <string name="msg_etiquetas_error">No se pudo generar el PDF de etiquetas</string>
+    <plurals name="msg_etiquetas_listas">
+        <item quantity="one">%d etiqueta lista</item>
+        <item quantity="other">%d etiquetas listas</item>
+    </plurals>
+
+    <!-- Historial de existencias -->
+    <string name="titulo_historial">MOVIMIENTOS RECIENTES</string>
+    <string name="historial_alta">Alta en el inventario: %1$d</string>
+    <string name="historial_cambio">De %1$d a %2$d</string>
+    <string name="historial_variacion_mas">+%1$d</string>
+    <string name="historial_variacion_menos">%1$d</string>
+
+    <!-- Conteo rápido -->
+    <string name="menu_conteo">Conteo de productos</string>
+    <string name="titulo_conteo">CONTEO DE PRODUCTOS</string>
+    <string name="conteo_vacio">Escanea productos para empezar a contar</string>
+    <string name="conteo_escanear">ESCANEAR PRODUCTO</string>
+    <string name="conteo_aplicar">Aplicar al inventario</string>
+    <string name="conteo_prompt">Enfoca el producto que estás contando</string>
+    <string name="conteo_sumado">+1 · %1$s</string>
+    <string name="conteo_resumen">%1$d productos · %2$d unidades · %3$d descuadres</string>
+    <string name="conteo_cuadra">Cuadra con los %1$d registrados</string>
+    <string name="conteo_sobran">Contados %1$d, registrados %2$d · sobran %3$d</string>
+    <string name="conteo_faltan">Contados %1$d, registrados %2$d · faltan %3$d</string>
+    <string name="conteo_fijar_mensaje">El inventario tiene registrados %1$d. Escribe cuántos contaste.</string>
+    <string name="conteo_quitar">Quitar</string>
+    <string name="conteo_sin_cambios">Todo cuadra: no hay nada que corregir</string>
+    <string name="conteo_salir_titulo">Salir del conteo</string>
+    <string name="conteo_salir_mensaje">Perderás lo que llevas contado. ¿Salir de todos modos?</string>
+    <string name="msg_conteo_error_producto">%1$s: %2$s</string>
+    <plurals name="conteo_confirmar">
+        <item quantity="one">Se corregirá %d producto en el inventario. ¿Continuar?</item>
+        <item quantity="other">Se corregirán %d productos en el inventario. ¿Continuar?</item>
+    </plurals>
+    <plurals name="conteo_aplicado">
+        <item quantity="one">%d producto corregido</item>
+        <item quantity="other">%d productos corregidos</item>
+    </plurals>
+
+    <!-- Aviso diario de existencias -->
+    <string name="ajuste_aviso_diario">Aviso diario de existencias</string>
+    <string name="ajuste_aviso_diario_desc">Cada mañana recibirás un aviso si hay productos agotados o por debajo del mínimo.</string>
+    <string name="aviso_diario_titulo">Revisa tu inventario</string>
+    <string name="aviso_diario_canal">Avisos de existencias</string>
+    <string name="aviso_diario_canal_desc">Recordatorio diario de productos agotados o bajo mínimos</string>
+    <string name="aviso_diario_ambos">%1$d agotados y %2$d por debajo del mínimo</string>
+    <string name="msg_aviso_diario_activado">Recibirás el aviso cada mañana</string>
+    <string name="msg_aviso_diario_sin_permiso">Sin permiso de notificaciones no se puede avisar</string>
+
+    <!-- Descargas -->
+    <string name="msg_guardado_en_descargas">guardado en Descargas</string>
+    <string name="msg_export_listo">Inventario exportado</string>
+    <string name="accion_abrir">ABRIR</string>
+    <string name="msg_sin_permiso_descarga">Sin permiso no se puede guardar el archivo</string>
+
+    <!-- Seleccion multiple -->
+    <string name="sel_seleccionar_todos">Seleccionar todos</string>
+    <string name="desc_fila_seleccionada">Seleccionado. %1$s</string>
+    <string name="sel_titulo">%1$d seleccionados</string>
+    <string name="sel_nada_seleccionado">No hay nada seleccionado</string>
+    <string name="sel_encabezado">Productos — %1$s\n</string>
+    <string name="sel_linea">• %1$s — %2$s — %3$d unidades</string>
+    <string name="sel_pie">%1$d productos</string>
+    <string name="sel_asunto">Productos del inventario</string>
+    <string name="msg_lote_parcial">%1$d hechos, %2$d fallaron</string>
+    <plurals name="msg_lote_hecho">
+        <item quantity="one">%d producto actualizado</item>
+        <item quantity="other">%d productos actualizados</item>
+    </plurals>
+    <plurals name="sel_confirmar_papelera">
+        <item quantity="one">¿Mover %d producto a la papelera?</item>
+        <item quantity="other">¿Mover %d productos a la papelera?</item>
+    </plurals>
+    <plurals name="sel_confirmar_borrado">
+        <item quantity="one">Se eliminará %d producto para siempre. ¿Continuar?</item>
+        <item quantity="other">Se eliminarán %d productos para siempre. ¿Continuar?</item>
+    </plurals>
+
+    <!-- Detalles de la version 3 -->
+    <string name="msg_codigo_copiado">Código copiado</string>
+    <string name="sel_resumen">%1$s · %2$s</string>
+    <string name="msg_lote_a_papelera">%1$d productos movidos a la papelera</string>
+    <string name="atajo_escanear_corto">Escanear</string>
+    <string name="atajo_escanear_largo">Escanear un producto</string>
+    <string name="atajo_conteo_corto">Conteo</string>
+    <string name="atajo_conteo_largo">Conteo de productos</string>
+
+    <!-- Aviso de datos guardados -->
+    <string name="conexion_sin_red">Sin conexión · actualizado %1$s</string>
+    <string name="conexion_sin_red_sin_fecha">Sin conexión · mostrando datos guardados</string>
+    <string name="tiempo_recien">hace un momento</string>
+    <string name="tiempo_minutos">hace %1$d min</string>
+    <string name="tiempo_horas">hace %1$d h</string>
+    <string name="tiempo_dias">hace %1$d días</string>
+
+    <!-- Escaneo continuo -->
+    <string name="conteo_escaneo_continuo">Escaneo continuo</string>
+    <string name="conteo_continuo_activado">El lector se reabrirá tras cada lectura</string>
 </resources>

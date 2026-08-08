@@ -16,6 +16,15 @@ import araiza.david.tuinventariomovil.databinding.ActivitySplashBinding;
 public class Splash extends AppCompatActivity {
 
     /**
+     * Que queria hacer el usuario al entrar desde un acceso directo. Se recibe aqui
+     * y se reenvia a la pantalla que corresponda segun el rol.
+     */
+    public static final String EXTRA_ACCION = "ACCION_DIRECTA";
+
+    public static final String ACCION_ESCANEAR = "escanear";
+    public static final String ACCION_CONTEO = "conteo";
+
+    /**
      * Lo que se queda la imagen de bienvenida despues del arranque del sistema.
      * Antes eran 900 ms sobre una pantalla que el sistema ya habia mostrado; ahora
      * las dos se encadenan y con menos tiempo se ve igual sin hacer esperar.
@@ -55,7 +64,20 @@ public class Splash extends AppCompatActivity {
             destino = MainActivity.class;
         }
 
-        startActivity(new Intent(this, destino));
+        Intent intent = new Intent(this, destino);
+
+        // El acceso directo solo se propaga si la pantalla de destino puede
+        // atenderlo: pedir un conteo con una sesion de consulta no lleva a ningun
+        // sitio, y es mejor abrir el inventario sin mas que mostrar un error.
+        String accion = getIntent().getStringExtra(EXTRA_ACCION);
+        if (accion != null && destino != MainActivity.class) {
+            boolean esAdmin = sesion.rol().esAdmin();
+            if (ACCION_ESCANEAR.equals(accion) || (ACCION_CONTEO.equals(accion) && esAdmin)) {
+                intent.putExtra(EXTRA_ACCION, accion);
+            }
+        }
+
+        startActivity(intent);
         finish();
     }
 }

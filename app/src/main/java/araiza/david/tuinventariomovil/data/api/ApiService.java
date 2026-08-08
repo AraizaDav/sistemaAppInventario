@@ -1,7 +1,10 @@
 package araiza.david.tuinventariomovil.data.api;
 
+import java.util.List;
+
 import araiza.david.tuinventariomovil.data.model.LoginRequest;
 import araiza.david.tuinventariomovil.data.model.LoginResponse;
+import araiza.david.tuinventariomovil.data.model.MovimientoStock;
 import araiza.david.tuinventariomovil.data.model.PaginaProductos;
 import araiza.david.tuinventariomovil.data.model.Producto;
 import araiza.david.tuinventariomovil.data.model.ProductoRequest;
@@ -34,6 +37,11 @@ public interface ApiService {
 
     @GET("api/productos/{id}")
     Call<Producto> obtenerProductoPorId(@Path("id") Integer id);
+
+    /** Historial de existencias del producto, de lo mas reciente hacia atras. */
+    @GET("api/productos/{id}/movimientos")
+    Call<List<MovimientoStock>> obtenerMovimientos(@Path("id") Integer id,
+                                                   @Query("limite") int limite);
 
     @POST("api/productos")
     Call<Producto> crearProducto(@Body ProductoRequest producto);

@@ -67,4 +67,51 @@ public class OrdenProductoTest {
         conNulo.add(producto(null, "Sin id", 1.0));
         assertEquals(4, ordenar(OrdenProducto.RECIENTES, conNulo).size());
     }
+
+    // ------------------------------------------------- valor en existencias
+
+    private static Producto conStock(String nombre, double precio, int stock) {
+        return new Producto(nombre.hashCode(), nombre, precio, stock, "", "",
+                false, false, "", "");
+    }
+
+    @Test
+    public void elValorEnExistenciasNoEsElPrecio() {
+        // El caso que justifica este orden: lo barato de lo que hay mucho pesa mas
+        // que lo caro de lo que queda una unidad.
+        List<Producto> ordenados = ordenar(OrdenProducto.VALOR_DESC, Arrays.asList(
+                conStock("Caro y escaso", 900.0, 1),
+                conStock("Barato y abundante", 10.0, 200)));
+
+        assertEquals("Barato y abundante", ordenados.get(0).getNombre());
+    }
+
+    @Test
+    public void elValorEnExistenciasNoEsElStock() {
+        List<Producto> ordenados = ordenar(OrdenProducto.VALOR_DESC, Arrays.asList(
+                conStock("Mucho stock", 1.0, 100),
+                conStock("Menos pero caro", 50.0, 10)));
+
+        assertEquals("Menos pero caro", ordenados.get(0).getNombre());
+    }
+
+    @Test
+    public void unProductoAgotadoNoValeNada() {
+        List<Producto> ordenados = ordenar(OrdenProducto.VALOR_DESC, Arrays.asList(
+                conStock("Agotado carisimo", 5000.0, 0),
+                conStock("Con existencias", 1.0, 5)));
+
+        assertEquals("Con existencias", ordenados.get(0).getNombre());
+    }
+
+    @Test
+    public void unStockNegativoNoRestaValor() {
+        // El backend no deberia darlo, pero multiplicar por un negativo lo mandaria
+        // al fondo por debajo de lo agotado, y son la misma situacion.
+        List<Producto> ordenados = ordenar(OrdenProducto.VALOR_DESC, Arrays.asList(
+                conStock("Con existencias", 1.0, 5),
+                conStock("Descuadrado", 100.0, -3)));
+
+        assertEquals("Con existencias", ordenados.get(0).getNombre());
+    }
 }

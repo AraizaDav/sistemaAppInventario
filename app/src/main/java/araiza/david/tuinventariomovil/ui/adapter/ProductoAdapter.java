@@ -7,6 +7,9 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
+
+import java.util.Collections;
+import java.util.Set;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -39,8 +42,11 @@ public class ProductoAdapter extends ListAdapter<Producto, ProductoAdapter.Produ
     }
 
     public interface Acciones {
-        /** Toque en la fila: abre la ficha del producto. */
+        /** Toque en la fila: abre la ficha del producto, o marca si hay seleccion. */
         void alTocar(Producto producto);
+
+        /** Pulsacion larga: arranca el modo de seleccion multiple. */
+        void alMantenerPulsado(Producto producto);
 
         void alEditar(Producto producto);
 
@@ -69,6 +75,9 @@ public class ProductoAdapter extends ListAdapter<Producto, ProductoAdapter.Produ
     /** En cuadricula la fila se reduce: cabe menos texto por celda. */
     private boolean compacto;
 
+    /** Ids marcados. Se guarda la referencia que publica el ViewModel. */
+    private Set<Integer> seleccion = Collections.emptySet();
+
     public ProductoAdapter(@NonNull Modo modo, @NonNull Acciones acciones) {
         super(DIFF);
         this.modo = modo;
@@ -81,11 +90,37 @@ public class ProductoAdapter extends ListAdapter<Producto, ProductoAdapter.Produ
         this.compacto = compacto;
     }
 
+    /**
+     * Actualiza que productos estan marcados.
+     *
+     * Solo se repintan las filas cuyo estado cambio, no la lista entera: al marcar
+     * el vigesimo producto no tiene sentido rehacer los diecinueve anteriores.
+     */
+    public void setSeleccion(@NonNull Set<Integer> nueva) {
+        Set<Integer> anterior = seleccion;
+        seleccion = nueva;
+
+        for (int i = 0; i < getItemCount(); i++) {
+            Integer id = getItem(i).getId();
+            if (id == null) continue;
+            if (anterior.contains(id) != nueva.contains(id)) {
+                notifyItemChanged(i);
+            }
+        }
+    }
+
+    public boolean enModoSeleccion() {
+        return !seleccion.isEmpty();
+    }
+
     @Override
     public long getItemId(int posicion) {
         Integer id = getItem(posicion).getId();
         return id != null ? id : RecyclerView.NO_ID;
     }
+
+    /** Grosor del borde de una tarjeta marcada, en pixeles. */
+    private static final int GROSOR_BORDE_SELECCION = 6;
 
     private static final int TIPO_LISTA = 0;
     private static final int TIPO_CUADRICULA = 1;
@@ -145,6 +180,13 @@ public class ProductoAdapter extends ListAdapter<Producto, ProductoAdapter.Produ
                 Producto p = productoActual();
                 if (p != null) acciones.alTocar(p);
             });
+
+            vista.getRoot().setOnLongClickListener(v -> {
+                Producto p = productoActual();
+                if (p == null) return false;
+                acciones.alMantenerPulsado(p);
+                return true;
+            });
         }
 
         void enlazar(Producto producto) {
@@ -164,7 +206,32 @@ public class ProductoAdapter extends ListAdapter<Producto, ProductoAdapter.Produ
             pintarStock(producto.getStock());
             cargarImagen(producto);
             configurarBotones();
+            pintarSeleccion(producto);
             describirParaLectorDePantalla(producto);
+        }
+
+        /**
+         * Marca visualmente la fila seleccionada.
+         *
+         * Mientras hay seleccion activa se ocultan los botones de la fila: pulsar
+         * "Editar" en medio de una seleccion multiple es una fuente segura de
+         * errores, y el toque debe servir solo para marcar y desmarcar.
+         */
+        private void pintarSeleccion(Producto producto) {
+            boolean marcado = producto.getId() != null
+                    && seleccion.contains(producto.getId());
+
+            vista.iconoSeleccion.setVisibility(marcado ? View.VISIBLE : View.GONE);
+
+            // Ademas del velo sobre la foto, la tarjeta se bordea: en cuadricula la
+            // foto es pequena y el borde es lo que hace evidente que esta marcada.
+            var tarjeta = vista.getRoot();
+            tarjeta.setStrokeWidth(marcado ? GROSOR_BORDE_SELECCION : 0);
+            tarjeta.setStrokeColor(tarjeta.getContext().getColor(R.color.blue_brand));
+
+            if (enModoSeleccion()) {
+                vista.grupoAcciones.setVisibility(View.GONE);
+            }
         }
 
         /**
@@ -179,13 +246,20 @@ public class ProductoAdapter extends ListAdapter<Producto, ProductoAdapter.Produ
                     ? contexto.getString(R.string.sin_codigo)
                     : producto.getCodigo();
 
-            vista.getRoot().setContentDescription(contexto.getString(
+            String descripcion = contexto.getString(
                     R.string.desc_fila_producto,
                     producto.getNombre(),
                     Ui.moneda(producto.getPrecio()),
                     contexto.getResources().getQuantityString(
                             R.plurals.conteo_unidades, producto.getStock(), producto.getStock()),
-                    codigo));
+                    codigo);
+
+            // Sin esto, en modo seleccion TalkBack lee la fila igual este marcada o
+            // no, y no hay forma de saber que se lleva seleccionado.
+            if (producto.getId() != null && seleccion.contains(producto.getId())) {
+                descripcion = contexto.getString(R.string.desc_fila_seleccionada, descripcion);
+            }
+            vista.getRoot().setContentDescription(descripcion);
 
             vista.tvNombreProducto.setImportantForAccessibility(
                     View.IMPORTANT_FOR_ACCESSIBILITY_NO);

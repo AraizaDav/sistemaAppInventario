@@ -38,9 +38,18 @@ public final class ProductoRequest {
     @SerializedName("rowVersion")
     private final String rowVersion;
 
+    /** Quien hace el cambio, para el historial de existencias. */
+    @SerializedName("usuario")
+    private final String usuario;
+
+    /** Motivo del cambio: venta, merma, conteo... */
+    @SerializedName("nota")
+    private final String nota;
+
     private ProductoRequest(String nombre, double precio, int stock, String descripcion,
                             String codigo, boolean cambiarImagen,
-                            @Nullable String imagenBase64, @Nullable String rowVersion) {
+                            @Nullable String imagenBase64, @Nullable String rowVersion,
+                            @Nullable String usuario, @Nullable String nota) {
         this.nombre = nombre;
         this.precio = precio;
         this.stock = stock;
@@ -49,14 +58,18 @@ public final class ProductoRequest {
         this.cambiarImagen = cambiarImagen;
         this.imagenBase64 = imagenBase64;
         this.rowVersion = rowVersion;
+        this.usuario = usuario;
+        this.nota = nota;
     }
 
     /** Sin tocar la imagen que el producto ya tuviera en el servidor. */
     public static ProductoRequest sinTocarImagen(String nombre, double precio, int stock,
                                                  String descripcion, String codigo,
-                                                 @Nullable String rowVersion) {
+                                                 @Nullable String rowVersion,
+                                                 @Nullable String usuario,
+                                                 @Nullable String nota) {
         return new ProductoRequest(nombre, precio, stock, descripcion, codigo,
-                false, null, rowVersion);
+                false, null, rowVersion, usuario, nota);
     }
 
     /**
@@ -65,9 +78,10 @@ public final class ProductoRequest {
     public static ProductoRequest conImagen(String nombre, double precio, int stock,
                                             String descripcion, String codigo,
                                             @Nullable String imagenBase64,
-                                            @Nullable String rowVersion) {
+                                            @Nullable String rowVersion,
+                                            @Nullable String usuario) {
         return new ProductoRequest(nombre, precio, stock, descripcion, codigo,
-                true, imagenBase64 != null ? imagenBase64 : "", rowVersion);
+                true, imagenBase64 != null ? imagenBase64 : "", rowVersion, usuario, null);
     }
 
     public boolean cambiaImagen() {

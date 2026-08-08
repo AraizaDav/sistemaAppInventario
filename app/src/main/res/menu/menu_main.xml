@@ -36,6 +36,9 @@
                 <item
                     android:id="@+id/filter_stock_asc"
                     android:title="@string/menu_stock_asc" />
+                <item
+                    android:id="@+id/filter_valor_desc"
+                    android:title="@string/menu_valor_desc" />
             </group>
         </menu>
     </item>
@@ -44,6 +47,24 @@
         android:id="@+id/action_papelera"
         android:icon="@drawable/ic_papelera"
         android:title="@string/menu_papelera"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_conteo"
+        android:icon="@drawable/ic_escanear"
+        android:title="@string/menu_conteo"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_faltantes"
+        android:icon="@drawable/ic_exportar"
+        android:title="@string/menu_faltantes"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_etiquetas"
+        android:icon="@drawable/ic_exportar"
+        android:title="@string/menu_etiquetas"
         app:showAsAction="never" />
 
     <item

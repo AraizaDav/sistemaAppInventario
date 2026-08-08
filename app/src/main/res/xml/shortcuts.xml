@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Accesos directos al mantener pulsado el icono de la app.
+
+    Los dos apuntan a Splash y no a su pantalla final a proposito: Splash es quien
+    sabe si hay sesion abierta y con que rol, y desde el lanzador eso no se puede
+    saber. Ir directo a una pantalla de administrador dejaria fuera a un usuario de
+    consulta, o abriria el inventario de una sesion ya cerrada.
+-->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_escanear"
+        android:shortcutId="escanear"
+        android:shortcutLongLabel="@string/atajo_escanear_largo"
+        android:shortcutShortLabel="@string/atajo_escanear_corto">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="araiza.david.tuinventariomovil.ui.Splash"
+            android:targetPackage="araiza.david.tuinventariomovil">
+            <extra
+                android:name="ACCION_DIRECTA"
+                android:value="escanear" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_vista_lista"
+        android:shortcutId="conteo"
+        android:shortcutLongLabel="@string/atajo_conteo_largo"
+        android:shortcutShortLabel="@string/atajo_conteo_corto">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="araiza.david.tuinventariomovil.ui.Splash"
+            android:targetPackage="araiza.david.tuinventariomovil">
+            <extra
+                android:name="ACCION_DIRECTA"
+                android:value="conteo" />
+        </intent>
+    </shortcut>
+</shortcuts>

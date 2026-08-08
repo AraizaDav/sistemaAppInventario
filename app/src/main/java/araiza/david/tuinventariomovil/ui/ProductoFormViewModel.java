@@ -12,6 +12,7 @@ import androidx.lifecycle.MutableLiveData;
 import araiza.david.tuinventariomovil.R;
 import araiza.david.tuinventariomovil.data.ProductoRepository;
 import araiza.david.tuinventariomovil.data.RespuestaCallback;
+import araiza.david.tuinventariomovil.data.SessionManager;
 import araiza.david.tuinventariomovil.data.model.Producto;
 import araiza.david.tuinventariomovil.data.model.ProductoRequest;
 import araiza.david.tuinventariomovil.util.Evento;
@@ -39,6 +40,9 @@ public class ProductoFormViewModel extends AndroidViewModel {
     private final MutableLiveData<Evento<Boolean>> terminado = new MutableLiveData<>();
     private final MutableLiveData<FuenteImagen> vistaPrevia =
             new MutableLiveData<>(FuenteImagen.ninguna());
+
+    /** Producto que ya usa el codigo escrito; null si el codigo esta libre. */
+    private final MutableLiveData<Producto> codigoOcupado = new MutableLiveData<>();
 
     /** Base64 de la foto elegida en esta sesion; null si no se ha tocado. */
     @Nullable
@@ -75,6 +79,39 @@ public class ProductoFormViewModel extends AndroidViewModel {
     /** Que foto debe pintarse en la vista previa. */
     public LiveData<FuenteImagen> vistaPrevia() {
         return vistaPrevia;
+    }
+
+    /**
+     * Producto que ya tiene el codigo que se esta escribiendo, o null si esta libre.
+     */
+    public LiveData<Producto> codigoOcupado() {
+        return codigoOcupado;
+    }
+
+    /**
+     * Avisa antes de guardar si el codigo ya esta en uso.
+     *
+     * El servidor tambien lo rechaza, pero lo hace despues de que el usuario haya
+     * rellenado toda la ficha. Comprobarlo contra la copia local en cuanto se
+     * escanea evita ese viaje en balde y, sobre todo, evita crear un producto
+     * repetido creyendo que no existia.
+     */
+    public void comprobarCodigo(@Nullable String codigo) {
+        String limpio = codigo != null ? codigo.trim() : "";
+        if (limpio.isEmpty()) {
+            codigoOcupado.setValue(null);
+            return;
+        }
+
+        repositorio.buscarPorCodigoLocal(limpio, encontrado -> {
+            // El propio producto que se esta editando no es un duplicado de si mismo.
+            Producto actual = producto.getValue();
+            boolean esElMismo = encontrado != null && actual != null
+                    && encontrado.getId() != null
+                    && encontrado.getId().equals(actual.getId());
+
+            codigoOcupado.setValue(esElMismo ? null : encontrado);
+        });
     }
 
     public boolean hayImagen() {
@@ -154,10 +191,12 @@ public class ProductoFormViewModel extends AndroidViewModel {
         if (Boolean.TRUE.equals(guardando.getValue())) return;
         guardando.setValue(true);
 
+        String autor = autor();
         ProductoRequest peticion = imagenNueva != null
                 ? ProductoRequest.conImagen(nombre, precio, stock, descripcion, codigo,
-                imagenNueva, null)
-                : ProductoRequest.sinTocarImagen(nombre, precio, stock, descripcion, codigo, null);
+                imagenNueva, null, autor)
+                : ProductoRequest.sinTocarImagen(nombre, precio, stock, descripcion, codigo,
+                null, autor, null);
 
         repositorio.crear(peticion, respuestaGuardado(R.string.msg_producto_creado));
     }
@@ -173,11 +212,12 @@ public class ProductoFormViewModel extends AndroidViewModel {
         Producto actual = producto.getValue();
         String rowVersion = actual != null ? actual.getRowVersion() : null;
 
+        String autor = autor();
         ProductoRequest peticion = imagenModificada()
                 ? ProductoRequest.conImagen(nombre, precio, stock, descripcion, codigo,
-                imagenNueva, rowVersion)
+                imagenNueva, rowVersion, autor)
                 : ProductoRequest.sinTocarImagen(nombre, precio, stock, descripcion, codigo,
-                rowVersion);
+                rowVersion, autor, null);
 
         repositorio.actualizar(id, peticion,
                 respuestaGuardado(R.string.msg_producto_actualizado));
@@ -200,6 +240,11 @@ public class ProductoFormViewModel extends AndroidViewModel {
                 mensaje.setValue(new Evento<>(error));
             }
         });
+    }
+
+    /** Quien firma el cambio en el historial de existencias. */
+    private String autor() {
+        return new SessionManager(getApplication()).usuario();
     }
 
     private RespuestaCallback<Producto> respuestaGuardado(int mensajeExito) {

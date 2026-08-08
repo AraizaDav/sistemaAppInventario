@@ -10,8 +10,10 @@ android {
         applicationId = "araiza.david.tuinventariomovil"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3
-        versionName = "2.1"
+        // versionCode es el contador interno que Google Play exige que siempre
+        // suba; versionName es lo que se ve en Ajustes y en la ficha de la app.
+        versionCode = 4
+        versionName = "3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -90,6 +92,7 @@ dependencies {
     annotationProcessor(libs.room.compiler)
 
     implementation(libs.core.splashscreen)
+    implementation(libs.work.runtime)
 
     implementation(libs.exifinterface)
     implementation(libs.zxing.embedded)

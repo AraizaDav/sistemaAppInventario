@@ -5,6 +5,7 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -17,6 +18,7 @@ import araiza.david.tuinventariomovil.data.local.ProductoDao;
 import araiza.david.tuinventariomovil.data.local.ProductoEntity;
 import araiza.david.tuinventariomovil.data.model.LoginRequest;
 import araiza.david.tuinventariomovil.data.model.LoginResponse;
+import araiza.david.tuinventariomovil.data.model.MovimientoStock;
 import araiza.david.tuinventariomovil.data.model.PaginaProductos;
 import araiza.david.tuinventariomovil.data.model.Producto;
 import araiza.david.tuinventariomovil.data.model.ProductoRequest;
@@ -190,6 +192,66 @@ public final class ProductoRepository {
         });
     }
 
+    /**
+     * Historial de existencias de un producto.
+     *
+     * No se guarda en local: es informacion de consulta puntual y cachearla
+     * obligaria a invalidarla en cada escritura para poco beneficio.
+     */
+    public void obtenerMovimientos(Integer id, int limite,
+                                   @NonNull RespuestaCallback<List<MovimientoStock>> callback) {
+        api().obtenerMovimientos(id, limite).enqueue(new Callback<List<MovimientoStock>>() {
+            @Override
+            public void onResponse(@NonNull Call<List<MovimientoStock>> llamada,
+                                   @NonNull Response<List<MovimientoStock>> respuesta) {
+                if (respuesta.isSuccessful() && respuesta.body() != null) {
+                    callback.alCompletar(Collections.unmodifiableList(
+                            new ArrayList<>(respuesta.body())));
+                } else {
+                    callback.alFallar(ErrorApi.deRespuesta(respuesta));
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<List<MovimientoStock>> llamada,
+                                  @NonNull Throwable t) {
+                callback.alFallar(ErrorApi.deFallo(t));
+            }
+        });
+    }
+
+    /**
+     * Descarga el inventario activo bloqueando el hilo actual.
+     *
+     * Solo para el trabajo en segundo plano, que ya corre en su propio hilo y
+     * necesita el resultado antes de decidir si avisa. El resto de la app usa la
+     * version con callback.
+     *
+     * @return la lista, o null si el servidor no respondio.
+     */
+    @Nullable
+    public List<Producto> listarBloqueante() {
+        List<Producto> acumulado = new ArrayList<>();
+
+        try {
+            for (int pagina = 1; pagina <= PAGINAS_MAXIMAS; pagina++) {
+                Response<PaginaProductos> respuesta =
+                        api().obtenerProductos(pagina, TAMANO_PAGINA).execute();
+
+                if (!respuesta.isSuccessful() || respuesta.body() == null) return null;
+
+                PaginaProductos cuerpo = respuesta.body();
+                acumulado.addAll(cuerpo.items());
+                if (!cuerpo.hayMas()) break;
+            }
+        } catch (IOException e) {
+            // Sin conexion no hay nada que avisar; se reintentara en la proxima vuelta.
+            return null;
+        }
+
+        return Collections.unmodifiableList(acumulado);
+    }
+
     // ---------------------------------------------------------------- escritura
 
     public void crear(ProductoRequest producto, @NonNull RespuestaCallback<Producto> callback) {
@@ -235,6 +297,32 @@ public final class ProductoRepository {
                 });
     }
 
+    /** Resultado de buscar en la copia local, donde "no hay" es una respuesta valida. */
+    public interface BusquedaLocal {
+        void alTerminar(@Nullable Producto encontrado);
+    }
+
+    /**
+     * Busca un codigo de barras en la copia local.
+     *
+     * Se consulta en el movil y no en el servidor porque tiene que responder
+     * mientras el usuario teclea, sin una peticion por pulsacion y sin depender de
+     * que haya cobertura.
+     */
+    public void buscarPorCodigoLocal(@Nullable String codigo, @NonNull BusquedaLocal callback) {
+        String limpio = codigo != null ? codigo.trim() : "";
+        if (limpio.isEmpty()) {
+            callback.alTerminar(null);
+            return;
+        }
+
+        AppExecutors.enSegundoPlano(() -> {
+            ProductoEntity encontrado = dao.porCodigo(limpio);
+            Producto producto = encontrado != null ? encontrado.aModelo() : null;
+            AppExecutors.enHiloPrincipal(() -> callback.alTerminar(producto));
+        });
+    }
+
     /**
      * Comprueba que el servidor responde y devuelve su resumen del inventario.
      * Se usa en los ajustes para probar la direccion configurada.
@@ -257,6 +345,21 @@ public final class ProductoRepository {
                 callback.alFallar(ErrorApi.deFallo(t));
             }
         });
+    }
+
+    /**
+     * Cuando se sincronizo por ultima vez ese listado; 0 si nunca se consiguio.
+     * Sirve para decirle al usuario que antiguedad tiene lo que esta viendo.
+     */
+    public void ultimaSincronizacion(boolean papelera, @NonNull AlConsultarInstante callback) {
+        AppExecutors.enSegundoPlano(() -> {
+            long instante = dao.instante(clave(papelera));
+            AppExecutors.enHiloPrincipal(() -> callback.alTerminar(instante));
+        });
+    }
+
+    public interface AlConsultarInstante {
+        void alTerminar(long instante);
     }
 
     /** Olvida las firmas: la proxima sincronizacion volvera a descargar los listados. */
@@ -329,7 +432,7 @@ public final class ProductoRepository {
 
         AppExecutors.enSegundoPlano(() -> {
             dao.reemplazarListado(papelera, ProductoEntity.desde(resultado),
-                    clave(papelera), firma);
+                    clave(papelera), firma, System.currentTimeMillis());
             AppExecutors.enHiloPrincipal(() -> callback.alCompletar(resultado));
         });
     }
