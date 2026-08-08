@@ -50,6 +50,12 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/action_inventarios"
+        android:icon="@drawable/ic_vista_lista"
+        android:title="@string/menu_inventarios"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_conteo"
         android:icon="@drawable/ic_escanear"
         android:title="@string/menu_conteo"

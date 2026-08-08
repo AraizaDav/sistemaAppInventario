@@ -2,6 +2,8 @@ package araiza.david.tuinventariomovil.data.api;
 
 import java.util.List;
 
+import araiza.david.tuinventariomovil.data.model.Inventario;
+import araiza.david.tuinventariomovil.data.model.InventarioRequest;
 import araiza.david.tuinventariomovil.data.model.LoginRequest;
 import araiza.david.tuinventariomovil.data.model.LoginResponse;
 import araiza.david.tuinventariomovil.data.model.MovimientoStock;
@@ -25,14 +27,16 @@ public interface ApiService {
      * si hace falta descargar algo, en vez de bajar la lista entera cada vez.
      */
     @GET("api/productos/version")
-    Call<VersionInventario> obtenerVersion();
+    Call<VersionInventario> obtenerVersion(@Query("inventario") int inventario);
 
     @GET("api/productos")
-    Call<PaginaProductos> obtenerProductos(@Query("pagina") int pagina,
+    Call<PaginaProductos> obtenerProductos(@Query("inventario") int inventario,
+                                           @Query("pagina") int pagina,
                                            @Query("tamano") int tamano);
 
     @GET("api/productos/papelera")
-    Call<PaginaProductos> obtenerProductosEnPapelera(@Query("pagina") int pagina,
+    Call<PaginaProductos> obtenerProductosEnPapelera(@Query("inventario") int inventario,
+                                                     @Query("pagina") int pagina,
                                                      @Query("tamano") int tamano);
 
     @GET("api/productos/{id}")
@@ -57,6 +61,20 @@ public interface ApiService {
 
     @DELETE("api/productos/Definitivo/{id}")
     Call<Void> eliminarDefinitivamente(@Path("id") Integer id);
+
+    // ------------------------------------------------------------- inventarios
+
+    @GET("api/inventarios")
+    Call<List<Inventario>> obtenerInventarios();
+
+    @POST("api/inventarios")
+    Call<Inventario> crearInventario(@Body InventarioRequest peticion);
+
+    @PUT("api/inventarios/{id}")
+    Call<Void> renombrarInventario(@Path("id") int id, @Body InventarioRequest peticion);
+
+    @DELETE("api/inventarios/{id}")
+    Call<Void> eliminarInventario(@Path("id") int id);
 
     @POST("api/usuarios/login")
     Call<LoginResponse> validarLogin(@Body LoginRequest request);

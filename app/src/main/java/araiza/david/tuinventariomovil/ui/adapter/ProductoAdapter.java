@@ -21,6 +21,7 @@ import araiza.david.tuinventariomovil.data.Preferencias;
 import araiza.david.tuinventariomovil.data.model.Producto;
 import araiza.david.tuinventariomovil.databinding.ItemProductoBinding;
 import araiza.david.tuinventariomovil.util.Imagenes;
+import araiza.david.tuinventariomovil.util.Unidades;
 import araiza.david.tuinventariomovil.util.Ui;
 
 /**
@@ -203,7 +204,7 @@ public class ProductoAdapter extends ListAdapter<Producto, ProductoAdapter.Produ
                         descripcion.isEmpty() ? View.GONE : View.VISIBLE);
             }
 
-            pintarStock(producto.getStock());
+            pintarStock(producto);
             cargarImagen(producto);
             configurarBotones();
             pintarSeleccion(producto);
@@ -276,9 +277,14 @@ public class ProductoAdapter extends ListAdapter<Producto, ProductoAdapter.Produ
         }
 
         /** El stock se colorea para que un desabasto salte a la vista. */
-        private void pintarStock(int stock) {
-            vista.tvStockProducto.setText(
-                    vista.getRoot().getContext().getString(R.string.formato_stock, stock));
+        private void pintarStock(Producto producto) {
+            int stock = producto.getStock();
+            var contexto = vista.getRoot().getContext();
+
+            // Con la unidad delante: "8 cajas" dice mucho mas que "8", sobre todo en
+            // un inventario donde conviven piezas sueltas, cajas y metros de cable.
+            vista.tvStockProducto.setText(contexto.getString(R.string.formato_stock_unidad,
+                    Unidades.cantidad(contexto, stock, producto.unidadMedida())));
 
             int fondo;
             if (stock <= 0) {

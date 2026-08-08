@@ -69,6 +69,7 @@ public class ConteoActivity extends AppCompatActivity implements ConteoAdapter.A
         prepararLista();
         prepararAcciones();
         observarModelo();
+        modelo.reanudarSiHayGuardado();
     }
 
     private void prepararToolbar() {
@@ -121,6 +122,14 @@ public class ConteoActivity extends AppCompatActivity implements ConteoAdapter.A
             vista.progressConteo.setVisibility(activo ? View.VISIBLE : View.GONE);
             vista.btnAplicarConteo.setEnabled(!activo && modelo.descuadres() > 0);
             vista.btnEscanearConteo.setEnabled(!activo);
+        });
+
+        modelo.reanudado().observe(this, evento -> {
+            Integer productos = evento != null ? evento.consumir() : null;
+            if (productos == null) return;
+            // Sin aviso, encontrarse la lista llena al abrir pareceria un fallo.
+            Ui.aviso(vista.getRoot(), getResources().getQuantityString(
+                    R.plurals.conteo_reanudado, productos, productos));
         });
 
         modelo.aplicado().observe(this, evento -> {

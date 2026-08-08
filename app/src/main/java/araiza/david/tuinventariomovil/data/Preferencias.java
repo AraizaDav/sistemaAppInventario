@@ -26,6 +26,11 @@ public final class Preferencias {
     private static final String KEY_ORDEN = "ordenListado";
     private static final String KEY_FILTRO_STOCK = "filtroStock";
     private static final String KEY_ESCANEO_CONTINUO = "escaneoContinuo";
+    private static final String KEY_INVENTARIO = "inventarioActivo";
+    private static final String KEY_INVENTARIO_NOMBRE = "inventarioActivoNombre";
+
+    /** Todavia no se ha elegido inventario; hay que preguntarle al servidor. */
+    public static final int SIN_INVENTARIO = 0;
 
     /** Por debajo de esta cantidad un producto se marca como stock bajo. */
     public static final int UMBRAL_STOCK_POR_DEFECTO = 5;
@@ -210,6 +215,39 @@ public final class Preferencias {
 
     public void guardarEscaneoContinuo(boolean continuo) {
         prefs.edit().putBoolean(KEY_ESCANEO_CONTINUO, continuo).apply();
+    }
+
+    // ------------------------------------------------------------- inventario
+
+    /**
+     * Inventario con el que se esta trabajando, o {@link #SIN_INVENTARIO} si aun
+     * no se ha elegido ninguno.
+     */
+    public int inventarioActivo() {
+        return prefs.getInt(KEY_INVENTARIO, SIN_INVENTARIO);
+    }
+
+    /**
+     * Nombre del inventario activo.
+     *
+     * Se guarda junto al id para poder pintarlo en la barra sin esperar al
+     * servidor: al abrir la app sin cobertura, el titulo sigue diciendo en que
+     * inventario se esta trabajando.
+     */
+    public String nombreInventarioActivo() {
+        String nombre = prefs.getString(KEY_INVENTARIO_NOMBRE, null);
+        return nombre != null ? nombre : "";
+    }
+
+    public void guardarInventarioActivo(int id, String nombre) {
+        prefs.edit()
+                .putInt(KEY_INVENTARIO, id)
+                .putString(KEY_INVENTARIO_NOMBRE, nombre != null ? nombre : "")
+                .apply();
+    }
+
+    public void olvidarInventarioActivo() {
+        prefs.edit().remove(KEY_INVENTARIO).remove(KEY_INVENTARIO_NOMBRE).apply();
     }
 
     /** Cae al valor por defecto si lo guardado ya no existe en el enum. */

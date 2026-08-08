@@ -21,11 +21,20 @@ import araiza.david.tuinventariomovil.data.model.Producto;
  * Solo se guardan los datos de la ficha: los bytes de las fotos los cachea Glide
  * por su cuenta, y duplicarlos aquí engordaría la base de datos sin ganar nada.
  */
-@Entity(tableName = "productos", indices = {@Index("enPapelera")})
+@Entity(tableName = "productos", indices = {@Index({"inventarioId", "enPapelera"})})
 public class ProductoEntity {
 
     @PrimaryKey
     public int id;
+
+    /**
+     * Inventario al que pertenece.
+     *
+     * Sin esto, cambiar de inventario mostraria los productos del anterior hasta
+     * que terminara la primera sincronizacion.
+     */
+    @ColumnInfo(defaultValue = "0")
+    public int inventarioId;
 
     @NonNull
     @ColumnInfo(defaultValue = "")
@@ -43,6 +52,10 @@ public class ProductoEntity {
     @ColumnInfo(defaultValue = "")
     public String codigo = "";
 
+    @NonNull
+    @ColumnInfo(defaultValue = "")
+    public String unidad = "";
+
     public boolean enPapelera;
 
     public boolean tieneImagen;
@@ -58,11 +71,13 @@ public class ProductoEntity {
     public static ProductoEntity desde(@NonNull Producto producto) {
         ProductoEntity entidad = new ProductoEntity();
         entidad.id = producto.getId() != null ? producto.getId() : 0;
+        entidad.inventarioId = producto.getInventarioId();
         entidad.nombre = producto.getNombre();
         entidad.precio = producto.getPrecio();
         entidad.stock = producto.getStock();
         entidad.descripcion = producto.getDescripcion();
         entidad.codigo = producto.getCodigo();
+        entidad.unidad = producto.getUnidad();
         entidad.enPapelera = producto.isEnPapelera();
         entidad.tieneImagen = producto.tieneImagen();
         entidad.imagenVersion = producto.getImagenVersion();
@@ -71,7 +86,7 @@ public class ProductoEntity {
     }
 
     public Producto aModelo() {
-        return new Producto(id, nombre, precio, stock, descripcion, codigo,
+        return new Producto(id, nombre, precio, stock, descripcion, codigo, unidad,
                 enPapelera, tieneImagen, imagenVersion, rowVersion);
     }
 

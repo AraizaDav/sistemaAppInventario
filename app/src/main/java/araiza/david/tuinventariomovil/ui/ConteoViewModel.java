@@ -8,11 +8,13 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 import araiza.david.tuinventariomovil.R;
 import araiza.david.tuinventariomovil.data.ProductoRepository;
+import araiza.david.tuinventariomovil.data.local.ConteoEntity;
 import araiza.david.tuinventariomovil.data.RespuestaCallback;
 import araiza.david.tuinventariomovil.data.SessionManager;
 import araiza.david.tuinventariomovil.data.model.Conteo;
@@ -38,9 +40,43 @@ public class ConteoViewModel extends AndroidViewModel {
     private final MutableLiveData<Evento<Producto>> escaneado = new MutableLiveData<>();
     private final MutableLiveData<Boolean> aplicando = new MutableLiveData<>(false);
     private final MutableLiveData<Evento<Integer>> aplicado = new MutableLiveData<>();
+    private final MutableLiveData<Evento<Integer>> reanudado = new MutableLiveData<>();
+
+    /** Evita volver a leer el recuento guardado tras una rotacion. */
+    private boolean restauracionHecha;
 
     public ConteoViewModel(@NonNull Application application) {
         super(application);
+    }
+
+    /** Numero de productos recuperados de un recuento anterior. */
+    public LiveData<Evento<Integer>> reanudado() {
+        return reanudado;
+    }
+
+    /**
+     * Recupera un recuento que se quedo a medias.
+     *
+     * Antes el conteo vivia solo en memoria: bastaba con que el sistema cerrara la
+     * app para perder todo lo escaneado. Ahora se guarda en cada cambio y se
+     * recupera al volver.
+     */
+    public void reanudarSiHayGuardado() {
+        if (restauracionHecha) return;
+        restauracionHecha = true;
+
+        repositorio.cargarConteo(guardadas -> {
+            if (guardadas.isEmpty()) return;
+
+            List<Conteo.Linea> lineasGuardadas = new ArrayList<>(guardadas.size());
+            for (ProductoRepository.LineaGuardada guardada : guardadas) {
+                lineasGuardadas.add(new Conteo.Linea(guardada.producto(), guardada.contado()));
+            }
+
+            conteo.restaurar(lineasGuardadas);
+            publicar();
+            reanudado.setValue(new Evento<>(lineasGuardadas.size()));
+        });
     }
 
     public LiveData<List<Conteo.Linea>> lineas() {
@@ -179,5 +215,24 @@ public class ConteoViewModel extends AndroidViewModel {
 
     private void publicar() {
         lineas.setValue(conteo.enOrdenDeEscaneo());
+        guardarConteo();
+    }
+
+    /**
+     * Vuelca el recuento a la base local.
+     *
+     * Se hace en cada cambio y no al salir: el sistema puede matar la app sin
+     * avisar, y entonces no hay ningun "al salir" en el que guardar.
+     */
+    private void guardarConteo() {
+        List<Conteo.Linea> actuales = conteo.enOrdenDeGuardado();
+        List<ConteoEntity> filas = new ArrayList<>(actuales.size());
+
+        for (int i = 0; i < actuales.size(); i++) {
+            Conteo.Linea linea = actuales.get(i);
+            Integer id = linea.producto().getId();
+            if (id != null) filas.add(new ConteoEntity(id, linea.contado(), i));
+        }
+        repositorio.guardarConteo(filas);
     }
 }

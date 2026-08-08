@@ -14,8 +14,11 @@ import araiza.david.tuinventariomovil.data.api.ApiService;
 import araiza.david.tuinventariomovil.data.api.ErrorApi;
 import araiza.david.tuinventariomovil.data.api.RetrofitClient;
 import araiza.david.tuinventariomovil.data.local.InventarioDb;
+import araiza.david.tuinventariomovil.data.local.ConteoEntity;
 import araiza.david.tuinventariomovil.data.local.ProductoDao;
 import araiza.david.tuinventariomovil.data.local.ProductoEntity;
+import araiza.david.tuinventariomovil.data.model.Inventario;
+import araiza.david.tuinventariomovil.data.model.InventarioRequest;
 import araiza.david.tuinventariomovil.data.model.LoginRequest;
 import araiza.david.tuinventariomovil.data.model.LoginResponse;
 import araiza.david.tuinventariomovil.data.model.MovimientoStock;
@@ -105,8 +108,10 @@ public final class ProductoRepository {
      * se pinta al abrir una pantalla.
      */
     public void cargarLocal(boolean papelera, @NonNull RespuestaCallback<List<Producto>> callback) {
+        int inventario = inventario();
         AppExecutors.enSegundoPlano(() -> {
-            List<Producto> guardados = ProductoEntity.aModelos(dao.porListado(papelera));
+            List<Producto> guardados =
+                    ProductoEntity.aModelos(dao.porListado(inventario, papelera));
             List<Producto> resultado = Collections.unmodifiableList(guardados);
             AppExecutors.enHiloPrincipal(() -> callback.alCompletar(resultado));
         });
@@ -119,7 +124,16 @@ public final class ProductoRepository {
      */
     public void sincronizar(boolean papelera, boolean forzar,
                             @NonNull SincronizacionCallback callback) {
-        api().obtenerVersion().enqueue(new Callback<VersionInventario>() {
+        int inventario = inventario();
+
+        // Preguntar por el inventario 0 solo puede devolver 404. Mejor un mensaje
+        // claro que una cascada de errores del servidor.
+        if (inventario == Preferencias.SIN_INVENTARIO) {
+            callback.alFallar("Todavia no se ha elegido inventario.");
+            return;
+        }
+
+        api().obtenerVersion(inventario).enqueue(new Callback<VersionInventario>() {
             @Override
             public void onResponse(@NonNull Call<VersionInventario> llamada,
                                    @NonNull Response<VersionInventario> respuesta) {
@@ -129,7 +143,7 @@ public final class ProductoRepository {
                 }
 
                 String firmaRemota = respuesta.body().firma();
-                String clave = clave(papelera);
+                String clave = clave(inventario, papelera);
 
                 AppExecutors.enSegundoPlano(() -> {
                     String firmaLocal = dao.firma(clave);
@@ -141,7 +155,7 @@ public final class ProductoRepository {
                         if (alDia) {
                             callback.alCompletar(null);
                         } else {
-                            descargarPaginas(papelera, firmaRemota, callback);
+                            descargarPaginas(inventario, papelera, firmaRemota, callback);
                         }
                     });
                 });
@@ -236,7 +250,7 @@ public final class ProductoRepository {
         try {
             for (int pagina = 1; pagina <= PAGINAS_MAXIMAS; pagina++) {
                 Response<PaginaProductos> respuesta =
-                        api().obtenerProductos(pagina, TAMANO_PAGINA).execute();
+                        api().obtenerProductos(inventario(), pagina, TAMANO_PAGINA).execute();
 
                 if (!respuesta.isSuccessful() || respuesta.body() == null) return null;
 
@@ -250,6 +264,108 @@ public final class ProductoRepository {
         }
 
         return Collections.unmodifiableList(acumulado);
+    }
+
+    // -------------------------------------------------------------- inventarios
+
+    /**
+     * Se asegura de que hay un inventario elegido antes de pedir nada mas.
+     *
+     * Sin esto la app arrancaria preguntando por el inventario 0, que no existe, y
+     * el servidor responderia 404 a todo. Pasa en el primer arranque tras la
+     * actualizacion, cuando todavia no se ha guardado ninguno.
+     */
+    public void asegurarInventarioActivo(@NonNull RespuestaCallback<Inventario> callback) {
+        Preferencias preferencias = Preferencias.obtener();
+
+        if (preferencias.inventarioActivo() != Preferencias.SIN_INVENTARIO) {
+            callback.alCompletar(new Inventario(preferencias.inventarioActivo(),
+                    preferencias.nombreInventarioActivo()));
+            return;
+        }
+
+        obtenerInventarios(new RespuestaCallback<List<Inventario>>() {
+            @Override
+            public void alCompletar(List<Inventario> lista) {
+                if (lista.isEmpty()) {
+                    callback.alFallar("El servidor no tiene ningun inventario.");
+                    return;
+                }
+                Inventario primero = lista.get(0);
+                preferencias.guardarInventarioActivo(primero.getId(), primero.getNombre());
+                callback.alCompletar(primero);
+            }
+
+            @Override
+            public void alFallar(String error) {
+                callback.alFallar(error);
+            }
+        });
+    }
+
+    public void obtenerInventarios(@NonNull RespuestaCallback<List<Inventario>> callback) {
+        api().obtenerInventarios().enqueue(new Callback<List<Inventario>>() {
+            @Override
+            public void onResponse(@NonNull Call<List<Inventario>> llamada,
+                                   @NonNull Response<List<Inventario>> respuesta) {
+                if (respuesta.isSuccessful() && respuesta.body() != null) {
+                    callback.alCompletar(Collections.unmodifiableList(
+                            new ArrayList<>(respuesta.body())));
+                } else {
+                    callback.alFallar(ErrorApi.deRespuesta(respuesta));
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<List<Inventario>> llamada,
+                                  @NonNull Throwable t) {
+                callback.alFallar(ErrorApi.deFallo(t));
+            }
+        });
+    }
+
+    public void crearInventario(String nombre, @NonNull RespuestaCallback<Inventario> callback) {
+        api().crearInventario(new InventarioRequest(nombre))
+                .enqueue(new Callback<Inventario>() {
+                    @Override
+                    public void onResponse(@NonNull Call<Inventario> llamada,
+                                           @NonNull Response<Inventario> respuesta) {
+                        if (respuesta.isSuccessful() && respuesta.body() != null) {
+                            callback.alCompletar(respuesta.body());
+                        } else {
+                            callback.alFallar(ErrorApi.deRespuesta(respuesta));
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<Inventario> llamada,
+                                          @NonNull Throwable t) {
+                        callback.alFallar(ErrorApi.deFallo(t));
+                    }
+                });
+    }
+
+    public void renombrarInventario(int id, String nombre,
+                                    @NonNull RespuestaCallback<Void> callback) {
+        api().renombrarInventario(id, new InventarioRequest(nombre))
+                .enqueue(nuevoCallbackMutacion(callback));
+    }
+
+    public void eliminarInventario(int id, @NonNull RespuestaCallback<Void> callback) {
+        api().eliminarInventario(id).enqueue(nuevoCallbackMutacion(callback));
+    }
+
+    /**
+     * Olvida lo guardado de un inventario. Se usa al borrarlo, para que su copia
+     * local no quede ocupando espacio ni pueda reaparecer.
+     */
+    public void olvidarInventario(int id) {
+        AppExecutors.enSegundoPlano(() -> {
+            dao.borrarListado(id, false);
+            dao.borrarListado(id, true);
+            dao.borrarFirma(clave(id, false));
+            dao.borrarFirma(clave(id, true));
+        });
     }
 
     // ---------------------------------------------------------------- escritura
@@ -316,8 +432,9 @@ public final class ProductoRepository {
             return;
         }
 
+        int inventario = inventario();
         AppExecutors.enSegundoPlano(() -> {
-            ProductoEntity encontrado = dao.porCodigo(limpio);
+            ProductoEntity encontrado = dao.porCodigo(inventario, limpio);
             Producto producto = encontrado != null ? encontrado.aModelo() : null;
             AppExecutors.enHiloPrincipal(() -> callback.alTerminar(producto));
         });
@@ -328,7 +445,9 @@ public final class ProductoRepository {
      * Se usa en los ajustes para probar la direccion configurada.
      */
     public void comprobarConexion(@NonNull RespuestaCallback<VersionInventario> callback) {
-        api().obtenerVersion().enqueue(new Callback<VersionInventario>() {
+        int inventario = inventario();
+
+        api().obtenerVersion(inventario).enqueue(new Callback<VersionInventario>() {
             @Override
             public void onResponse(@NonNull Call<VersionInventario> llamada,
                                    @NonNull Response<VersionInventario> respuesta) {
@@ -352,8 +471,9 @@ public final class ProductoRepository {
      * Sirve para decirle al usuario que antiguedad tiene lo que esta viendo.
      */
     public void ultimaSincronizacion(boolean papelera, @NonNull AlConsultarInstante callback) {
+        int inventario = inventario();
         AppExecutors.enSegundoPlano(() -> {
-            long instante = dao.instante(clave(papelera));
+            long instante = dao.instante(clave(inventario, papelera));
             AppExecutors.enHiloPrincipal(() -> callback.alTerminar(instante));
         });
     }
@@ -367,18 +487,94 @@ public final class ProductoRepository {
         AppExecutors.enSegundoPlano(dao::borrarFirmas);
     }
 
+    // ------------------------------------------------------ recuento a medias
+
+    /**
+     * Guarda el recuento en curso.
+     *
+     * Se reescribe entero en cada cambio en lugar de llevar un diario de
+     * modificaciones: son unas pocas decenas de filas y asi el estado guardado
+     * siempre coincide con el de la pantalla.
+     */
+    public void guardarConteo(@NonNull List<ConteoEntity> lineas) {
+        List<ConteoEntity> copia = new ArrayList<>(lineas);
+        AppExecutors.enSegundoPlano(() -> dao.reemplazarConteo(copia));
+    }
+
+    /**
+     * Recupera el recuento guardado, emparejado con los productos que sigan
+     * existiendo. Los que se hayan borrado mientras tanto se descartan.
+     */
+    public void cargarConteo(@NonNull ConteoCallback callback) {
+        AppExecutors.enSegundoPlano(() -> {
+            List<ConteoEntity> guardadas = dao.conteoGuardado();
+            List<LineaGuardada> lineas = new ArrayList<>(guardadas.size());
+
+            for (ConteoEntity guardada : guardadas) {
+                ProductoEntity producto = dao.porId(guardada.productoId);
+                if (producto != null) {
+                    lineas.add(new LineaGuardada(producto.aModelo(), guardada.contado));
+                }
+            }
+
+            List<LineaGuardada> resultado = Collections.unmodifiableList(lineas);
+            AppExecutors.enHiloPrincipal(() -> callback.alCargar(resultado));
+        });
+    }
+
+    public void borrarConteo() {
+        AppExecutors.enSegundoPlano(dao::borrarConteo);
+    }
+
+    public interface ConteoCallback {
+        void alCargar(@NonNull List<LineaGuardada> lineas);
+    }
+
+    /** Un producto del recuento guardado con lo que se llevaba contado. */
+    public static final class LineaGuardada {
+
+        private final Producto producto;
+        private final int contado;
+
+        LineaGuardada(Producto producto, int contado) {
+            this.producto = producto;
+            this.contado = contado;
+        }
+
+        public Producto producto() {
+            return producto;
+        }
+
+        public int contado() {
+            return contado;
+        }
+    }
+
     /** Vacia la copia local. Se llama al cerrar sesion. */
     public void limpiar() {
         AppExecutors.enSegundoPlano(() -> {
             dao.borrarTodo();
             dao.borrarFirmas();
+            // Un recuento a medias es de quien lo empezo; no debe seguir ahi para
+            // el siguiente que entre.
+            dao.borrarConteo();
         });
     }
 
     // ------------------------------------------------------------------ interno
 
-    private static String clave(boolean papelera) {
-        return papelera ? CLAVE_PAPELERA : CLAVE_ACTIVOS;
+    /**
+     * Clave de la firma guardada. Lleva el inventario dentro porque cada uno tiene
+     * la suya: con una clave compartida, al cambiar de inventario la app creeria
+     * estar al dia y mostraria la lista del anterior.
+     */
+    private static String clave(int inventario, boolean papelera) {
+        return (papelera ? CLAVE_PAPELERA : CLAVE_ACTIVOS) + ":" + inventario;
+    }
+
+    /** Inventario con el que se esta trabajando ahora mismo. */
+    private int inventario() {
+        return Preferencias.obtener().inventarioActivo();
     }
 
     /**
@@ -387,17 +583,18 @@ public final class ProductoRepository {
      * La firma se anota solo al terminar: si la descarga se corta a la mitad, la
      * copia local queda marcada como desfasada y el siguiente intento la rehace.
      */
-    private void descargarPaginas(boolean papelera, String firma,
+    private void descargarPaginas(int inventario, boolean papelera, String firma,
                                   SincronizacionCallback callback) {
         List<Producto> acumulado = new ArrayList<>();
-        pedirPagina(papelera, 1, acumulado, firma, callback);
+        pedirPagina(inventario, papelera, 1, acumulado, firma, callback);
     }
 
-    private void pedirPagina(boolean papelera, int pagina, List<Producto> acumulado,
-                             String firma, SincronizacionCallback callback) {
+    private void pedirPagina(int inventario, boolean papelera, int pagina,
+                             List<Producto> acumulado, String firma,
+                             SincronizacionCallback callback) {
         Call<PaginaProductos> llamada = papelera
-                ? api().obtenerProductosEnPapelera(pagina, TAMANO_PAGINA)
-                : api().obtenerProductos(pagina, TAMANO_PAGINA);
+                ? api().obtenerProductosEnPapelera(inventario, pagina, TAMANO_PAGINA)
+                : api().obtenerProductos(inventario, pagina, TAMANO_PAGINA);
 
         llamada.enqueue(new Callback<PaginaProductos>() {
             @Override
@@ -412,11 +609,11 @@ public final class ProductoRepository {
                 acumulado.addAll(cuerpo.items());
 
                 if (cuerpo.hayMas() && pagina < PAGINAS_MAXIMAS) {
-                    pedirPagina(papelera, pagina + 1, acumulado, firma, callback);
+                    pedirPagina(inventario, papelera, pagina + 1, acumulado, firma, callback);
                     return;
                 }
 
-                guardarYEntregar(papelera, acumulado, firma, callback);
+                guardarYEntregar(inventario, papelera, acumulado, firma, callback);
             }
 
             @Override
@@ -426,13 +623,13 @@ public final class ProductoRepository {
         });
     }
 
-    private void guardarYEntregar(boolean papelera, List<Producto> productos, String firma,
-                                  SincronizacionCallback callback) {
+    private void guardarYEntregar(int inventario, boolean papelera, List<Producto> productos,
+                                  String firma, SincronizacionCallback callback) {
         List<Producto> resultado = Collections.unmodifiableList(new ArrayList<>(productos));
 
         AppExecutors.enSegundoPlano(() -> {
-            dao.reemplazarListado(papelera, ProductoEntity.desde(resultado),
-                    clave(papelera), firma, System.currentTimeMillis());
+            dao.reemplazarListado(inventario, papelera, ProductoEntity.desde(resultado),
+                    clave(inventario, papelera), firma, System.currentTimeMillis());
             AppExecutors.enHiloPrincipal(() -> callback.alCompletar(resultado));
         });
     }

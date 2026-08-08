@@ -53,6 +53,25 @@ public final class Conteo {
         lineas.clear();
     }
 
+    /**
+     * Rehace un recuento guardado.
+     *
+     * Las lineas llegan en el orden en que se escanearon; se reinsertan igual para
+     * que al reanudar la pantalla se vea como se dejo.
+     */
+    public void restaurar(@NonNull List<Linea> guardadas) {
+        lineas.clear();
+        for (Linea linea : guardadas) {
+            Integer id = linea.producto().getId();
+            if (id != null) lineas.put(id, linea);
+        }
+    }
+
+    /** Lo contado en orden de escaneo, para guardarlo tal cual. */
+    public List<Linea> enOrdenDeGuardado() {
+        return Collections.unmodifiableList(new ArrayList<>(lineas.values()));
+    }
+
     public boolean vacio() {
         return lineas.isEmpty();
     }

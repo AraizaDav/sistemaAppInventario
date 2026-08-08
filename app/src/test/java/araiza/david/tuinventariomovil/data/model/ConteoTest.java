@@ -144,4 +144,59 @@ public class ConteoTest {
         assertEquals(0, conteo.unidades());
         assertTrue(conteo.descuadres().isEmpty());
     }
+
+    // ------------------------------------------------- reanudar un recuento
+
+    @Test
+    public void unRecuentoGuardadoSeRehaceIgual() {
+        Conteo original = new Conteo();
+        original.sumar(producto(1, "Primero", 10), 3);
+        original.sumar(producto(2, "Segundo", 20), 7);
+
+        Conteo recuperado = new Conteo();
+        recuperado.restaurar(original.enOrdenDeGuardado());
+
+        assertEquals(2, recuperado.productos());
+        assertEquals(3, recuperado.linea(1).contado());
+        assertEquals(7, recuperado.linea(2).contado());
+    }
+
+    @Test
+    public void alReanudarSeConservaElOrdenDeEscaneo() {
+        // Lo ultimo contado debe seguir apareciendo arriba tras retomar.
+        Conteo original = new Conteo();
+        original.sumar(producto(1, "Primero", 0), 1);
+        original.sumar(producto(2, "Segundo", 0), 1);
+        original.sumar(producto(3, "Tercero", 0), 1);
+
+        Conteo recuperado = new Conteo();
+        recuperado.restaurar(original.enOrdenDeGuardado());
+
+        List<Conteo.Linea> orden = recuperado.enOrdenDeEscaneo();
+        assertEquals("Tercero", orden.get(0).producto().getNombre());
+        assertEquals("Primero", orden.get(2).producto().getNombre());
+    }
+
+    @Test
+    public void restaurarSustituyeLoQueHubiera() {
+        // Al reanudar no puede quedar mezclado con un conteo previo en memoria.
+        Conteo conteo = new Conteo();
+        conteo.sumar(producto(9, "Viejo", 1), 5);
+
+        Conteo otro = new Conteo();
+        otro.sumar(producto(1, "Nuevo", 1), 2);
+        conteo.restaurar(otro.enOrdenDeGuardado());
+
+        assertNull(conteo.linea(9));
+        assertEquals(1, conteo.productos());
+    }
+
+    @Test
+    public void restaurarUnConteoVacioLoDejaVacio() {
+        Conteo conteo = new Conteo();
+        conteo.sumar(producto(1, "Algo", 1), 1);
+        conteo.restaurar(new Conteo().enOrdenDeGuardado());
+
+        assertTrue(conteo.vacio());
+    }
 }

@@ -147,6 +147,24 @@
                     android:textColor="?attr/colorOnSurface" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- La unidad se elige de una lista cerrada en vez de escribirse: con
+                 texto libre acabarian conviviendo "caja", "Cajas" y "cj" para lo
+                 mismo. Va justo debajo del stock, que es lo que cuantifica. -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnUnidad"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginTop="12dp"
+                android:gravity="start|center_vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:textAllCaps="false"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/layoutPrecio"
+                tools:text="Unidad: Pieza" />
+
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/layoutDescripcion"
                 android:layout_width="0dp"
@@ -155,7 +173,7 @@
                 android:hint="@string/hint_descripcion"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/layoutPrecio">
+                app:layout_constraintTop_toBottomOf="@id/btnUnidad">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/txtDescripcion"

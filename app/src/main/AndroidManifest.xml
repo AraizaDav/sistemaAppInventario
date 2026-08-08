@@ -86,6 +86,11 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.InventariosActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.AdminView" />
+
+        <activity
             android:name=".ui.ConteoActivity"
             android:exported="false"
             android:parentActivityName=".ui.AdminView" />

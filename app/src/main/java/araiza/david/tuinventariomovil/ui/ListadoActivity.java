@@ -38,10 +38,13 @@ import java.util.Set;
 
 import araiza.david.tuinventariomovil.R;
 import araiza.david.tuinventariomovil.data.Preferencias;
+import araiza.david.tuinventariomovil.data.ProductoRepository;
+import araiza.david.tuinventariomovil.data.RespuestaCallback;
 import araiza.david.tuinventariomovil.data.SessionManager;
 import araiza.david.tuinventariomovil.data.model.CambiosInventario;
 import araiza.david.tuinventariomovil.data.model.EstadoDatos;
 import araiza.david.tuinventariomovil.data.model.FiltroStock;
+import araiza.david.tuinventariomovil.data.model.Inventario;
 import araiza.david.tuinventariomovil.data.model.OrdenProducto;
 import araiza.david.tuinventariomovil.data.model.Producto;
 import araiza.david.tuinventariomovil.data.model.ResumenInventario;
@@ -83,6 +86,20 @@ public abstract class ListadoActivity extends AppCompatActivity
 
     private final ActivityResultLauncher<ScanOptions> escaner =
             registerForActivityResult(new ScanContract(), this::alEscanear);
+
+    /**
+     * Vuelta de la pantalla de inventarios. Si se cambio de inventario hay que
+     * rehacerlo todo: seguir mostrando los productos del anterior seria la peor
+     * forma de enterarse del cambio.
+     */
+    private final ActivityResultLauncher<Intent> selectorInventario =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
+                    resultado -> {
+                        Intent datos = resultado.getData();
+                        boolean cambio = datos != null
+                                && datos.getBooleanExtra(InventariosActivity.EXTRA_CAMBIO, false);
+                        if (cambio) reiniciarPorCambioDeInventario();
+                    });
 
     /** Barra contextual mientras hay productos marcados. */
     @Nullable
@@ -177,7 +194,7 @@ public abstract class ListadoActivity extends AppCompatActivity
         prepararFiltros();
         observarModelo();
 
-        modelo.cargarSiHaceFalta();
+        arrancarCarga();
 
         if (savedInstanceState == null) atenderAccesoDirecto();
     }
@@ -205,8 +222,11 @@ public abstract class ListadoActivity extends AppCompatActivity
     protected void onResume() {
         super.onResume();
         // Vuelve a consultar al servidor solo si la copia en memoria caduco o si
-        // se creo o edito un producto mientras estabamos fuera.
-        modelo.cargar(false);
+        // se creo o edito un producto mientras estabamos fuera. Sin inventario
+        // elegido no hay nada que pedir todavia.
+        if (preferencias.inventarioActivo() != Preferencias.SIN_INVENTARIO) {
+            modelo.cargar(false);
+        }
         // El umbral de stock bajo puede haber cambiado en los ajustes.
         modelo.refrescarSiCambioElUmbral();
         // Solo se vigila el servidor mientras la pantalla esta a la vista.
@@ -227,12 +247,71 @@ public abstract class ListadoActivity extends AppCompatActivity
             getSupportActionBar().setDisplayShowTitleEnabled(false);
         }
         vista.toolbarTitulo.setText(tituloPantalla());
+        pintarInventarioActivo();
 
         if (mostrarFlechaAtras()) {
             vista.toolbar.setNavigationIcon(R.drawable.ic_flecha_atras);
             vista.toolbar.setNavigationContentDescription(R.string.desc_regresar);
             vista.toolbar.setNavigationOnClickListener(v -> finish());
         }
+    }
+
+    /**
+     * Empieza a cargar, resolviendo antes el inventario si hace falta.
+     *
+     * En el primer arranque tras la actualizacion todavia no hay ninguno elegido, y
+     * salir a pedir productos sin el solo daria errores.
+     */
+    private void arrancarCarga() {
+        if (preferencias.inventarioActivo() != Preferencias.SIN_INVENTARIO) {
+            modelo.cargarSiHaceFalta();
+            return;
+        }
+
+        vista.progressBar.setVisibility(View.VISIBLE);
+        ProductoRepository.obtener().asegurarInventarioActivo(
+                new RespuestaCallback<Inventario>() {
+                    @Override
+                    public void alCompletar(Inventario inventario) {
+                        if (isFinishing() || isDestroyed()) return;
+                        pintarInventarioActivo();
+                        modelo.cargarSiHaceFalta();
+                    }
+
+                    @Override
+                    public void alFallar(String error) {
+                        if (isFinishing() || isDestroyed()) return;
+                        vista.progressBar.setVisibility(View.GONE);
+                        Ui.aviso(vista.getRoot(), error);
+                    }
+                });
+    }
+
+    /**
+     * Deja claro en que inventario se esta.
+     *
+     * Con varios catalogos, una pantalla que solo dice "ADMINISTRADOR" no permite
+     * saber a cual pertenecen los productos que se ven, y equivocarse de inventario
+     * al dar de alta o al ajustar existencias es facil y silencioso.
+     */
+    private void pintarInventarioActivo() {
+        String nombre = preferencias.nombreInventarioActivo();
+        vista.toolbarSubtitulo.setVisibility(nombre.isEmpty() ? View.GONE : View.VISIBLE);
+        vista.toolbarSubtitulo.setText(nombre);
+    }
+
+    /**
+     * Rehace la pantalla tras cambiar de inventario: se descarta lo que hubiera en
+     * memoria y se vuelve a cargar desde cero.
+     */
+    private void reiniciarPorCambioDeInventario() {
+        pintarInventarioActivo();
+        Ui.aviso(vista.getRoot(), getString(R.string.inventario_cambiado,
+                preferencias.nombreInventarioActivo()));
+        // Recrear la Activity es lo mas seguro: el ViewModel guarda la lista, la
+        // seleccion y el sondeo del inventario anterior, y limpiarlos a mano uno a
+        // uno es justo donde se olvida alguno.
+        recreate();
     }
 
     private void prepararLista() {
@@ -554,6 +633,9 @@ public abstract class ListadoActivity extends AppCompatActivity
         ocultarSiProcede(menu, R.id.action_exportar, permitirExportar());
         // Reponer y etiquetar son tareas de quien administra el inventario, y en la
         // papelera no tienen sentido.
+        // Cambiar de inventario lo puede hacer cualquiera: no modifica nada, solo
+        // decide que catalogo se esta mirando.
+        ocultarSiProcede(menu, R.id.action_inventarios, !esPapelera());
         ocultarSiProcede(menu, R.id.action_conteo, permitirExportar());
         ocultarSiProcede(menu, R.id.action_faltantes, permitirExportar());
         ocultarSiProcede(menu, R.id.action_etiquetas, permitirExportar());
@@ -595,6 +677,10 @@ public abstract class ListadoActivity extends AppCompatActivity
         }
         if (id == R.id.action_exportar) {
             exportarInventario();
+            return true;
+        }
+        if (id == R.id.action_inventarios) {
+            selectorInventario.launch(new Intent(this, InventariosActivity.class));
             return true;
         }
         if (id == R.id.action_conteo) {

@@ -21,13 +21,36 @@
         android:theme="@style/Theme.TuInventario.ToolbarIcons"
         app:popupTheme="?attr/actionBarPopupTheme">
 
-        <TextView
-            android:id="@+id/toolbarTitulo"
-            style="@style/TextoTituloBarra"
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            tools:text="ADMINISTRADOR" />
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+    <TextView
+                android:id="@+id/toolbarTitulo"
+                style="@style/TextoTituloBarra"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                tools:text="ADMINISTRADOR" />
+
+            <!-- Nombre del inventario activo. Con varios catalogos, una barra que solo
+                 dice "ADMINISTRADOR" no permite saber a cual pertenece lo que se ve. -->
+            <TextView
+                android:id="@+id/toolbarSubtitulo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="?attr/colorDeTextoSuperior"
+                android:textSize="12sp"
+                android:visibility="gone"
+                tools:text="Mi inventario"
+                tools:visibility="visible" />
+        </LinearLayout>
     </androidx.appcompat.widget.Toolbar>
 
     <!-- Aviso de que lo que se ve sale de la copia guardada. Discreto y sin boton:

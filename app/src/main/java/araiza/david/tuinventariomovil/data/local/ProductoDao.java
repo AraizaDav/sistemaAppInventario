@@ -20,8 +20,9 @@ import java.util.List;
 @Dao
 public interface ProductoDao {
 
-    @Query("SELECT * FROM productos WHERE enPapelera = :papelera ORDER BY id")
-    List<ProductoEntity> porListado(boolean papelera);
+    @Query("SELECT * FROM productos WHERE inventarioId = :inventario "
+            + "AND enPapelera = :papelera ORDER BY id")
+    List<ProductoEntity> porListado(int inventario, boolean papelera);
 
     @Query("SELECT * FROM productos WHERE id = :id")
     @Nullable
@@ -30,10 +31,14 @@ public interface ProductoDao {
     /**
      * Incluye los de la papelera a proposito: un codigo repetido con algo que esta
      * en la papelera tambien lo rechaza el servidor, y conviene avisar antes.
+     *
+     * Solo mira dentro del inventario indicado: el mismo codigo en otro almacen es
+     * legitimo y avisar de el seria un falso positivo.
      */
-    @Query("SELECT * FROM productos WHERE codigo = :codigo COLLATE NOCASE LIMIT 1")
+    @Query("SELECT * FROM productos WHERE inventarioId = :inventario "
+            + "AND codigo = :codigo COLLATE NOCASE LIMIT 1")
     @Nullable
-    ProductoEntity porCodigo(String codigo);
+    ProductoEntity porCodigo(int inventario, String codigo);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void guardar(List<ProductoEntity> productos);
@@ -41,8 +46,8 @@ public interface ProductoDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void guardarUno(ProductoEntity producto);
 
-    @Query("DELETE FROM productos WHERE enPapelera = :papelera")
-    void borrarListado(boolean papelera);
+    @Query("DELETE FROM productos WHERE inventarioId = :inventario AND enPapelera = :papelera")
+    void borrarListado(int inventario, boolean papelera);
 
     @Query("DELETE FROM productos WHERE id = :id")
     void borrarPorId(int id);
@@ -55,9 +60,10 @@ public interface ProductoDao {
      * la próxima vez sin inventario.
      */
     @Transaction
-    default void reemplazarListado(boolean papelera, List<ProductoEntity> productos,
+    default void reemplazarListado(int inventario, boolean papelera,
+                                   List<ProductoEntity> productos,
                                    String clave, String firma, long instante) {
-        borrarListado(papelera);
+        borrarListado(inventario, papelera);
         guardar(productos);
         guardarFirma(new FirmaEntity(clave, firma, instante));
     }
@@ -73,9 +79,36 @@ public interface ProductoDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void guardarFirma(FirmaEntity firma);
 
+    @Query("DELETE FROM firmas WHERE clave = :clave")
+    void borrarFirma(String clave);
+
     @Query("DELETE FROM firmas")
     void borrarFirmas();
 
     @Query("DELETE FROM productos")
     void borrarTodo();
+
+    // ------------------------------------------------------ recuento a medias
+
+    @Query("SELECT * FROM conteo ORDER BY orden")
+    List<ConteoEntity> conteoGuardado();
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    void guardarConteo(List<ConteoEntity> lineas);
+
+    @Query("DELETE FROM conteo")
+    void borrarConteo();
+
+    /**
+     * Sustituye el recuento guardado por el actual.
+     *
+     * En una transaccion para que no exista un instante con el conteo a medias:
+     * si el proceso muriera entre el borrado y la insercion, se perderia justo lo
+     * que esto trata de proteger.
+     */
+    @Transaction
+    default void reemplazarConteo(List<ConteoEntity> lineas) {
+        borrarConteo();
+        if (!lineas.isEmpty()) guardarConteo(lineas);
+    }
 }

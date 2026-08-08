@@ -36,9 +36,11 @@ import java.io.IOException;
 
 import araiza.david.tuinventariomovil.R;
 import araiza.david.tuinventariomovil.data.model.Producto;
+import araiza.david.tuinventariomovil.data.model.UnidadMedida;
 import araiza.david.tuinventariomovil.databinding.ActivityFormProductoBinding;
 import araiza.david.tuinventariomovil.util.FuenteImagen;
 import araiza.david.tuinventariomovil.util.Ui;
+import araiza.david.tuinventariomovil.util.Unidades;
 
 /**
  * Base del formulario de producto: imagen, validaciones y guardado.
@@ -131,6 +133,7 @@ public abstract class FormProductoActivity extends AppCompatActivity {
         prepararTextos();
         prepararListeners();
         observarModelo();
+        pintarUnidad();
     }
 
     @Override
@@ -159,6 +162,7 @@ public abstract class FormProductoActivity extends AppCompatActivity {
         vista.btnAtras.setOnClickListener(v -> salirConfirmando());
         vista.imagenProducto.setOnClickListener(v -> mostrarOpcionesDeImagen());
         vista.btnGuardar.setOnClickListener(v -> validarYGuardar());
+        vista.btnUnidad.setOnClickListener(v -> elegirUnidad());
         vista.btnSecundario.setOnClickListener(v -> alPulsarSecundario());
 
         if (codigoEditable()) {
@@ -231,6 +235,30 @@ public abstract class FormProductoActivity extends AppCompatActivity {
     /** Evita borrar un error de validacion que puso el guardado. */
     private boolean avisoDeCodigoVisible;
 
+    /** Lista cerrada: con texto libre acabarian conviviendo "caja", "Cajas" y "cj". */
+    private void elegirUnidad() {
+        UnidadMedida[] unidades = UnidadMedida.values();
+        int actual = 0;
+        for (int i = 0; i < unidades.length; i++) {
+            if (unidades[i] == modelo.unidad()) actual = i;
+        }
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.titulo_elegir_unidad)
+                .setSingleChoiceItems(Unidades.nombres(this), actual, (dialogo, indice) -> {
+                    modelo.cambiarUnidad(unidades[indice]);
+                    pintarUnidad();
+                    dialogo.dismiss();
+                })
+                .setNegativeButton(R.string.accion_cancelar, null)
+                .show();
+    }
+
+    protected void pintarUnidad() {
+        vista.btnUnidad.setText(getString(R.string.formato_unidad_boton,
+                Unidades.nombre(this, modelo.unidad())));
+    }
+
     private void observarModelo() {
         modelo.guardando().observe(this, ocupado -> {
             boolean activo = Boolean.TRUE.equals(ocupado);
@@ -246,6 +274,9 @@ public abstract class FormProductoActivity extends AppCompatActivity {
         });
 
         modelo.vistaPrevia().observe(this, this::pintarVistaPrevia);
+
+        // Al cargar un producto para editarlo llega su unidad guardada.
+        modelo.producto().observe(this, producto -> pintarUnidad());
 
         modelo.codigoOcupado().observe(this, this::avisarDeCodigoRepetido);
 

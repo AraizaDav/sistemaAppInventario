@@ -32,6 +32,7 @@ import araiza.david.tuinventariomovil.util.CodigoBarras;
 import araiza.david.tuinventariomovil.util.Fechas;
 import araiza.david.tuinventariomovil.util.Imagenes;
 import araiza.david.tuinventariomovil.util.TarjetaCompartir;
+import araiza.david.tuinventariomovil.util.Unidades;
 import araiza.david.tuinventariomovil.util.Ui;
 
 /**
@@ -143,6 +144,9 @@ public class DetalleProductoActivity extends AppCompatActivity {
         vista.tvNombre.setText(producto.getNombre());
         vista.tvPrecio.setText(Ui.moneda(producto.getPrecio()));
         vista.tvStock.setText(String.valueOf(producto.getStock()));
+        // La etiqueta "Existencias" no dice en que se miden; la unidad si.
+        vista.tvUnidad.setText(Unidades.cantidad(this, producto.getStock(),
+                producto.unidadMedida()));
 
         // Cuanto vale lo que hay en almacen de este producto.
         int unidades = Math.max(0, producto.getStock());

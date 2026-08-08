@@ -21,6 +21,9 @@ public final class Producto {
     @SerializedName("id")
     private Integer id;
 
+    @SerializedName("inventarioId")
+    private int inventarioId;
+
     @SerializedName("nombre")
     private String nombre;
 
@@ -35,6 +38,10 @@ public final class Producto {
 
     @SerializedName("codigo")
     private String codigo;
+
+    /** Código de la unidad en la que se cuenta; vacío significa piezas. */
+    @SerializedName("unidad")
+    private String unidad;
 
     @SerializedName("enPapelera")
     private boolean enPapelera;
@@ -58,12 +65,21 @@ public final class Producto {
                     String descripcion, String codigo, boolean enPapelera,
                     boolean tieneImagen, @Nullable String imagenVersion,
                     @Nullable String rowVersion) {
+        this(id, nombre, precio, stock, descripcion, codigo, null, enPapelera,
+                tieneImagen, imagenVersion, rowVersion);
+    }
+
+    public Producto(@Nullable Integer id, String nombre, double precio, int stock,
+                    String descripcion, String codigo, @Nullable String unidad,
+                    boolean enPapelera, boolean tieneImagen,
+                    @Nullable String imagenVersion, @Nullable String rowVersion) {
         this.id = id;
         this.nombre = nombre;
         this.precio = precio;
         this.stock = stock;
         this.descripcion = descripcion;
         this.codigo = codigo;
+        this.unidad = unidad;
         this.enPapelera = enPapelera;
         this.tieneImagen = tieneImagen;
         this.imagenVersion = imagenVersion;
@@ -95,8 +111,23 @@ public final class Producto {
         return codigo != null ? codigo : "";
     }
 
+    /** Inventario al que pertenece. */
+    public int getInventarioId() {
+        return inventarioId;
+    }
+
     public boolean isEnPapelera() {
         return enPapelera;
+    }
+
+    /** Código crudo de la unidad, tal como lo devuelve el servidor. */
+    public String getUnidad() {
+        return unidad != null ? unidad : "";
+    }
+
+    /** La unidad ya interpretada; piezas si el producto no la tiene declarada. */
+    public UnidadMedida unidadMedida() {
+        return UnidadMedida.desde(unidad);
     }
 
     public boolean tieneImagen() {
@@ -137,13 +168,14 @@ public final class Producto {
                 && getNombre().equals(otro.getNombre())
                 && getDescripcion().equals(otro.getDescripcion())
                 && getCodigo().equals(otro.getCodigo())
+                && unidadMedida() == otro.unidadMedida()
                 && getImagenVersion().equals(otro.getImagenVersion());
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(id, getNombre(), precio, stock, getDescripcion(), getCodigo(),
-                enPapelera, tieneImagen, getImagenVersion());
+                unidadMedida(), enPapelera, tieneImagen, getImagenVersion());
     }
 
     @Override

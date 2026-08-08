@@ -10,11 +10,13 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import araiza.david.tuinventariomovil.R;
+import araiza.david.tuinventariomovil.data.Preferencias;
 import araiza.david.tuinventariomovil.data.ProductoRepository;
 import araiza.david.tuinventariomovil.data.RespuestaCallback;
 import araiza.david.tuinventariomovil.data.SessionManager;
 import araiza.david.tuinventariomovil.data.model.Producto;
 import araiza.david.tuinventariomovil.data.model.ProductoRequest;
+import araiza.david.tuinventariomovil.data.model.UnidadMedida;
 import araiza.david.tuinventariomovil.util.Evento;
 import araiza.david.tuinventariomovil.util.FuenteImagen;
 import araiza.david.tuinventariomovil.util.ImagenUtil;
@@ -50,6 +52,9 @@ public class ProductoFormViewModel extends AndroidViewModel {
 
     private boolean imagenBorrada;
     private boolean productoCargado;
+
+    /** Unidad elegida en la pantalla; piezas mientras no se toque. */
+    private UnidadMedida unidad = UnidadMedida.POR_DEFECTO;
 
     public ProductoFormViewModel(@NonNull Application application) {
         super(application);
@@ -114,6 +119,14 @@ public class ProductoFormViewModel extends AndroidViewModel {
         });
     }
 
+    public UnidadMedida unidad() {
+        return unidad;
+    }
+
+    public void cambiarUnidad(UnidadMedida nueva) {
+        unidad = nueva;
+    }
+
     public boolean hayImagen() {
         if (imagenNueva != null) return true;
         if (imagenBorrada) return false;
@@ -137,6 +150,7 @@ public class ProductoFormViewModel extends AndroidViewModel {
             @Override
             public void alCompletar(Producto dato) {
                 guardando.setValue(false);
+                unidad = dato.unidadMedida();
                 producto.setValue(dato);
                 refrescarVistaPrevia();
             }
@@ -192,11 +206,15 @@ public class ProductoFormViewModel extends AndroidViewModel {
         guardando.setValue(true);
 
         String autor = autor();
+        // El alta indica en que inventario entra; el resto de operaciones no lo
+        // necesitan porque el producto ya pertenece a uno.
+        int inventario = Preferencias.obtener().inventarioActivo();
+
         ProductoRequest peticion = imagenNueva != null
                 ? ProductoRequest.conImagen(nombre, precio, stock, descripcion, codigo,
-                imagenNueva, null, autor)
-                : ProductoRequest.sinTocarImagen(nombre, precio, stock, descripcion, codigo,
-                null, autor, null);
+                unidad.codigo(), imagenNueva, null, autor, inventario)
+                : ProductoRequest.altaEnInventario(nombre, precio, stock, descripcion,
+                codigo, unidad.codigo(), autor, inventario);
 
         repositorio.crear(peticion, respuestaGuardado(R.string.msg_producto_creado));
     }
@@ -215,9 +233,9 @@ public class ProductoFormViewModel extends AndroidViewModel {
         String autor = autor();
         ProductoRequest peticion = imagenModificada()
                 ? ProductoRequest.conImagen(nombre, precio, stock, descripcion, codigo,
-                imagenNueva, rowVersion, autor)
+                unidad.codigo(), imagenNueva, rowVersion, autor)
                 : ProductoRequest.sinTocarImagen(nombre, precio, stock, descripcion, codigo,
-                rowVersion, autor, null);
+                unidad.codigo(), rowVersion, autor, null);
 
         repositorio.actualizar(id, peticion,
                 respuestaGuardado(R.string.msg_producto_actualizado));

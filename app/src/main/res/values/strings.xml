@@ -273,6 +273,10 @@
     <string name="conteo_faltan">Contados %1$d, registrados %2$d · faltan %3$d</string>
     <string name="conteo_fijar_mensaje">El inventario tiene registrados %1$d. Escribe cuántos contaste.</string>
     <string name="conteo_quitar">Quitar</string>
+    <plurals name="conteo_reanudado">
+        <item quantity="one">Se retomó el conteo: %d producto</item>
+        <item quantity="other">Se retomó el conteo: %d productos</item>
+    </plurals>
     <string name="conteo_sin_cambios">Todo cuadra: no hay nada que corregir</string>
     <string name="conteo_salir_titulo">Salir del conteo</string>
     <string name="conteo_salir_mensaje">Perderás lo que llevas contado. ¿Salir de todos modos?</string>
@@ -345,4 +349,58 @@
     <!-- Escaneo continuo -->
     <string name="conteo_escaneo_continuo">Escaneo continuo</string>
     <string name="conteo_continuo_activado">El lector se reabrirá tras cada lectura</string>
+
+    <!-- Unidades de medida -->
+    <string name="unidad_pieza">Pieza</string>
+    <string name="unidad_caja">Caja</string>
+    <string name="unidad_paquete">Paquete</string>
+    <string name="unidad_kilo">Kilo</string>
+    <string name="unidad_litro">Litro</string>
+    <string name="unidad_metro">Metro</string>
+
+    <string name="hint_unidad">Unidad de medida</string>
+    <string name="formato_unidad_boton">Unidad: %1$s</string>
+    <string name="titulo_elegir_unidad">¿En qué se cuenta?</string>
+    <string name="formato_stock_unidad">Stock: %1$s</string>
+
+    <plurals name="cantidad_pieza">
+        <item quantity="one">%d pieza</item>
+        <item quantity="other">%d piezas</item>
+    </plurals>
+    <plurals name="cantidad_caja">
+        <item quantity="one">%d caja</item>
+        <item quantity="other">%d cajas</item>
+    </plurals>
+    <plurals name="cantidad_paquete">
+        <item quantity="one">%d paquete</item>
+        <item quantity="other">%d paquetes</item>
+    </plurals>
+    <plurals name="cantidad_kilo">
+        <item quantity="one">%d kg</item>
+        <item quantity="other">%d kg</item>
+    </plurals>
+    <plurals name="cantidad_litro">
+        <item quantity="one">%d L</item>
+        <item quantity="other">%d L</item>
+    </plurals>
+    <plurals name="cantidad_metro">
+        <item quantity="one">%d m</item>
+        <item quantity="other">%d m</item>
+    </plurals>
+
+    <!-- Inventarios -->
+    <string name="titulo_inventarios">INVENTARIOS</string>
+    <string name="menu_inventarios">Cambiar de inventario</string>
+    <string name="inventario_crear">Crear inventario</string>
+    <string name="inventario_renombrar">Renombrar</string>
+    <string name="inventario_eliminar">Eliminar</string>
+    <string name="inventario_nombre_hint">Nombre del inventario</string>
+    <string name="inventario_en_papelera">%1$d en la papelera</string>
+    <string name="inventario_no_vacio">Vacía el inventario antes de borrarlo</string>
+    <string name="inventario_confirmar_borrado">¿Eliminar «%1$s»?</string>
+    <string name="inventario_cambiado">Ahora estás en «%1$s»</string>
+    <string name="desc_inventario_activo">Inventario activo</string>
+    <string name="desc_opciones_inventario">Opciones del inventario</string>
+    <string name="desc_inventario">%1$s, %2$s</string>
+    <string name="desc_inventario_activo_con_nombre">Activo. %1$s, %2$s</string>
 </resources>
