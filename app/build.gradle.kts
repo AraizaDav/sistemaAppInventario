@@ -7,7 +7,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "araiza.david.tuinventariomovil"
+        applicationId = "araiza.david.tuinventario"
         minSdk = 24
         targetSdk = 36
         // versionCode es el contador interno que Google Play exige que siempre

@@ -34,6 +34,7 @@ import com.journeyapps.barcodescanner.ScanOptions;
 import java.io.File;
 import java.io.IOException;
 
+import araiza.david.tuinventariomovil.BuildConfig;
 import araiza.david.tuinventariomovil.R;
 import araiza.david.tuinventariomovil.data.model.Producto;
 import araiza.david.tuinventariomovil.data.model.UnidadMedida;
@@ -51,7 +52,7 @@ import araiza.david.tuinventariomovil.util.Unidades;
 public abstract class FormProductoActivity extends AppCompatActivity {
 
     private static final String AUTORIDAD_FICHEROS =
-            "araiza.david.tuinventariomovil.fileprovider";
+            BuildConfig.APPLICATION_ID + ".fileprovider";
     private static final String ESTADO_URI_FOTO = "uriFotoPendiente";
 
     protected ActivityFormProductoBinding vista;

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Tu Inventario Móvil Redesigned</string>
+    <string name="app_name">Tu Inventario</string>
     <!-- En pantalla la marca se parte en dos: el nombre y, debajo, el sello de
          la edicion. Repetir "Redesigned" en ambos sitios sobra. -->
     <string name="marca_titulo">Tu Inventario Móvil</string>

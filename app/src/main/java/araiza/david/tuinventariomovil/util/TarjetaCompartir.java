@@ -31,6 +31,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
+import araiza.david.tuinventariomovil.BuildConfig;
 import araiza.david.tuinventariomovil.R;
 import araiza.david.tuinventariomovil.data.Preferencias;
 import araiza.david.tuinventariomovil.data.model.Producto;
@@ -50,7 +51,7 @@ public final class TarjetaCompartir {
     private static final long TIEMPO_MAXIMO_FOTO_S = 15L;
 
     private static final String AUTORIDAD_FICHEROS =
-            "araiza.david.tuinventariomovil.fileprovider";
+            BuildConfig.APPLICATION_ID + ".fileprovider";
 
     /**
      * Ancho de composicion. Se dibuja siempre a este ancho en dp y despues se escala,
