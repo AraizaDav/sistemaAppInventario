@@ -31,10 +31,6 @@ public final class PaginaProductos {
         return items != null ? items : Collections.emptyList();
     }
 
-    public int pagina() {
-        return pagina;
-    }
-
     public int total() {
         return total;
     }

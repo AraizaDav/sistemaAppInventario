@@ -14,7 +14,9 @@ import java.util.concurrent.TimeUnit;
 public class TiempoRelativoTest {
 
     private static final TiempoRelativo.Plantilla PLANTILLA = new TiempoRelativo.Plantilla(
-            "hace un momento", "hace %1$d min", "hace %1$d h", "hace %1$d días");
+            "hace un momento", "hace %1$d min", "hace %1$d h",
+            // Igual que en la app: el texto de los dias depende de la cantidad.
+            cantidad -> cantidad == 1 ? "hace 1 día" : "hace " + cantidad + " días");
 
     private static final long AHORA = 1_800_000_000_000L;
 
@@ -43,8 +45,14 @@ public class TiempoRelativoTest {
 
     @Test
     public void alLlegarAlDiaSeCambiaDeUnidad() {
-        assertEquals("hace 1 días", hace(24, TimeUnit.HOURS));
         assertEquals("hace 5 días", hace(5, TimeUnit.DAYS));
+    }
+
+    @Test
+    public void unDiaSeDiceEnSingular() {
+        // "hace 1 días" es justo lo que delata un plural mal resuelto.
+        assertEquals("hace 1 día", hace(24, TimeUnit.HOURS));
+        assertEquals("hace 1 día", hace(47, TimeUnit.HOURS));
     }
 
     @Test
@@ -52,7 +60,6 @@ public class TiempoRelativoTest {
         // Hora y media son "hace 1 h", no "hace 2 h": exagerar la frescura del dato
         // es justo el error que este aviso trata de evitar.
         assertEquals("hace 1 h", hace(90, TimeUnit.MINUTES));
-        assertEquals("hace 1 días", hace(47, TimeUnit.HOURS));
     }
 
     @Test

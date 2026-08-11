@@ -1,38 +1,61 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Un inventario de la lista, con cuantos productos tiene. -->
+<?xml version="1.0" encoding="utf-8"?><!--
+    Un inventario de la lista, con cuantos productos tiene. El que esta en uso se
+    reconoce por la marca de verificacion sobre su icono.
+-->
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="12dp"
-    android:layout_marginTop="4dp"
-    android:layout_marginEnd="12dp"
-    android:layout_marginBottom="4dp">
+    android:layout_marginHorizontal="16dp"
+    android:layout_marginVertical="5dp"
+    android:clickable="true"
+    android:focusable="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="16dp">
+        android:paddingStart="16dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="14dp">
 
-        <ImageView
-            android:id="@+id/iconoActivo"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:contentDescription="@string/desc_inventario_activo"
-            android:scaleType="center"
-            android:src="@drawable/ic_check"
-            android:visibility="invisible"
-            app:tint="?attr/colorPrimary"
-            tools:visibility="visible" />
+        <FrameLayout
+            android:layout_width="46dp"
+            android:layout_height="46dp">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_circulo"
+                android:backgroundTint="@color/marca_contenedor"
+                android:contentDescription="@null"
+                android:padding="11dp"
+                android:src="@drawable/ic_inventarios"
+                app:tint="@color/sobre_marca_contenedor" />
+
+            <ImageView
+                android:id="@+id/iconoActivo"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="bottom|end"
+                android:background="@drawable/bg_circulo"
+                android:backgroundTint="@color/estado_ok"
+                android:contentDescription="@string/desc_inventario_activo"
+                android:padding="3dp"
+                android:src="@drawable/ic_check"
+                android:visibility="invisible"
+                app:tint="@color/blanco"
+                tools:visibility="visible" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="14dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -42,33 +65,25 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="17sp"
-                android:textStyle="bold"
+                android:textAppearance="@style/Texto.TI.Encabezado"
+                android:textSize="16sp"
                 tools:text="Mi inventario" />
 
             <TextView
                 android:id="@+id/tvResumenInventario"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="13sp"
+                android:layout_marginTop="3dp"
+                android:textAppearance="@style/Texto.TI.Etiqueta"
                 tools:text="7 productos · 2 en la papelera" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnOpcionesInventario"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            style="@style/Widget.TI.BotonIcono"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:contentDescription="@string/desc_opciones_inventario"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:minWidth="0dp"
-            android:paddingStart="0dp"
-            android:paddingEnd="0dp"
-            android:text="⋮"
-            android:textSize="20sp" />
+            app:icon="@drawable/ic_mas_opciones" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

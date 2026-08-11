@@ -171,10 +171,6 @@ public class InventarioViewModel extends AndroidViewModel {
         return !seleccion.isEmpty();
     }
 
-    public int totalSeleccionados() {
-        return seleccion.size();
-    }
-
     /** Marca o desmarca un producto. */
     public void alternarSeleccion(Producto producto) {
         Integer id = producto.getId();
@@ -410,6 +406,39 @@ public class InventarioViewModel extends AndroidViewModel {
     }
 
     // ------------------------------------------------------------------ acciones
+
+    /**
+     * Descarta todo lo del inventario anterior y empieza de cero.
+     *
+     * No basta con recrear la Activity: el ViewModel sobrevive a recreate() igual
+     * que a una rotacion, asi que la lista, el filtro y la marca de "ya cargado"
+     * seguian siendo los del inventario anterior. El resultado era ver los
+     * productos de un inventario mientras la barra anunciaba otro.
+     */
+    public void cambiarDeInventario() {
+        detenerSincronizacion();
+
+        // Sube la version local para que una respuesta en vuelo del inventario
+        // anterior se descarte al llegar.
+        versionLocal++;
+
+        origen = Collections.emptyList();
+        cargaInicialHecha = false;
+        consulta = "";
+        // El filtro no se arrastra: en un catalogo distinto, arrancar viendo solo
+        // lo que esta bajo minimos esconde todo lo demas sin explicar por que.
+        filtroStock = FiltroStock.TODOS;
+        if (!papelera) Preferencias.obtener().guardarFiltroStock(FiltroStock.TODOS);
+
+        seleccion.clear();
+        publicarSeleccion();
+
+        productos.setValue(Collections.emptyList());
+        resumen.setValue(ResumenInventario.VACIO);
+        estadoDatos.setValue(EstadoDatos.AL_DIA);
+
+        cargarSiHaceFalta();
+    }
 
     /** Carga si aun no hay datos; no repite el trabajo tras una rotacion. */
     public void cargarSiHaceFalta() {

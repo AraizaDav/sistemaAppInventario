@@ -51,25 +51,25 @@
 
     <item
         android:id="@+id/action_inventarios"
-        android:icon="@drawable/ic_vista_lista"
+        android:icon="@drawable/ic_inventarios"
         android:title="@string/menu_inventarios"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_conteo"
-        android:icon="@drawable/ic_escanear"
+        android:icon="@drawable/ic_conteo"
         android:title="@string/menu_conteo"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_faltantes"
-        android:icon="@drawable/ic_exportar"
+        android:icon="@drawable/ic_alerta"
         android:title="@string/menu_faltantes"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_etiquetas"
-        android:icon="@drawable/ic_exportar"
+        android:icon="@drawable/ic_etiqueta"
         android:title="@string/menu_etiquetas"
         app:showAsAction="never" />
 

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?><!--
-    Variante horizontal de activity_listado.xml.
+    Variante apaisada de activity_listado.xml.
 
-    En apaisado la altura es el recurso escaso: la cabecera se comprime a dos filas
-    (toolbar, y luego buscador + agregar + resumen + filtros en linea) para que la
-    lista se quede con casi toda la pantalla.
+    Mantiene EXACTAMENTE los mismos identificadores que la vertical para compartir
+    ActivityListadoBinding: si se anade una vista con id a uno de los dos layouts,
+    hay que anadirla tambien al otro.
 
-    Mantiene EXACTAMENTE los mismos identificadores que la version vertical: si se
-    añade una vista con id a uno de los dos layouts, hay que añadirla al otro.
+    En apaisado la altura es el recurso escaso, asi que la barra, el buscador y los
+    indicadores comparten fila y la lista se queda con el resto de la pantalla.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -14,176 +14,215 @@
     android:id="@+id/raiz"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
+    android:background="@drawable/bg_pantalla"
     android:orientation="vertical">
 
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/toolbar"
-        android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorSurface"
-        android:elevation="4dp"
-        android:theme="@style/Theme.TuInventario.ToolbarIcons"
-        app:popupTheme="?attr/actionBarPopupTheme">
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
-
-    <TextView
-                android:id="@+id/toolbarTitulo"
-                style="@style/TextoTituloBarra"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
-                android:textSize="16sp"
-                tools:text="ADMINISTRADOR" />
-
-            <!-- Nombre del inventario activo. Con varios catalogos, una barra que solo
-                 dice "ADMINISTRADOR" no permite saber a cual pertenece lo que se ve. -->
-            <TextView
-                android:id="@+id/toolbarSubtitulo"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="?attr/colorDeTextoSuperior"
-                android:textSize="12sp"
-                android:visibility="gone"
-                tools:text="Mi inventario"
-                tools:visibility="visible" />
-        </LinearLayout>
-    </androidx.appcompat.widget.Toolbar>
-
-    <!-- Aviso de que lo que se ve sale de la copia guardada. Discreto y sin boton:
-         no hay nada que el usuario pueda hacer salvo saberlo. -->
-    <TextView
-        android:id="@+id/bannerConexion"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/stock_bajo"
-        android:gravity="center_vertical"
-        android:paddingStart="16dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="8dp"
-        android:textColor="@color/white"
-        android:textSize="13sp"
-        android:visibility="gone"
-        tools:text="Sin conexión · actualizado hace 2 h"
-        tools:visibility="visible" />
-
-
-    <!-- Buscador, escaner y alta en una sola fila. -->
     <LinearLayout
-        android:id="@+id/barraBusqueda"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="12dp"
-        android:layout_marginTop="6dp"
         android:baselineAligned="false"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <SearchView
-            android:id="@+id/buscarProductos"
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
             android:layout_width="0dp"
-            android:layout_height="44dp"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:background="@drawable/bg_pildora"
-            android:backgroundTint="?attr/colorSurface"
-            android:iconifiedByDefault="false"
-            android:queryHint="@string/hint_buscar" />
+            android:minHeight="?attr/actionBarSize"
+            app:contentInsetStartWithNavigation="0dp"
+            app:popupTheme="?attr/actionBarPopupTheme">
 
-        <ImageButton
-            android:id="@+id/btnEscanear"
-            style="@style/Widget.TuInventario.BotonIcono"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="8dp"
-            android:contentDescription="@string/desc_escanear"
-            android:src="@drawable/ic_escanear" />
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="start|center_vertical"
+                android:orientation="vertical">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAgregarProducto"
-            android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:layout_marginStart="8dp"
-            android:paddingHorizontal="16dp"
-            android:text="@string/accion_agregar_producto"
-            android:textSize="12sp"
-            android:visibility="gone"
-            app:cornerRadius="20dp"
-            app:icon="@drawable/ic_agregar"
-            app:iconTint="@color/white"
-            tools:visibility="visible" />
+                <TextView
+                    android:id="@+id/toolbarTitulo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/Texto.TI.Barra"
+                    tools:text="Inventario" />
+
+                <TextView
+                    android:id="@+id/toolbarSubtitulo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="6dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textAppearance="@style/Texto.TI.Etiqueta"
+                    android:visibility="gone"
+                    app:drawableStartCompat="@drawable/ic_inventarios"
+                    app:drawableTint="@color/texto_tenue"
+                    tools:text="Mi inventario"
+                    tools:visibility="visible" />
+            </LinearLayout>
+        </com.google.android.material.appbar.MaterialToolbar>
+
+        <LinearLayout
+            android:id="@+id/barraBusqueda"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="16dp"
+            android:layout_weight="1"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <SearchView
+                android:id="@+id/buscarProductos"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_campo_busqueda"
+                android:iconifiedByDefault="false"
+                android:queryBackground="@android:color/transparent"
+                android:queryHint="@string/hint_buscar"
+                android:searchIcon="@drawable/ic_buscar"
+                android:theme="@style/Theme.TI.Buscador" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEscanear"
+                style="@style/Widget.TI.BotonIcono.Relleno"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:contentDescription="@string/desc_escanear"
+                app:icon="@drawable/ic_escanear" />
+        </LinearLayout>
     </LinearLayout>
 
-    <!-- Resumen y filtros comparten fila para no comerse otra franja de alto. -->
+    <TextView
+        android:id="@+id/bannerConexion"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:background="@drawable/bg_pastilla_grande"
+        android:backgroundTint="@color/estado_bajo_suave"
+        android:drawablePadding="10dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="8dp"
+        android:textColor="@color/estado_bajo"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:drawableStartCompat="@drawable/ic_sin_conexion"
+        app:drawableTint="@color/estado_bajo"
+        tools:text="Sin conexión · actualizado hace 2 h"
+        tools:visibility="visible" />
+
+    <!-- Indicadores y filtros en una sola linea: en apaisado no sobra altura. -->
     <LinearLayout
         android:id="@+id/barraResumen"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="6dp"
         android:baselineAligned="false"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:visibility="gone"
         tools:visibility="visible">
 
-        <TextView
-            android:id="@+id/tvResumen"
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.TI.Tarjeta.Marca"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="12sp"
-            tools:text="48 productos · 312 unidades · $12,340.00" />
+            app:cardCornerRadius="16dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="8dp">
+
+                <TextView
+                    android:id="@+id/tvMetricaProductos"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/sobre_marca_contenedor"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="48" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:alpha="0.75"
+                    android:text="@string/metrica_productos"
+                    android:textAppearance="@style/Texto.TI.Etiqueta"
+                    android:textColor="@color/sobre_marca_contenedor" />
+
+                <TextView
+                    android:id="@+id/tvMetricaUnidades"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:textColor="@color/sobre_marca_contenedor"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="312" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:alpha="0.75"
+                    android:text="@string/metrica_unidades"
+                    android:textAppearance="@style/Texto.TI.Etiqueta"
+                    android:textColor="@color/sobre_marca_contenedor" />
+
+                <TextView
+                    android:id="@+id/tvMetricaValor"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/sobre_marca_contenedor"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="$12,340" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <HorizontalScrollView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
             android:layout_weight="1"
-            android:paddingHorizontal="12dp"
             android:scrollbars="none">
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/grupoFiltroStock"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:chipSpacingVertical="0dp"
                 app:singleLine="true"
                 app:singleSelection="true">
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipTodos"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
                     android:layout_width="wrap_content"
-                    android:layout_height="32dp"
+                    android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="@string/filtro_todos"
-                    android:textSize="12sp" />
+                    android:text="@string/filtro_todos" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipStockBajo"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
                     android:layout_width="wrap_content"
-                    android:layout_height="32dp"
-                    android:textSize="12sp"
+                    android:layout_height="wrap_content"
                     tools:text="Stock bajo (3)" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipAgotados"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
                     android:layout_width="wrap_content"
-                    android:layout_height="32dp"
-                    android:textSize="12sp"
+                    android:layout_height="wrap_content"
                     tools:text="Agotados (1)" />
             </com.google.android.material.chip.ChipGroup>
         </HorizontalScrollView>
@@ -192,6 +231,7 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginTop="6dp"
         android:layout_weight="1">
 
         <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -204,10 +244,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
-                android:paddingHorizontal="8dp"
-                android:paddingTop="4dp"
-                android:paddingBottom="16dp"
-                android:scrollbars="vertical"
+                android:paddingHorizontal="10dp"
+                android:paddingBottom="88dp"
+                android:scrollbars="none"
                 tools:listitem="@layout/item_producto" />
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
@@ -218,33 +257,55 @@
             android:layout_gravity="center"
             android:gravity="center"
             android:orientation="horizontal"
-            android:padding="16dp"
+            android:padding="24dp"
             android:visibility="gone"
             tools:visibility="visible">
 
-            <ImageView
-                android:layout_width="56dp"
-                android:layout_height="56dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_inventario_vacio"
-                app:tint="?attr/colorOnBackground" />
+            <FrameLayout
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:background="@drawable/bg_circulo"
+                android:backgroundTint="@color/superficie_suave">
+
+                <ImageView
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_inventario_vacio"
+                    app:tint="@color/texto_tenue" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/textoVacio"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="15sp"
+                android:layout_marginStart="18dp"
+                android:textAppearance="@style/Texto.TI.Encabezado"
+                android:textColor="@color/texto_suave"
                 tools:text="@string/vacio_inventario" />
         </LinearLayout>
 
-        <ProgressBar
+        <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/progressBar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:indeterminate="true"
             android:visibility="gone"
+            app:indicatorSize="36dp"
+            app:trackThickness="3dp"
+            tools:visibility="visible" />
+
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/btnAgregarProducto"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="16dp"
+            android:text="@string/accion_agregar_producto"
+            android:visibility="gone"
+            app:icon="@drawable/ic_agregar"
             tools:visibility="visible" />
     </FrameLayout>
 

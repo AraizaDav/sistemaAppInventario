@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Marca de la app: una caja vista en perspectiva, resuelta con un solo color y
+    tres opacidades. Al ser un unico tono se puede tenir del color que haga falta
+    (blanco sobre el degradado del splash, indigo sobre fondo claro) sin retocarla.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Tapa -->
+    <path
+        android:fillColor="#FF4F46E5"
+        android:pathData="M24,4 44,15 24,26 4,15z" />
+
+    <!-- Costado izquierdo -->
+    <path
+        android:fillAlpha="0.85"
+        android:fillColor="#FF4F46E5"
+        android:pathData="M4,18 24,29 24,44 4,33z" />
+
+    <!-- Costado derecho -->
+    <path
+        android:fillAlpha="0.55"
+        android:fillColor="#FF4F46E5"
+        android:pathData="M44,18 24,29 24,44 44,33z" />
+</vector>

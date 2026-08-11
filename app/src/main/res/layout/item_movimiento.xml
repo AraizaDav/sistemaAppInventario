@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
+<?xml version="1.0" encoding="utf-8"?><!--
     Una linea del historial de existencias. Se infla a mano dentro de la ficha en
     lugar de usar un RecyclerView: son quince como mucho y anidar una lista dentro
     del scroll de la ficha complica mas de lo que resuelve.
@@ -10,23 +9,27 @@
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingTop="6dp"
-    android:paddingBottom="6dp">
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
 
+    <!-- La variacion va en pastilla y no en texto suelto: es lo unico que se busca
+         al repasar el historial, y asi se localiza sin leer la linea entera. -->
     <TextView
         android:id="@+id/tvVariacion"
-        android:layout_width="52dp"
+        style="@style/Texto.TI.Pastilla"
+        android:layout_width="56dp"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:textSize="15sp"
-        android:textStyle="bold"
+        android:textSize="14sp"
+        tools:background="@drawable/bg_pastilla"
+        tools:backgroundTint="@color/estado_ok_suave"
         tools:text="+5"
-        tools:textColor="@color/stock_ok" />
+        tools:textColor="@color/estado_ok" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="12dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -34,7 +37,7 @@
             android:id="@+id/tvDescripcionMovimiento"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="?attr/colorOnSurface"
+            android:textAppearance="@style/Texto.TI.Cuerpo"
             android:textSize="14sp"
             tools:text="De 24 a 29" />
 
@@ -42,7 +45,9 @@
             android:id="@+id/tvDetalleMovimiento"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="?android:attr/textColorSecondary"
+            android:layout_marginTop="2dp"
+            android:textAppearance="@style/Texto.TI.Etiqueta"
+            android:textColor="@color/texto_tenue"
             android:textSize="12sp"
             tools:text="7 ago 2026, 14:32 · admin · Entrada" />
     </LinearLayout>

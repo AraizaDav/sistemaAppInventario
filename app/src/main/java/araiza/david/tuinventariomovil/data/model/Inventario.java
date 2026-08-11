@@ -42,10 +42,6 @@ public final class Inventario {
         return nombre != null ? nombre : "";
     }
 
-    public String getFechaCreacion() {
-        return fechaCreacion != null ? fechaCreacion : "";
-    }
-
     /** Productos activos, sin contar los de la papelera. */
     public int getProductos() {
         return productos;

@@ -31,8 +31,4 @@ public final class VersionInventario {
     public int activos() {
         return activos;
     }
-
-    public int enPapelera() {
-        return enPapelera;
-    }
 }

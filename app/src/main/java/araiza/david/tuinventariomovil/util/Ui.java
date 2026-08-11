@@ -48,6 +48,46 @@ public final class Ui {
         });
     }
 
+    /**
+     * Como {@link #aplicarInsetsDeSistema}, pero sin reservar el borde superior.
+     *
+     * La usan las pantallas cuya cabecera de marca sangra por debajo de la barra
+     * de estado: ahi el hueco de arriba no va en la raiz sino dentro de la propia
+     * cabecera, con {@link #separarDeLaBarraDeEstado}, para que el degradado
+     * llegue al borde de la pantalla en lugar de empezar debajo del reloj.
+     */
+    public static void aplicarInsetsSinBordeSuperior(@NonNull View raiz) {
+        final int paddingIzq = raiz.getPaddingLeft();
+        final int paddingDer = raiz.getPaddingRight();
+        final int paddingAbajo = raiz.getPaddingBottom();
+
+        ViewCompat.setOnApplyWindowInsetsListener(raiz, (vista, insets) -> {
+            Insets barras = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
+            vista.setPadding(
+                    paddingIzq + barras.left,
+                    vista.getPaddingTop(),
+                    paddingDer + barras.right,
+                    paddingAbajo + barras.bottom);
+            return insets;
+        });
+    }
+
+    /** Baja el contenido de una vista lo que ocupe la barra de estado. */
+    public static void separarDeLaBarraDeEstado(@NonNull View vista) {
+        final int paddingArriba = vista.getPaddingTop();
+
+        ViewCompat.setOnApplyWindowInsetsListener(vista, (v, insets) -> {
+            int alto = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
+            v.setPadding(
+                    v.getPaddingLeft(),
+                    paddingArriba + alto,
+                    v.getPaddingRight(),
+                    v.getPaddingBottom());
+            return insets;
+        });
+    }
+
     public static String moneda(double valor) {
         return NumberFormat.getCurrencyInstance(MX).format(valor);
     }

@@ -2,6 +2,10 @@
     Formulario compartido por la creacion y la edicion de productos. El titulo, el
     texto de los botones y si el codigo de barras es editable los ajusta
     FormProductoActivity segun la pantalla.
+
+    Los botones de guardar y cancelar viven fuera del scroll, anclados abajo: en un
+    formulario largo, tener que desplazarse hasta el final para guardar es la queja
+    mas repetida de este tipo de pantallas.
 -->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -10,89 +14,108 @@
     android:id="@+id/raiz"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground">
+    android:background="@drawable/bg_pantalla">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/barraForm"
+        android:layout_width="0dp"
+        android:layout_height="?attr/actionBarSize"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageButton
+            android:id="@+id/btnAtras"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_gravity="start|center_vertical"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/desc_regresar"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            app:srcCompat="@drawable/ic_flecha_atras"
+            app:tint="@color/texto_fuerte" />
+
+        <TextView
+            android:id="@+id/tvTitulo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="8dp"
+            android:textAppearance="@style/Texto.TI.Barra"
+            tools:text="@string/titulo_crear_producto" />
+    </com.google.android.material.appbar.MaterialToolbar>
 
     <ScrollView
         android:id="@+id/scroll"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:clipToPadding="false"
         android:fillViewport="true"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:scrollbars="none"
+        app:layout_constraintBottom_toTopOf="@id/barraAcciones"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toBottomOf="@id/barraForm">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="16dp">
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="24dp">
 
-            <ImageButton
-                android:id="@+id/btnAtras"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/desc_regresar"
-                android:padding="10dp"
-                android:scaleType="fitCenter"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:srcCompat="@drawable/ic_flecha_atras"
-                app:tint="?attr/colorOnBackground" />
-
-            <TextView
-                android:id="@+id/tvTitulo"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:textColor="?attr/colorOnBackground"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                app:layout_constraintBottom_toBottomOf="@id/btnAtras"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="@id/btnAtras"
-                tools:text="@string/titulo_crear_producto" />
-
+            <!-- Foto del producto. Es lo primero porque es lo que identifica el
+                 articulo de un vistazo en el listado. -->
             <ImageButton
                 android:id="@+id/imagenProducto"
-                android:layout_width="150dp"
-                android:layout_height="150dp"
-                android:layout_marginTop="20dp"
-                android:background="@drawable/bg_imagen_producto"
-                android:backgroundTint="?attr/colorSurface"
+                android:layout_width="0dp"
+                android:layout_height="180dp"
+                android:background="@drawable/bg_borde_punteado"
                 android:contentDescription="@string/desc_foto_producto"
-                android:padding="0dp"
-                android:scaleType="centerCrop"
+                android:padding="8dp"
+                android:scaleType="centerInside"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tvTitulo"
+                app:layout_constraintTop_toTopOf="parent"
                 app:srcCompat="@drawable/ic_agregar_foto" /><!--
-                Sin app:tint: teñiria tambien la foto del producto. El tinte del
-                icono de marcador de posicion lo aplica FormProductoActivity. -->
+                Sin app:tint: tenirla afectaria tambien a la foto del producto. El
+                tinte del icono de marcador de posicion lo aplica
+                FormProductoActivity. -->
 
-            <ProgressBar
+            <com.google.android.material.progressindicator.CircularProgressIndicator
                 android:id="@+id/progressImagen"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:indeterminate="true"
                 android:visibility="gone"
+                app:indicatorSize="36dp"
                 app:layout_constraintBottom_toBottomOf="@id/imagenProducto"
                 app:layout_constraintEnd_toEndOf="@id/imagenProducto"
                 app:layout_constraintStart_toStartOf="@id/imagenProducto"
                 app:layout_constraintTop_toTopOf="@id/imagenProducto"
+                app:trackThickness="3dp"
                 tools:visibility="visible" />
+
+            <TextView
+                android:id="@+id/tituloSeccionDatos"
+                style="@style/Texto.TI.Seccion"
+                android:layout_width="0dp"
+                android:layout_marginTop="20dp"
+                android:text="@string/seccion_datos_producto"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/imagenProducto" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/layoutNombre"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
                 android:hint="@string/hint_nombre"
                 app:counterEnabled="true"
                 app:counterMaxLength="80"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/imagenProducto">
+                app:layout_constraintTop_toBottomOf="@id/tituloSeccionDatos">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/txtNombre"
@@ -102,14 +125,13 @@
                     android:inputType="textCapSentences"
                     android:maxLength="80"
                     android:singleLine="true"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="@color/texto_fuerte" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/layoutPrecio"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
                 android:layout_marginEnd="6dp"
                 android:hint="@string/hint_precio"
                 app:layout_constraintEnd_toStartOf="@id/layoutStock"
@@ -124,7 +146,7 @@
                     android:imeOptions="actionNext"
                     android:inputType="numberDecimal"
                     android:singleLine="true"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="@color/texto_fuerte" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -144,7 +166,7 @@
                     android:imeOptions="actionNext"
                     android:inputType="number"
                     android:singleLine="true"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="@color/texto_fuerte" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- La unidad se elige de una lista cerrada en vez de escribirse: con
@@ -152,14 +174,15 @@
                  mismo. Va justo debajo del stock, que es lo que cuantifica. -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnUnidad"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                style="@style/Widget.TI.Boton.Contorno"
                 android:layout_width="0dp"
-                android:layout_height="52dp"
-                android:layout_marginTop="12dp"
+                android:layout_height="56dp"
+                android:layout_marginTop="10dp"
                 android:gravity="start|center_vertical"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:textAllCaps="false"
+                app:icon="@drawable/ic_flecha_derecha"
+                app:iconGravity="end"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/layoutPrecio"
@@ -182,23 +205,31 @@
                     android:gravity="top|start"
                     android:inputType="textMultiLine|textCapSentences"
                     android:maxLines="4"
-                    android:minLines="2"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:minLines="3"
+                    android:textColor="@color/texto_fuerte" />
             </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/tituloSeccionCodigo"
+                style="@style/Texto.TI.Seccion"
+                android:layout_width="0dp"
+                android:text="@string/seccion_identificacion"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/layoutDescripcion" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/layoutCodeBarras"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
                 android:hint="@string/hint_codigo"
                 app:endIconContentDescription="@string/desc_escanear"
                 app:endIconDrawable="@drawable/ic_escanear"
                 app:endIconMode="custom"
-                app:endIconTint="?attr/colorOnSurface"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/layoutDescripcion">
+                app:layout_constraintTop_toBottomOf="@id/tituloSeccionCodigo"
+                app:startIconDrawable="@drawable/ic_etiqueta">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/txtCodeBarras"
@@ -207,46 +238,56 @@
                     android:imeOptions="actionDone"
                     android:inputType="text"
                     android:singleLine="true"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="@color/texto_fuerte" />
             </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSecundario"
-                style="@style/Widget.TuInventario.Boton.Peligro"
-                android:layout_width="0dp"
-                android:layout_height="55dp"
-                android:layout_marginTop="28dp"
-                android:layout_marginEnd="8dp"
-                app:layout_constraintEnd_toStartOf="@id/btnGuardar"
-                app:layout_constraintHorizontal_weight="1"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/layoutCodeBarras"
-                tools:text="@string/accion_cancelar" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnGuardar"
-                android:layout_width="0dp"
-                android:layout_height="55dp"
-                android:layout_marginStart="8dp"
-                android:layout_marginTop="28dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_weight="1"
-                app:layout_constraintStart_toEndOf="@id/btnSecundario"
-                app:layout_constraintTop_toBottomOf="@id/layoutCodeBarras"
-                tools:text="@string/accion_crear" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
 
-    <ProgressBar
+    <LinearLayout
+        android:id="@+id/barraAcciones"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/superficie"
+        android:elevation="12dp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="14dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSecundario"
+            style="@style/Widget.TI.Boton.Contorno"
+            android:layout_width="0dp"
+            android:layout_height="54dp"
+            android:layout_marginEnd="10dp"
+            android:layout_weight="1"
+            tools:text="@string/accion_cancelar" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnGuardar"
+            android:layout_width="0dp"
+            android:layout_height="54dp"
+            android:layout_weight="1.2"
+            app:icon="@drawable/ic_check"
+            tools:text="@string/accion_crear" />
+    </LinearLayout>
+
+    <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/progressBar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:indeterminate="true"
         android:visibility="gone"
+        app:indicatorSize="44dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
+        app:trackThickness="4dp"
         tools:visibility="visible" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

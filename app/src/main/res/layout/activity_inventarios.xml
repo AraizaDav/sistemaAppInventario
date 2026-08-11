@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
+<?xml version="1.0" encoding="utf-8"?><!--
     Inventarios independientes. Elegir uno cambia con que catalogo trabaja toda la
     app; mantener pulsado ofrece renombrarlo o borrarlo.
 -->
@@ -9,26 +8,33 @@
     android:id="@+id/raiz"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
+    android:background="@drawable/bg_pantalla"
     android:orientation="vertical">
 
-    <androidx.appcompat.widget.Toolbar
+    <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorSurface"
-        android:elevation="4dp"
-        android:theme="@style/Theme.TuInventario.ToolbarIcons"
         app:navigationContentDescription="@string/desc_regresar"
         app:navigationIcon="@drawable/ic_flecha_atras">
 
+        <!-- El titulo va como vista hija y no en app:title porque la Activity
+             desactiva el titulo de la ActionBar para poder darle este estilo. -->
         <TextView
-            style="@style/TextoTituloBarra"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="@string/titulo_inventarios" />
-    </androidx.appcompat.widget.Toolbar>
+            android:layout_gravity="start|center_vertical"
+            android:text="@string/titulo_inventarios"
+            android:textAppearance="@style/Texto.TI.Barra" />
+    </com.google.android.material.appbar.MaterialToolbar>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="10dp"
+        android:text="@string/inventarios_explicacion"
+        android:textAppearance="@style/Texto.TI.Cuerpo.Suave" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -40,25 +46,30 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="12dp"
+            android:scrollbars="none"
             tools:listitem="@layout/item_inventario" />
 
-        <ProgressBar
+        <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/progressInventarios"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:visibility="gone" />
+            android:indeterminate="true"
+            android:visibility="gone"
+            app:indicatorSize="36dp"
+            app:trackThickness="3dp" />
     </FrameLayout>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnCrearInventario"
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:layout_margin="12dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="16dp"
         android:text="@string/inventario_crear"
-        app:icon="@drawable/ic_agregar"
-        app:iconTint="@color/white" />
+        app:icon="@drawable/ic_agregar" />
 
 </LinearLayout>

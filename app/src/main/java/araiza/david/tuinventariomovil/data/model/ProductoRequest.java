@@ -145,8 +145,4 @@ public final class ProductoRequest {
         return new ProductoRequest(nombre, precio, stock, descripcion, codigo, unidad,
                 false, null, null, usuario, null, inventarioId);
     }
-
-    public boolean cambiaImagen() {
-        return cambiarImagen;
-    }
 }

@@ -8,7 +8,7 @@
 
     <item
         android:id="@+id/sel_todos"
-        android:icon="@drawable/ic_vista_lista"
+        android:icon="@drawable/ic_check"
         android:title="@string/sel_seleccionar_todos"
         app:showAsAction="ifRoom" />
 
@@ -20,19 +20,19 @@
 
     <item
         android:id="@+id/sel_eliminar"
-        android:icon="@drawable/ic_papelera"
+        android:icon="@drawable/ic_eliminar"
         android:title="@string/accion_eliminar"
         app:showAsAction="ifRoom" />
 
     <item
         android:id="@+id/sel_restaurar"
-        android:icon="@drawable/ic_agregar"
+        android:icon="@drawable/ic_restaurar"
         android:title="@string/accion_restaurar"
         app:showAsAction="ifRoom" />
 
     <item
         android:id="@+id/sel_borrar"
-        android:icon="@drawable/ic_papelera"
+        android:icon="@drawable/ic_eliminar"
         android:title="@string/accion_borrar"
         app:showAsAction="never" />
 

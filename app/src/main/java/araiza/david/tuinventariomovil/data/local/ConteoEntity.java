@@ -1,6 +1,8 @@
 package araiza.david.tuinventariomovil.data.local;
 
 import androidx.room.Entity;
+import androidx.room.Ignore;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
 /**
@@ -13,11 +15,24 @@ import androidx.room.PrimaryKey;
  * la tabla de productos al reanudar. Así la comparación se hace siempre contra las
  * existencias más recientes y no contra las que había cuando empezó el recuento.
  */
-@Entity(tableName = "conteo")
+@Entity(tableName = "conteo", indices = {@Index("inventarioId")})
 public class ConteoEntity {
 
+    /**
+     * El producto basta como clave: pertenece a un unico inventario, asi que dos
+     * recuentos distintos nunca comparten linea.
+     */
     @PrimaryKey
     public int productoId;
+
+    /**
+     * Inventario en el que se esta contando.
+     *
+     * Permite tener un recuento a medias en cada almacen a la vez: antes solo
+     * cabia uno, y empezar a contar en otro inventario borraba el anterior sin
+     * avisar.
+     */
+    public int inventarioId;
 
     public int contado;
 
@@ -30,6 +45,8 @@ public class ConteoEntity {
     public ConteoEntity() {
     }
 
+    /** Room usa el constructor sin argumentos; este es solo para el codigo. */
+    @Ignore
     public ConteoEntity(int productoId, int contado, int orden) {
         this.productoId = productoId;
         this.contado = contado;

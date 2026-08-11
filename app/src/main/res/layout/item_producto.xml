@@ -1,29 +1,38 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?><!--
+    Fila de producto en la vista de lista.
+
+    Jerarquia: primero el nombre, luego la cifra que se consulta a diario (precio y
+    existencias) y por ultimo lo que solo se mira cuando hace falta (codigo y
+    descripcion). Las acciones van abajo a la derecha, lejos del recorrido de
+    lectura, porque tocarlas por error borra cosas.
+-->
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="4dp"
-    android:layout_marginVertical="6dp">
+    android:layout_marginHorizontal="6dp"
+    android:layout_marginVertical="5dp"
+    android:checkable="false"
+    android:clickable="true"
+    android:focusable="true">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="12dp">
+        android:padding="14dp">
 
         <ImageView
             android:id="@+id/imgProducto"
-            android:layout_width="84dp"
-            android:layout_height="84dp"
+            android:layout_width="78dp"
+            android:layout_height="78dp"
             android:background="@drawable/bg_imagen_producto"
-            android:backgroundTint="?android:attr/colorBackground"
             android:contentDescription="@string/desc_foto_producto"
             android:scaleType="centerCrop"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            tools:src="@drawable/ic_producto_sin_imagen" />
+            tools:src="@drawable/img_sin_foto" />
 
         <!-- Marca de seleccion. Va encima de la foto porque es el elemento mas
              grande y estable de la fila, y ahi se ve tanto en lista como en
@@ -34,26 +43,25 @@
             android:layout_height="0dp"
             android:background="@drawable/bg_seleccion"
             android:contentDescription="@null"
-            android:scaleType="center"
+            android:padding="20dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_check"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="@id/imgProducto"
             app:layout_constraintEnd_toEndOf="@id/imgProducto"
             app:layout_constraintStart_toStartOf="@id/imgProducto"
             app:layout_constraintTop_toTopOf="@id/imgProducto"
-            app:tint="@color/white" />
-
+            app:tint="@color/blanco" />
 
         <TextView
             android:id="@+id/tvNombreProducto"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="14dp"
             android:ellipsize="end"
             android:maxLines="2"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="17sp"
-            android:textStyle="bold"
+            android:textAppearance="@style/Texto.TI.Encabezado"
+            android:textSize="16sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/imgProducto"
             app:layout_constraintTop_toTopOf="parent"
@@ -63,52 +71,54 @@
             android:id="@+id/tvPrecioProducto"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="8dp"
             android:textColor="?attr/colorPrimary"
-            android:textSize="16sp"
+            android:textSize="17sp"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="@id/tvNombreProducto"
             app:layout_constraintTop_toBottomOf="@id/tvNombreProducto"
             tools:text="$1,299.00" />
 
+        <!-- El color de la pastilla lo pone ProductoAdapter segun las existencias. -->
         <TextView
             android:id="@+id/tvStockProducto"
+            style="@style/Texto.TI.Pastilla"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
-            android:background="@drawable/bg_badge_stock"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="2dp"
-            android:textColor="@color/white"
-            android:textSize="12sp"
-            android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="@id/tvPrecioProducto"
             app:layout_constraintStart_toEndOf="@id/tvPrecioProducto"
             app:layout_constraintTop_toTopOf="@id/tvPrecioProducto"
-            tools:text="Stock: 12" />
+            tools:background="@drawable/bg_pastilla"
+            tools:backgroundTint="@color/estado_ok_suave"
+            tools:text="12 piezas"
+            tools:textColor="@color/estado_ok" />
 
         <TextView
             android:id="@+id/tvCodigoProducto"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="8dp"
+            android:drawablePadding="6dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="12sp"
+            android:textAppearance="@style/Texto.TI.Etiqueta"
+            android:textColor="@color/texto_tenue"
+            app:drawableStartCompat="@drawable/ic_etiqueta"
+            app:drawableTint="@color/texto_tenue"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="@id/tvNombreProducto"
             app:layout_constraintTop_toBottomOf="@id/tvPrecioProducto"
-            tools:text="Cód: 7501234567890" />
+            tools:text="7501234567890" />
 
         <TextView
             android:id="@+id/tvDescripcionProducto"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="4dp"
             android:ellipsize="end"
             android:maxLines="2"
-            android:textColor="?android:attr/textColorSecondary"
+            android:textAppearance="@style/Texto.TI.Cuerpo.Suave"
             android:textSize="13sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="@id/tvNombreProducto"
@@ -126,24 +136,26 @@
             android:id="@+id/grupoAcciones"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
             android:orientation="horizontal"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/barreraContenido">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnPrimario"
-                style="@style/Widget.TuInventario.Boton.Accion.Editar"
+                style="@style/Widget.TI.Boton.Fila"
                 android:layout_width="wrap_content"
-                android:layout_height="38dp"
+                android:layout_height="40dp"
                 android:layout_marginEnd="8dp"
                 tools:text="@string/accion_editar" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSecundario"
-                style="@style/Widget.TuInventario.Boton.Accion.Eliminar"
+                style="@style/Widget.TI.Boton.Fila"
                 android:layout_width="wrap_content"
-                android:layout_height="38dp"
+                android:layout_height="40dp"
+                android:backgroundTint="@color/peligro_contenedor"
+                android:textColor="@color/sobre_peligro_contenedor"
                 tools:text="@string/accion_eliminar" />
         </LinearLayout>
 

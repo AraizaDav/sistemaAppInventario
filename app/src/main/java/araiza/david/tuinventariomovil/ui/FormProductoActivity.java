@@ -304,7 +304,9 @@ public abstract class FormProductoActivity extends AppCompatActivity {
         // Una foto real nunca debe llevar tinte encima o se ve como una mancha
         // de color solido.
         vista.imagenProducto.clearColorFilter();
-        vista.imagenProducto.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        // Encuadre completo y no recortado: recortando, una foto vertical se veia
+        // ampliada por el centro y no dejaba comprobar que se habia hecho bien.
+        vista.imagenProducto.setScaleType(ImageView.ScaleType.FIT_CENTER);
         // La fuente puede ser la foto ya guardada en el servidor o la que el
         // usuario acaba de hacer y aun no se ha subido; Glide carga las dos igual.
         Glide.with(this)
@@ -312,7 +314,7 @@ public abstract class FormProductoActivity extends AppCompatActivity {
                 .signature(fuente.firma())
                 .diskCacheStrategy(DiskCacheStrategy.DATA)
                 .error(R.drawable.ic_agregar_foto)
-                .centerCrop()
+                .fitCenter()
                 .into(vista.imagenProducto);
     }
 
@@ -324,7 +326,7 @@ public abstract class FormProductoActivity extends AppCompatActivity {
                     ? valor.data
                     : ContextCompat.getColor(this, valor.resourceId);
         }
-        return ContextCompat.getColor(this, R.color.blue_brand);
+        return ContextCompat.getColor(this, R.color.marca);
     }
 
     // ------------------------------------------------------------------ imagen

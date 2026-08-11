@@ -90,14 +90,18 @@ public interface ProductoDao {
 
     // ------------------------------------------------------ recuento a medias
 
-    @Query("SELECT * FROM conteo ORDER BY orden")
-    List<ConteoEntity> conteoGuardado();
+    @Query("SELECT * FROM conteo WHERE inventarioId = :inventario ORDER BY orden")
+    List<ConteoEntity> conteoGuardado(int inventario);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void guardarConteo(List<ConteoEntity> lineas);
 
+    @Query("DELETE FROM conteo WHERE inventarioId = :inventario")
+    void borrarConteo(int inventario);
+
+    /** Todos los recuentos, de cualquier inventario. Se usa al cerrar sesion. */
     @Query("DELETE FROM conteo")
-    void borrarConteo();
+    void borrarTodosLosConteos();
 
     /**
      * Sustituye el recuento guardado por el actual.
@@ -107,8 +111,8 @@ public interface ProductoDao {
      * que esto trata de proteger.
      */
     @Transaction
-    default void reemplazarConteo(List<ConteoEntity> lineas) {
-        borrarConteo();
+    default void reemplazarConteo(int inventario, List<ConteoEntity> lineas) {
+        borrarConteo(inventario);
         if (!lineas.isEmpty()) guardarConteo(lineas);
     }
 }

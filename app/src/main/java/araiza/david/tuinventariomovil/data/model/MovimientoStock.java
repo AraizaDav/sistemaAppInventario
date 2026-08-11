@@ -75,10 +75,6 @@ public final class MovimientoStock {
         return stockNuevo - stockAnterior;
     }
 
-    public boolean esEntrada() {
-        return diferencia() > 0;
-    }
-
     /** El primer movimiento de un producto, que es su alta en el inventario. */
     public boolean esAlta() {
         return stockAnterior == 0 && stockNuevo > 0 && "Alta".equalsIgnoreCase(getNota());

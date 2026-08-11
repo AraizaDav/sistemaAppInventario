@@ -3,15 +3,18 @@ package araiza.david.tuinventariomovil.ui;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.TextView;
 
 import java.util.List;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.ColorRes;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
@@ -96,7 +99,7 @@ public class DetalleProductoActivity extends AppCompatActivity {
 
     private void prepararAcciones(int id) {
         // La ficha es de consulta: los cambios se hacen en el formulario de edicion.
-        vista.btnEditar.setVisibility(esAdmin ? View.VISIBLE : View.GONE);
+        vista.barraEditar.setVisibility(esAdmin ? View.VISIBLE : View.GONE);
         vista.btnEditar.setOnClickListener(v -> {
             Intent intent = new Intent(this, EditView.class);
             intent.putExtra(EditView.EXTRA_ID, id);
@@ -171,21 +174,33 @@ public class DetalleProductoActivity extends AppCompatActivity {
         if (stock <= 0) {
             vista.tvAvisoStock.setVisibility(View.VISIBLE);
             vista.tvAvisoStock.setText(R.string.aviso_agotado);
-            vista.tvAvisoStock.setTextColor(getColor(R.color.stock_agotado));
+            pintarPastilla(vista.tvAvisoStock,
+                    R.color.estado_agotado, R.color.estado_agotado_suave);
         } else if (stock <= umbral) {
             vista.tvAvisoStock.setVisibility(View.VISIBLE);
             vista.tvAvisoStock.setText(getResources().getQuantityString(
                     R.plurals.aviso_stock_bajo, umbral, umbral));
-            vista.tvAvisoStock.setTextColor(getColor(R.color.stock_bajo));
+            pintarPastilla(vista.tvAvisoStock, R.color.estado_bajo, R.color.estado_bajo_suave);
         } else {
             vista.tvAvisoStock.setVisibility(View.GONE);
         }
     }
 
+    /**
+     * Da color a una pastilla de estado: fondo suave y letra del tono fuerte.
+     *
+     * El tinte se aplica sobre la vista y no sobre el drawable porque los recursos
+     * comparten ConstantState y tenir uno repintaria todos los demas.
+     */
+    private void pintarPastilla(TextView pastilla, @ColorRes int tinta, @ColorRes int fondo) {
+        pastilla.setTextColor(getColor(tinta));
+        pastilla.setBackgroundTintList(ColorStateList.valueOf(getColor(fondo)));
+    }
+
     private void mostrarImagen(Producto producto) {
         if (!producto.tieneImagen()) {
             Glide.with(this).clear(vista.imgProducto);
-            vista.imgProducto.setImageResource(R.drawable.ic_producto_sin_imagen);
+            vista.imgProducto.setImageResource(R.drawable.img_sin_foto);
             return;
         }
         // fitCenter y no centerCrop: en la ficha interesa ver el producto completo,
@@ -194,8 +209,8 @@ public class DetalleProductoActivity extends AppCompatActivity {
                 .load(Imagenes.url(producto))
                 .signature(Imagenes.firma(producto))
                 .diskCacheStrategy(DiskCacheStrategy.DATA)
-                .placeholder(R.drawable.ic_producto_sin_imagen)
-                .error(R.drawable.ic_producto_sin_imagen)
+                .placeholder(R.drawable.img_sin_foto)
+                .error(R.drawable.img_sin_foto)
                 .fitCenter()
                 .into(vista.imgProducto);
     }
@@ -232,8 +247,9 @@ public class DetalleProductoActivity extends AppCompatActivity {
                 ? R.string.historial_variacion_mas
                 : R.string.historial_variacion_menos, diferencia));
         // Verde lo que entra, rojo lo que sale: se lee de un vistazo sin leer cifras.
-        linea.tvVariacion.setTextColor(getColor(
-                diferencia >= 0 ? R.color.stock_ok : R.color.stock_agotado));
+        pintarPastilla(linea.tvVariacion,
+                diferencia >= 0 ? R.color.estado_ok : R.color.estado_agotado,
+                diferencia >= 0 ? R.color.estado_ok_suave : R.color.estado_agotado_suave);
 
         linea.tvDescripcionMovimiento.setText(movimiento.esAlta()
                 ? getString(R.string.historial_alta, movimiento.getStockNuevo())

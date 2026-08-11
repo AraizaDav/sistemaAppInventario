@@ -217,9 +217,4 @@ public final class EtiquetasPdf {
             marco.setColor(Color.LTGRAY);
         }
     }
-
-    /** Cuántas etiquetas entran en una hoja. */
-    public static int porPagina() {
-        return COLUMNAS * FILAS;
-    }
 }

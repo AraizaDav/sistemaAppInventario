@@ -39,7 +39,10 @@ public class MainActivity extends AppCompatActivity {
 
         vista = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(vista.getRoot());
-        Ui.aplicarInsetsDeSistema(vista.getRoot());
+        // La cabecera de marca llega hasta el borde de la pantalla, asi que el
+        // hueco de la barra de estado se reserva dentro de ella y no en la raiz.
+        Ui.aplicarInsetsSinBordeSuperior(vista.getRoot());
+        Ui.separarDeLaBarraDeEstado(vista.hero);
 
         modelo = new ViewModelProvider(this).get(LoginViewModel.class);
 

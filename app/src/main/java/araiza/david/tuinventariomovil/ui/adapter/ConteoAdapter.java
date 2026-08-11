@@ -93,16 +93,17 @@ public class ConteoAdapter extends ListAdapter<Conteo.Linea, ConteoAdapter.Linea
             // El texto dice directamente si sobra o falta: obligar a restar dos
             // cifras mentalmente, con el movil en una mano, es pedir errores.
             if (diferencia == 0) {
-                comparacion = contexto.getString(R.string.conteo_cuadra, linea.registrado());
-                color = R.color.stock_ok;
+                comparacion = contexto.getResources().getQuantityString(
+                        R.plurals.conteo_cuadra, linea.registrado(), linea.registrado());
+                color = R.color.estado_ok;
             } else if (diferencia > 0) {
                 comparacion = contexto.getString(R.string.conteo_sobran,
                         linea.contado(), linea.registrado(), diferencia);
-                color = R.color.stock_bajo;
+                color = R.color.estado_bajo;
             } else {
                 comparacion = contexto.getString(R.string.conteo_faltan,
                         linea.contado(), linea.registrado(), -diferencia);
-                color = R.color.stock_agotado;
+                color = R.color.estado_agotado;
             }
 
             vista.tvComparacionConteo.setText(comparacion);

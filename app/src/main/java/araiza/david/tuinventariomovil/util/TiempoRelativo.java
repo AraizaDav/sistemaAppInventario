@@ -19,16 +19,27 @@ public final class TiempoRelativo {
     private TiempoRelativo() {
     }
 
+    /**
+     * Resuelve un texto que depende de la cantidad.
+     *
+     * Hace falta para los días, que son la única unidad que se declina en
+     * castellano: «hace 1 día» frente a «hace 2 días». Minutos y horas usan
+     * abreviatura y no cambian.
+     */
+    public interface SegunCantidad {
+        String texto(long cantidad);
+    }
+
     /** Las piezas del texto; salen de los recursos para no fijar el idioma aquí. */
     public static final class Plantilla {
 
         private final String recien;
         private final String minutos;
         private final String horas;
-        private final String dias;
+        private final SegunCantidad dias;
 
         public Plantilla(@NonNull String recien, @NonNull String minutos,
-                         @NonNull String horas, @NonNull String dias) {
+                         @NonNull String horas, @NonNull SegunCantidad dias) {
             this.recien = recien;
             this.minutos = minutos;
             this.horas = horas;
@@ -54,6 +65,6 @@ public final class TiempoRelativo {
         if (horas < 24) return String.format(plantilla.horas, horas);
 
         long dias = TimeUnit.MILLISECONDS.toDays(transcurrido);
-        return String.format(plantilla.dias, dias);
+        return plantilla.dias.texto(dias);
     }
 }

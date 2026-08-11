@@ -46,11 +46,20 @@ public class UserView extends ListadoActivity {
         });
     }
 
+    /**
+     * Escanear lleva directamente a la ficha del producto.
+     *
+     * Antes filtraba el listado, lo que obligaba a tocar la fila resultante y luego
+     * a borrar la busqueda a mano. Pero consultar un producto concreto es justo el
+     * trabajo de este rol, y en la ficha es donde estan el precio y las existencias
+     * a tamano legible. El administrador conserva su comportamiento, que es abrir
+     * el ajuste rapido de stock.
+     */
     @Override
     protected void alLeerCodigo(@NonNull String codigo) {
         Producto encontrado = modelo.buscarPorCodigo(codigo);
         if (encontrado != null) {
-            filtrarPorCodigo(codigo);
+            abrirFicha(encontrado);
         } else {
             Ui.aviso(vista.getRoot(), getString(R.string.msg_escaneo_no_encontrado));
         }

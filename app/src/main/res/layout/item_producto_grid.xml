@@ -2,8 +2,11 @@
     Variante en cuadricula de item_producto.xml.
 
     Mantiene EXACTAMENTE los mismos identificadores para poder reutilizar
-    ItemProductoBinding.bind(): si se añade una vista con id a uno de los dos
-    layouts, hay que añadirla también al otro.
+    ItemProductoBinding.bind(): si se anade una vista con id a uno de los dos
+    layouts, hay que anadirla tambien al otro.
+
+    Aqui manda la foto: ocupa todo el ancho de la tarjeta y el texto queda debajo,
+    que es como se reconoce un producto cuando se navega en cuadricula.
 -->
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -11,8 +14,10 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="4dp"
-    android:layout_marginVertical="6dp">
+    android:layout_marginHorizontal="5dp"
+    android:layout_marginVertical="5dp"
+    android:clickable="true"
+    android:focusable="true">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -22,46 +27,42 @@
         <ImageView
             android:id="@+id/imgProducto"
             android:layout_width="0dp"
-            android:layout_height="120dp"
+            android:layout_height="0dp"
             android:background="@drawable/bg_imagen_producto"
-            android:backgroundTint="?android:attr/colorBackground"
             android:contentDescription="@string/desc_foto_producto"
             android:scaleType="centerCrop"
+            app:layout_constraintDimensionRatio="1:1"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            tools:src="@drawable/ic_producto_sin_imagen" />
+            tools:src="@drawable/img_sin_foto" />
 
-        <!-- Marca de seleccion. Va encima de la foto porque es el elemento mas
-             grande y estable de la fila, y ahi se ve tanto en lista como en
-             cuadricula sin desplazar nada. -->
         <ImageView
             android:id="@+id/iconoSeleccion"
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:background="@drawable/bg_seleccion"
             android:contentDescription="@null"
-            android:scaleType="center"
+            android:padding="40dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_check"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="@id/imgProducto"
             app:layout_constraintEnd_toEndOf="@id/imgProducto"
             app:layout_constraintStart_toStartOf="@id/imgProducto"
             app:layout_constraintTop_toTopOf="@id/imgProducto"
-            app:tint="@color/white" />
-
+            app:tint="@color/blanco" />
 
         <TextView
             android:id="@+id/tvNombreProducto"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="12dp"
             android:ellipsize="end"
             android:maxLines="2"
             android:minLines="2"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="15sp"
-            android:textStyle="bold"
+            android:textAppearance="@style/Texto.TI.Encabezado"
+            android:textSize="14sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/imgProducto"
@@ -71,7 +72,7 @@
             android:id="@+id/tvPrecioProducto"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="6dp"
             android:textColor="?attr/colorPrimary"
             android:textSize="15sp"
             android:textStyle="bold"
@@ -81,18 +82,17 @@
 
         <TextView
             android:id="@+id/tvStockProducto"
+            style="@style/Texto.TI.Pastilla"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_badge_stock"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="2dp"
-            android:textColor="@color/white"
+            android:layout_marginTop="6dp"
             android:textSize="11sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="@id/tvPrecioProducto"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/tvPrecioProducto"
-            tools:text="Stock: 12" />
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvPrecioProducto"
+            tools:background="@drawable/bg_pastilla"
+            tools:backgroundTint="@color/estado_ok_suave"
+            tools:text="12 piezas"
+            tools:textColor="@color/estado_ok" />
 
         <!-- Ocultos en cuadricula; existen para compartir el binding con la lista. -->
         <TextView
@@ -102,7 +102,7 @@
             android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvPrecioProducto"
+            app:layout_constraintTop_toBottomOf="@id/tvStockProducto"
             tools:ignore="MissingConstraints" />
 
         <TextView
@@ -120,13 +120,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:barrierDirection="bottom"
-            app:constraint_referenced_ids="tvPrecioProducto,tvStockProducto" />
+            app:constraint_referenced_ids="tvStockProducto" />
 
         <LinearLayout
             android:id="@+id/grupoAcciones"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
             android:orientation="horizontal"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -134,22 +134,24 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnPrimario"
-                style="@style/Widget.TuInventario.Boton.Accion.Editar"
+                style="@style/Widget.TI.Boton.Fila"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
+                android:layout_height="38dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:paddingHorizontal="4dp"
+                android:paddingHorizontal="2dp"
                 android:textSize="11sp"
                 tools:text="@string/accion_editar" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSecundario"
-                style="@style/Widget.TuInventario.Boton.Accion.Eliminar"
+                style="@style/Widget.TI.Boton.Fila"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
+                android:layout_height="38dp"
                 android:layout_weight="1"
-                android:paddingHorizontal="4dp"
+                android:backgroundTint="@color/peligro_contenedor"
+                android:paddingHorizontal="2dp"
+                android:textColor="@color/sobre_peligro_contenedor"
                 android:textSize="11sp"
                 tools:text="@string/accion_eliminar" />
         </LinearLayout>

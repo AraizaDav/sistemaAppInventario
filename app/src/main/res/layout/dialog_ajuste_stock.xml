@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
+<?xml version="1.0" encoding="utf-8"?><!--
     Ajuste rapido de existencias tras escanear un producto.
 
     Deliberadamente no ofrece editar precio, nombre ni foto: la accion cotidiana es
@@ -21,27 +20,25 @@
         android:id="@+id/tvNombreProducto"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:maxLines="2"
         android:ellipsize="end"
-        android:textColor="?attr/colorOnSurface"
-        android:textSize="18sp"
-        android:textStyle="bold"
+        android:maxLines="2"
+        android:textAppearance="@style/Texto.TI.Titulo"
+        android:textSize="20sp"
         tools:text="Lápiz de grafito 5B" />
 
     <TextView
         android:id="@+id/tvStockActual"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:textColor="?android:attr/textColorSecondary"
-        android:textSize="14sp"
+        android:layout_marginTop="4dp"
+        android:textAppearance="@style/Texto.TI.Cuerpo.Suave"
         tools:text="Ahora hay 24" />
 
     <com.google.android.material.button.MaterialButtonToggleGroup
         android:id="@+id/grupoModo"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="20dp"
         app:selectionRequired="true"
         app:singleSelection="true">
 
@@ -51,10 +48,9 @@
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
+            android:minHeight="0dp"
             android:text="@string/ajuste_entrada"
-            android:textSize="12sp" />
+            android:textSize="13sp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnModoSalida"
@@ -62,10 +58,9 @@
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
+            android:minHeight="0dp"
             android:text="@string/ajuste_salida"
-            android:textSize="12sp" />
+            android:textSize="13sp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnModoFijar"
@@ -73,36 +68,36 @@
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
+            android:minHeight="0dp"
             android:text="@string/ajuste_fijar"
-            android:textSize="12sp" />
+            android:textSize="13sp" />
     </com.google.android.material.button.MaterialButtonToggleGroup>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_superficie_suave"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:padding="8dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnMenos"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            style="@style/Widget.TI.Paso"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:backgroundTint="@color/superficie"
             android:contentDescription="@string/desc_ajuste_menos"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:text="−"
-            android:textSize="22sp" />
+            app:icon="@drawable/ic_menos"
+            app:iconSize="24dp" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/layoutCantidad"
+            style="@style/Widget.Material3.TextInputLayout.FilledBox"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginHorizontal="10dp"
             android:layout_weight="1"
             android:hint="@string/ajuste_hint_cantidad">
 
@@ -114,29 +109,33 @@
                 android:inputType="number"
                 android:maxLength="7"
                 android:selectAllOnFocus="true"
-                android:textSize="20sp"
+                android:textSize="22sp"
+                android:textStyle="bold"
                 tools:text="5" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnMas"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            style="@style/Widget.TI.Paso"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:backgroundTint="@color/superficie"
             android:contentDescription="@string/desc_ajuste_mas"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:text="+"
-            android:textSize="22sp" />
+            app:icon="@drawable/ic_mas"
+            app:iconSize="24dp" />
     </LinearLayout>
 
+    <!-- Resultado de la operacion. Es lo que confirma el usuario, asi que se dice
+         en cifras y no solo con el signo del ajuste. -->
     <TextView
         android:id="@+id/tvResultado"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:textSize="15sp"
+        android:layout_marginTop="14dp"
+        android:gravity="center"
+        android:textSize="16sp"
         android:textStyle="bold"
-        tools:text="Quedará en 29" />
+        tools:text="Quedará en 29"
+        tools:textColor="@color/estado_ok" />
 
 </LinearLayout>

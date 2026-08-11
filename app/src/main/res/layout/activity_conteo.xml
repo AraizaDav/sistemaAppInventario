@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
+<?xml version="1.0" encoding="utf-8"?><!--
     Recuento fisico. La pantalla gira alrededor del boton de escanear: durante un
     inventario se pasa producto tras producto sin apartar la vista del estante, asi
     que ese boton ocupa el ancho completo y esta siempre al alcance del pulgar.
@@ -10,38 +9,47 @@
     android:id="@+id/raiz"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
+    android:background="@drawable/bg_pantalla"
     android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorSurface"
         app:navigationContentDescription="@string/desc_regresar"
         app:navigationIcon="@drawable/ic_flecha_atras">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="start|center_vertical"
             android:text="@string/titulo_conteo"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:textAppearance="@style/Texto.TI.Barra" />
     </com.google.android.material.appbar.MaterialToolbar>
 
-    <TextView
-        android:id="@+id/tvResumenConteo"
+    <com.google.android.material.card.MaterialCardView
+        style="@style/Widget.TI.Tarjeta.Marca"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurface"
-        android:paddingStart="16dp"
-        android:paddingTop="4dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="10dp"
-        android:textColor="?android:attr/textColorSecondary"
-        android:textSize="14sp"
-        tools:text="3 productos · 27 unidades · 2 descuadres" />
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="8dp"
+        app:cardCornerRadius="18dp">
+
+        <TextView
+            android:id="@+id/tvResumenConteo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:drawablePadding="10dp"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="14dp"
+            android:textColor="@color/sobre_marca_contenedor"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:drawableStartCompat="@drawable/ic_conteo"
+            app:drawableTint="@color/sobre_marca_contenedor"
+            tools:text="3 productos · 27 unidades · 2 descuadres" />
+    </com.google.android.material.card.MaterialCardView>
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -53,8 +61,9 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="12dp"
+            android:scrollbars="none"
             tools:listitem="@layout/item_conteo" />
 
         <LinearLayout
@@ -66,54 +75,70 @@
             android:orientation="vertical"
             android:padding="32dp">
 
-            <ImageView
-                android:layout_width="96dp"
-                android:layout_height="96dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_escanear"
-                app:tint="?attr/colorOnBackground" />
+            <FrameLayout
+                android:layout_width="112dp"
+                android:layout_height="112dp"
+                android:background="@drawable/bg_circulo"
+                android:backgroundTint="@color/superficie_suave">
+
+                <ImageView
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_escanear"
+                    app:tint="@color/texto_tenue" />
+            </FrameLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="20dp"
                 android:gravity="center"
                 android:text="@string/conteo_vacio"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="16sp" />
+                android:textAppearance="@style/Texto.TI.Encabezado"
+                android:textColor="@color/texto_suave" />
         </LinearLayout>
 
-        <ProgressBar
+        <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/progressConteo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:visibility="gone" />
+            android:indeterminate="true"
+            android:visibility="gone"
+            app:indicatorSize="36dp"
+            app:trackThickness="3dp" />
     </FrameLayout>
 
+    <!-- Barra de acciones fija. Se separa del fondo con una superficie propia para
+         que quede claro que no forma parte de la lista que hay encima. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurface"
+        android:background="@color/superficie"
+        android:elevation="12dp"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:paddingHorizontal="16dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="16dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnEscanearConteo"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="58dp"
             android:text="@string/conteo_escanear"
-            app:icon="@drawable/ic_escanear"
-            app:iconTint="@color/white" />
+            app:icon="@drawable/ic_escanear" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAplicarConteo"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            style="@style/Widget.TI.Boton.Contorno"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
             android:enabled="false"
-            android:text="@string/conteo_aplicar" />
+            android:text="@string/conteo_aplicar"
+            app:icon="@drawable/ic_check" />
     </LinearLayout>
 
 </LinearLayout>

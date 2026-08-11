@@ -228,7 +228,7 @@ public class ProductoAdapter extends ListAdapter<Producto, ProductoAdapter.Produ
             // foto es pequena y el borde es lo que hace evidente que esta marcada.
             var tarjeta = vista.getRoot();
             tarjeta.setStrokeWidth(marcado ? GROSOR_BORDE_SELECCION : 0);
-            tarjeta.setStrokeColor(tarjeta.getContext().getColor(R.color.blue_brand));
+            tarjeta.setStrokeColor(tarjeta.getContext().getColor(R.color.marca));
 
             if (enModoSeleccion()) {
                 vista.grupoAcciones.setVisibility(View.GONE);
@@ -283,29 +283,37 @@ public class ProductoAdapter extends ListAdapter<Producto, ProductoAdapter.Produ
 
             // Con la unidad delante: "8 cajas" dice mucho mas que "8", sobre todo en
             // un inventario donde conviven piezas sueltas, cajas y metros de cable.
-            vista.tvStockProducto.setText(contexto.getString(R.string.formato_stock_unidad,
-                    Unidades.cantidad(contexto, stock, producto.unidadMedida())));
+            vista.tvStockProducto.setText(
+                    Unidades.cantidad(contexto, stock, producto.unidadMedida()));
 
+            // La pastilla es un fondo suave con la letra en el tono fuerte del
+            // mismo estado. Con el fondo saturado que se usaba antes, una lista con
+            // varios agotados se volvia un semaforo dificil de leer.
+            int tinta;
             int fondo;
             if (stock <= 0) {
-                fondo = R.color.stock_agotado;
+                tinta = R.color.estado_agotado;
+                fondo = R.color.estado_agotado_suave;
             } else if (stock <= Preferencias.obtener().umbralStockBajo()) {
                 // El umbral sale de los ajustes. Antes estaba fijo en 5, asi que
                 // cambiarlo pintaba de naranja la ficha pero no la fila del listado.
-                fondo = R.color.stock_bajo;
+                tinta = R.color.estado_bajo;
+                fondo = R.color.estado_bajo_suave;
             } else {
-                fondo = R.color.stock_ok;
+                tinta = R.color.estado_ok;
+                fondo = R.color.estado_ok_suave;
             }
             // El tint va en la vista, no en el drawable: los Drawable de recursos
             // comparten ConstantState y tintar uno repintaria todos los reciclados.
-            vista.tvStockProducto.setBackgroundTintList(ColorStateList.valueOf(
-                    vista.getRoot().getContext().getColor(fondo)));
+            vista.tvStockProducto.setBackgroundTintList(
+                    ColorStateList.valueOf(contexto.getColor(fondo)));
+            vista.tvStockProducto.setTextColor(contexto.getColor(tinta));
         }
 
         private void cargarImagen(Producto producto) {
             if (!producto.tieneImagen()) {
                 Glide.with(vista.imgProducto).clear(vista.imgProducto);
-                vista.imgProducto.setImageResource(R.drawable.ic_producto_sin_imagen);
+                vista.imgProducto.setImageResource(R.drawable.img_sin_foto);
                 return;
             }
             // DATA guarda en disco el JPEG tal cual llego, no el bitmap ya recortado:
@@ -315,8 +323,8 @@ public class ProductoAdapter extends ListAdapter<Producto, ProductoAdapter.Produ
                     .load(Imagenes.url(producto))
                     .signature(Imagenes.firma(producto))
                     .diskCacheStrategy(DiskCacheStrategy.DATA)
-                    .placeholder(R.drawable.ic_producto_sin_imagen)
-                    .error(R.drawable.ic_producto_sin_imagen)
+                    .placeholder(R.drawable.img_sin_foto)
+                    .error(R.drawable.img_sin_foto)
                     .centerCrop()
                     .into(vista.imgProducto);
         }
@@ -334,9 +342,11 @@ public class ProductoAdapter extends ListAdapter<Producto, ProductoAdapter.Produ
 
             // Restaurar es una accion constructiva y editar una de cambio: el color
             // lo distingue sin tener que leer el texto del boton.
-            vista.btnPrimario.setBackgroundTintList(ColorStateList.valueOf(
-                    vista.getRoot().getContext().getColor(
-                            papelera ? R.color.accion_restaurar : R.color.accion_editar)));
+            var contexto = vista.getRoot().getContext();
+            vista.btnPrimario.setBackgroundTintList(ColorStateList.valueOf(contexto.getColor(
+                    papelera ? R.color.accion_restaurar_suave : R.color.accion_editar_suave)));
+            vista.btnPrimario.setTextColor(contexto.getColor(
+                    papelera ? R.color.accion_restaurar : R.color.accion_editar));
         }
 
         void liberarImagen() {

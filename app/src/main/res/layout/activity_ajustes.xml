@@ -1,45 +1,50 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?><!--
+    Ajustes. Agrupados por lo que tocan (quien soy, como se ve, como funciona el
+    inventario, a que servidor apunta) y con la accion destructiva al final, bien
+    separada del resto.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/raiz"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
+    android:background="@drawable/bg_pantalla"
     android:orientation="vertical">
 
-    <androidx.appcompat.widget.Toolbar
+    <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorSurface"
-        android:elevation="4dp"
-        android:theme="@style/Theme.TuInventario.ToolbarIcons"
         app:navigationContentDescription="@string/desc_regresar"
         app:navigationIcon="@drawable/ic_flecha_atras"
         app:popupTheme="?attr/actionBarPopupTheme">
 
         <TextView
-            style="@style/TextoTituloBarra"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="@string/titulo_ajustes" />
-    </androidx.appcompat.widget.Toolbar>
+            android:layout_gravity="start|center_vertical"
+            android:text="@string/titulo_ajustes"
+            android:textAppearance="@style/Texto.TI.Barra" />
+    </com.google.android.material.appbar.MaterialToolbar>
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="24dp">
 
             <!-- Sesion -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.TI.Tarjeta.Marca"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -48,19 +53,22 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="16dp">
+                    android:padding="18dp">
 
                     <ImageView
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:background="@drawable/bg_circulo"
+                        android:backgroundTint="@color/marca"
                         android:contentDescription="@null"
+                        android:padding="13dp"
                         android:src="@drawable/ic_usuario"
-                        app:tint="?attr/colorPrimary" />
+                        app:tint="@color/sobre_marca" />
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
+                        android:layout_marginStart="16dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
 
@@ -68,17 +76,19 @@
                             android:id="@+id/tvUsuario"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textSize="17sp"
-                            android:textStyle="bold"
+                            android:textAppearance="@style/Texto.TI.Encabezado"
+                            android:textColor="@color/sobre_marca_contenedor"
+                            android:textSize="18sp"
                             tools:text="david" />
 
                         <TextView
                             android:id="@+id/tvRol"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textColor="?android:attr/textColorSecondary"
-                            android:textSize="14sp"
+                            android:layout_marginTop="2dp"
+                            android:alpha="0.8"
+                            android:textAppearance="@style/Texto.TI.Etiqueta"
+                            android:textColor="@color/sobre_marca_contenedor"
                             tools:text="Administrador" />
                     </LinearLayout>
                 </LinearLayout>
@@ -86,7 +96,7 @@
 
             <!-- Apariencia -->
             <TextView
-                style="@style/EncabezadoSeccion"
+                style="@style/Texto.TI.Seccion"
                 android:text="@string/seccion_apariencia" />
 
             <com.google.android.material.card.MaterialCardView
@@ -98,28 +108,28 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="8dp">
+                    android:padding="10dp">
 
                     <RadioButton
                         android:id="@+id/temaSistema"
-                        style="@style/OpcionAjuste"
+                        style="@style/Widget.TI.OpcionAjuste"
                         android:text="@string/tema_sistema" />
 
                     <RadioButton
                         android:id="@+id/temaClaro"
-                        style="@style/OpcionAjuste"
+                        style="@style/Widget.TI.OpcionAjuste"
                         android:text="@string/tema_claro" />
 
                     <RadioButton
                         android:id="@+id/temaOscuro"
-                        style="@style/OpcionAjuste"
+                        style="@style/Widget.TI.OpcionAjuste"
                         android:text="@string/tema_oscuro" />
                 </RadioGroup>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Inventario -->
             <TextView
-                style="@style/EncabezadoSeccion"
+                style="@style/Texto.TI.Seccion"
                 android:text="@string/seccion_inventario" />
 
             <com.google.android.material.card.MaterialCardView
@@ -130,30 +140,29 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="18dp">
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/ajuste_umbral_titulo"
-                        android:textColor="?attr/colorOnSurface"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
+                        android:textAppearance="@style/Texto.TI.Encabezado" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
+                        android:layout_marginTop="4dp"
                         android:text="@string/ajuste_umbral_desc"
-                        android:textColor="?android:attr/textColorSecondary"
+                        android:textAppearance="@style/Texto.TI.Cuerpo.Suave"
                         android:textSize="13sp" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/layoutUmbral"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:hint="@string/ajuste_umbral_hint">
+                        android:layout_marginTop="14dp"
+                        android:hint="@string/ajuste_umbral_hint"
+                        app:startIconDrawable="@drawable/ic_alerta">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/txtUmbral"
@@ -162,34 +171,40 @@
                             android:imeOptions="actionDone"
                             android:inputType="number"
                             android:singleLine="true"
-                            android:textColor="?attr/colorOnSurface" />
+                            android:textColor="@color/texto_fuerte" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <!-- SwitchMaterial y no MaterialSwitch: este ultimo es un
-                         componente de Material 3 y exige un tema Theme.Material3;
-                         con el tema Material 2 de la app reventaba al inflar. -->
+                    <com.google.android.material.divider.MaterialDivider
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp" />
+
+                    <!-- SwitchMaterial y no MaterialSwitch por costumbre historica:
+                         con el tema Material 3 actual ambos valen, y cambiarlo
+                         obligaria a tocar AjustesActivity sin ganar nada. -->
                     <com.google.android.material.switchmaterial.SwitchMaterial
                         android:id="@+id/switchAvisoDiario"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="10dp"
                         android:minHeight="48dp"
                         android:text="@string/ajuste_aviso_diario"
-                        android:textColor="?attr/colorOnSurface"
+                        android:textAppearance="@style/Texto.TI.Encabezado"
                         android:textSize="15sp" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/ajuste_aviso_diario_desc"
-                        android:textColor="?android:attr/textColorSecondary"
+                        android:textAppearance="@style/Texto.TI.Cuerpo.Suave"
                         android:textSize="13sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Servidor -->
             <TextView
-                style="@style/EncabezadoSeccion"
+                android:id="@+id/tituloServidor"
+                style="@style/Texto.TI.Seccion"
                 android:text="@string/seccion_servidor" />
 
             <com.google.android.material.card.MaterialCardView
@@ -201,20 +216,20 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="18dp">
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/ajuste_servidor_desc"
-                        android:textColor="?android:attr/textColorSecondary"
+                        android:textAppearance="@style/Texto.TI.Cuerpo.Suave"
                         android:textSize="13sp" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/layoutServidor"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="14dp"
                         android:hint="@string/ajuste_servidor_hint">
 
                         <com.google.android.material.textfield.TextInputEditText
@@ -224,7 +239,7 @@
                             android:imeOptions="actionDone"
                             android:inputType="textUri"
                             android:singleLine="true"
-                            android:textColor="?attr/colorOnSurface" />
+                            android:textColor="@color/texto_fuerte" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <LinearLayout
@@ -235,18 +250,18 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnRestaurarServidor"
-                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            style="@style/Widget.TI.Boton.Contorno"
                             android:layout_width="0dp"
-                            android:layout_height="48dp"
-                            android:layout_marginEnd="8dp"
+                            android:layout_height="50dp"
+                            android:layout_marginEnd="10dp"
                             android:layout_weight="1"
-                            android:text="@string/accion_restaurar_url"
-                            app:cornerRadius="12dp" />
+                            android:text="@string/accion_restaurar_url" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnProbarConexion"
+                            style="@style/Widget.TI.Boton.Tonal"
                             android:layout_width="0dp"
-                            android:layout_height="48dp"
+                            android:layout_height="50dp"
                             android:layout_weight="1"
                             android:text="@string/accion_probar_conexion" />
                     </LinearLayout>
@@ -255,32 +270,37 @@
                         android:id="@+id/estadoConexion"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="12dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:visibility="gone"
                         tools:visibility="visible">
 
-                        <ProgressBar
+                        <com.google.android.material.progressindicator.CircularProgressIndicator
                             android:id="@+id/progressConexion"
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:visibility="gone" />
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:indeterminate="true"
+                            android:visibility="gone"
+                            app:indicatorSize="20dp"
+                            app:trackThickness="2dp" />
 
                         <TextView
                             android:id="@+id/tvEstadoConexion"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
+                            android:layout_marginStart="10dp"
                             android:textSize="14sp"
-                            tools:text="Conexión correcta" />
+                            android:textStyle="bold"
+                            tools:text="Conexión correcta"
+                            tools:textColor="@color/estado_ok" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Acerca de -->
             <TextView
-                style="@style/EncabezadoSeccion"
+                style="@style/Texto.TI.Seccion"
                 android:text="@string/seccion_acerca_de" />
 
             <com.google.android.material.card.MaterialCardView
@@ -290,38 +310,49 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="18dp">
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/app_name"
-                        android:textColor="?attr/colorOnSurface"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
+                    <ImageView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_logo_marca"
+                        app:tint="?attr/colorPrimary" />
 
-                    <TextView
-                        android:id="@+id/tvVersion"
-                        android:layout_width="match_parent"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:textColor="?android:attr/textColorSecondary"
-                        android:textSize="13sp"
-                        tools:text="Versión 2.0" />
+                        android:layout_marginStart="16dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/app_name"
+                            android:textAppearance="@style/Texto.TI.Encabezado" />
+
+                        <TextView
+                            android:id="@+id/tvVersion"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textAppearance="@style/Texto.TI.Etiqueta"
+                            tools:text="Versión 4.0" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCerrarSesion"
-                style="@style/Widget.TuInventario.Boton.Peligro"
+                style="@style/Widget.TI.Boton.Peligro"
                 android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginTop="20dp"
-                android:layout_marginBottom="8dp"
+                android:layout_height="56dp"
+                android:layout_marginTop="28dp"
                 android:text="@string/menu_cerrar_sesion"
-                app:icon="@drawable/ic_cerrar_sesion"
-                app:iconTint="@color/white" />
+                app:icon="@drawable/ic_cerrar_sesion" />
 
         </LinearLayout>
     </ScrollView>

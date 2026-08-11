@@ -35,6 +35,13 @@ public class AvisoStockWorker extends Worker {
         // sentido -y ni siquiera se sabria a quien pertenece-.
         if (!new SessionManager(context).haySesion()) return Result.success();
 
+        // Sin inventario elegido, la consulta pediria el numero 0 y el servidor
+        // responderia 404. Devolver retry ahi dejaria el trabajo reintentando para
+        // siempre contra un error que no se va a arreglar solo.
+        if (Preferencias.obtener().inventarioActivo() == Preferencias.SIN_INVENTARIO) {
+            return Result.success();
+        }
+
         List<Producto> inventario = ProductoRepository.obtener().listarBloqueante();
         if (inventario == null) {
             // El servidor no respondio: se reintenta, que para eso el trabajo tiene

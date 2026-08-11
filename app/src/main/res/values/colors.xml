@@ -1,32 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Paleta del rediseno. Los mismos nombres existen en values-night/colors.xml con
+    los valores del tema oscuro, asi que un layout puede escribir @color/superficie
+    sin preocuparse del modo. Solo los tonos "fijos" (marca_*, blanco, negro) valen
+    igual en ambos temas: son la identidad, no el fondo sobre el que se pintan.
+-->
 <resources>
-    <!-- Identidad de marca -->
-    <color name="blue_brand">#1976D2</color>
-    <color name="blue_dark">#0D47A1</color>
-    <color name="red_error">#D32F2F</color>
-    <color name="white">#FFFFFF</color>
-    <color name="black">#000000</color>
 
-    <!-- Tema claro -->
-    <color name="background_light">#E3F2FD</color>
-    <color name="surface_light">#FFFFFF</color>
-    <color name="text_primary_light">#0D47A1</color>
-    <color name="text_secondary_light">#546E7A</color>
-    <color name="textoSuperiorLight">#0D47A1</color>
+    <!-- Identidad: indigo electrico con acento turquesa. -->
+    <color name="marca_900">#1E1B4B</color>
+    <color name="marca_800">#2E2A78</color>
+    <color name="marca_700">#3730A3</color>
+    <color name="marca_600">#4338CA</color>
+    <color name="marca_500">#4F46E5</color>
+    <color name="marca_400">#7C74F0</color>
+    <color name="marca_300">#A5B4FC</color>
+    <color name="marca_200">#C7D2FE</color>
+    <color name="marca_100">#E7E6FF</color>
 
-    <!-- Tema oscuro -->
-    <color name="background_dark">#0D1B2A</color>
-    <color name="surface_dark">#1B263B</color>
-    <color name="text_primary_dark">#E0E0E0</color>
-    <color name="text_secondary_dark">#A0A0A0</color>
-    <color name="textoSuperiorDark">#FFFFFF</color>
+    <color name="blanco">#FFFFFF</color>
+    <color name="velo_seleccion">#D94F46E5</color>
 
-    <!-- Semaforo de existencias -->
-    <color name="stock_ok">#2E7D32</color>
-    <color name="stock_bajo">#EF6C00</color>
-    <color name="stock_agotado">#C62828</color>
+    <!-- Superficies y texto (tema claro). -->
+    <color name="fondo">#F4F5FA</color>
+    <color name="fondo_degradado">#EAEBF6</color>
+    <color name="superficie">#FFFFFF</color>
+    <color name="superficie_alta">#FFFFFF</color>
+    <color name="superficie_suave">#EEF0F8</color>
+    <color name="borde">#E1E4EF</color>
+    <color name="borde_tenue">#EDEFF6</color>
 
-    <!-- Acciones -->
-    <color name="accion_editar">#F57C00</color>
-    <color name="accion_restaurar">#2E7D32</color>
+    <color name="texto_fuerte">#101526</color>
+    <color name="texto_suave">#5C6478</color>
+    <color name="texto_tenue">#8A92A6</color>
+
+    <!-- Marca aplicada al tema. -->
+    <color name="marca">@color/marca_500</color>
+    <color name="sobre_marca">#FFFFFF</color>
+    <color name="marca_contenedor">@color/marca_100</color>
+    <color name="sobre_marca_contenedor">@color/marca_800</color>
+
+    <color name="acento">#0D9488</color>
+    <color name="acento_contenedor">#CFF3EE</color>
+    <color name="sobre_acento_contenedor">#0B4F49</color>
+
+    <!-- Semaforo de existencias. El tono fuerte se usa como texto o icono; el
+         suave como fondo de la pastilla que lo envuelve. -->
+    <color name="estado_ok">#047857</color>
+    <color name="estado_ok_suave">#D5F3E7</color>
+    <color name="estado_bajo">#B45309</color>
+    <color name="estado_bajo_suave">#FDEFD3</color>
+    <color name="estado_agotado">#C62B2B</color>
+    <color name="estado_agotado_suave">#FBE0DF</color>
+
+    <color name="peligro">#C62B2B</color>
+    <color name="sobre_peligro">#FFFFFF</color>
+    <color name="peligro_contenedor">#FBE0DF</color>
+    <color name="sobre_peligro_contenedor">#8A1A1A</color>
+
+    <!-- Acciones de fila: editar y restaurar se distinguen por color sin leer. -->
+    <color name="accion_editar">#B45309</color>
+    <color name="accion_editar_suave">#FDEFD3</color>
+    <color name="accion_restaurar">#047857</color>
+    <color name="accion_restaurar_suave">#D5F3E7</color>
 </resources>

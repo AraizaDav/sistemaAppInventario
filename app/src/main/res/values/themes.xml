@@ -1,60 +1,113 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Un unico tema para claro y oscuro: los valores cambian solos porque cada color
+    que se nombra aqui tiene su version en values-night/colors.xml. Antes habia dos
+    copias del tema que se desincronizaban en cuanto se tocaba una sola.
+-->
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-    <style name="Theme.TuInventarioMovil" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/blue_brand</item>
-        <item name="colorPrimaryVariant">@color/blue_dark</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <item name="colorSecondary">@color/blue_brand</item>
-        <item name="colorError">@color/red_error</item>
+    <style name="Theme.TuInventarioMovil" parent="Theme.Material3.DayNight.NoActionBar">
 
-        <item name="android:colorBackground">@color/background_light</item>
-        <item name="colorOnBackground">@color/text_primary_light</item>
-        <item name="colorSurface">@color/surface_light</item>
-        <item name="colorOnSurface">@color/text_primary_light</item>
-        <item name="android:textColorSecondary">@color/text_secondary_light</item>
-        <item name="colorDeTextoSuperior">@color/textoSuperiorLight</item>
+        <!-- Marca -->
+        <item name="colorPrimary">@color/marca</item>
+        <item name="colorOnPrimary">@color/sobre_marca</item>
+        <item name="colorPrimaryContainer">@color/marca_contenedor</item>
+        <item name="colorOnPrimaryContainer">@color/sobre_marca_contenedor</item>
 
-        <item name="actionBarPopupTheme">@style/Theme.TuInventario.PopupOverlay</item>
-        <item name="materialButtonStyle">@style/Widget.TuInventario.Boton</item>
-        <item name="textInputStyle">@style/Widget.TuInventario.CampoTexto</item>
-        <item name="materialCardViewStyle">@style/Widget.TuInventario.Tarjeta</item>
-        <item name="materialAlertDialogTheme">@style/Theme.TuInventario.Dialogo</item>
+        <item name="colorSecondary">@color/marca</item>
+        <item name="colorOnSecondary">@color/sobre_marca</item>
+        <item name="colorSecondaryContainer">@color/marca_contenedor</item>
+        <item name="colorOnSecondaryContainer">@color/sobre_marca_contenedor</item>
 
-        <!-- Desde Android 15 el contraste de las barras lo aporta el propio contenido.
-             Estos valores siguen aplicando en versiones anteriores. -->
-        <item name="android:statusBarColor">@color/surface_light</item>
-        <item name="android:navigationBarColor">@color/background_light</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="colorTertiary">@color/acento</item>
+        <item name="colorOnTertiary">@color/blanco</item>
+        <item name="colorTertiaryContainer">@color/acento_contenedor</item>
+        <item name="colorOnTertiaryContainer">@color/sobre_acento_contenedor</item>
+
+        <item name="colorError">@color/peligro</item>
+        <item name="colorOnError">@color/sobre_peligro</item>
+        <item name="colorErrorContainer">@color/peligro_contenedor</item>
+        <item name="colorOnErrorContainer">@color/sobre_peligro_contenedor</item>
+
+        <!-- Superficies -->
+        <item name="android:colorBackground">@color/fondo</item>
+        <item name="colorOnBackground">@color/texto_fuerte</item>
+        <item name="colorSurface">@color/superficie</item>
+        <item name="colorOnSurface">@color/texto_fuerte</item>
+        <item name="colorSurfaceVariant">@color/superficie_suave</item>
+        <item name="colorOnSurfaceVariant">@color/texto_suave</item>
+        <item name="colorSurfaceContainerLowest">@color/superficie</item>
+        <item name="colorSurfaceContainerLow">@color/superficie</item>
+        <item name="colorSurfaceContainer">@color/superficie_alta</item>
+        <item name="colorSurfaceContainerHigh">@color/superficie_alta</item>
+        <item name="colorSurfaceContainerHighest">@color/superficie_suave</item>
+        <item name="colorOutline">@color/borde</item>
+        <item name="colorOutlineVariant">@color/borde_tenue</item>
+
+        <item name="android:textColorPrimary">@color/texto_fuerte</item>
+        <item name="android:textColorSecondary">@color/texto_suave</item>
+        <item name="android:textColorHint">@color/texto_tenue</item>
+        <item name="colorDeTextoSuperior">@color/texto_fuerte</item>
+
+        <!-- Material 3 tine las superficies elevadas con el color de marca. Con
+             una paleta propia eso ensucia el blanco de las tarjetas, asi que la
+             elevacion se expresa solo con la sombra. -->
+        <item name="elevationOverlayEnabled">false</item>
+
+        <!-- Forma: esquinas generosas y consistentes en toda la app. -->
+        <item name="shapeAppearanceCornerExtraSmall">@style/Forma.TI.Micro</item>
+        <item name="shapeAppearanceCornerSmall">@style/Forma.TI.Pequena</item>
+        <item name="shapeAppearanceCornerMedium">@style/Forma.TI.Media</item>
+        <item name="shapeAppearanceCornerLarge">@style/Forma.TI.Grande</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/Forma.TI.Extra</item>
+
+        <!-- Componentes por defecto -->
+        <item name="materialButtonStyle">@style/Widget.TI.Boton</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.TI.Boton.Contorno</item>
+        <item name="borderlessButtonStyle">@style/Widget.TI.Boton.Texto</item>
+        <item name="textInputStyle">@style/Widget.TI.Campo</item>
+        <item name="materialCardViewStyle">@style/Widget.TI.Tarjeta</item>
+        <item name="chipStyle">@style/Widget.TI.Chip</item>
+        <item name="toolbarStyle">@style/Widget.TI.Barra</item>
+        <item name="floatingActionButtonStyle">@style/Widget.TI.Fab</item>
+        <item name="extendedFloatingActionButtonStyle">@style/Widget.TI.FabExtendido</item>
+        <item name="materialAlertDialogTheme">@style/Theme.TI.Dialogo</item>
+        <item name="bottomSheetDialogTheme">@style/Theme.TI.HojaInferior</item>
+        <item name="snackbarStyle">@style/Widget.TI.Snackbar</item>
+        <item name="materialDividerStyle">@style/Widget.TI.Divisor</item>
+        <item name="actionBarPopupTheme">@style/Theme.TI.Popup</item>
+
+        <!-- Barras del sistema: el contenido de la app llega hasta ellas, asi que
+             van transparentes y el contraste lo pone el propio fondo. -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">@bool/barras_claras</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">@bool/barras_claras</item>
         <item name="android:enforceStatusBarContrast" tools:targetApi="q">false</item>
         <item name="android:enforceNavigationBarContrast" tools:targetApi="q">false</item>
+
+        <item name="android:windowActivityTransitions">true</item>
+        <item name="android:windowAnimationStyle">@style/Animacion.TI.Pantalla</item>
     </style>
 
-    <style name="Theme.TuInventario.PopupOverlay" parent="ThemeOverlay.AppCompat.DayNight">
-        <item name="android:colorBackground">@color/surface_light</item>
-        <item name="colorSurface">@color/surface_light</item>
-        <item name="android:textColor">@color/text_primary_light</item>
-        <item name="android:textColorPrimary">@color/text_primary_light</item>
+    <!-- Popups y menus emergentes de la barra superior. -->
+    <style name="Theme.TI.Popup" parent="ThemeOverlay.Material3">
+        <item name="android:colorBackground">@color/superficie_alta</item>
+        <item name="colorSurface">@color/superficie_alta</item>
+        <item name="android:textColorPrimary">@color/texto_fuerte</item>
     </style>
 
-    <style name="Theme.TuInventario.ToolbarIcons" parent="ThemeOverlay.AppCompat.ActionBar">
-        <item name="colorControlNormal">@color/textoSuperiorLight</item>
-        <item name="android:textColorPrimary">@color/textoSuperiorLight</item>
-        <item name="titleTextColor">@color/textoSuperiorLight</item>
-    </style>
-
-    <!-- Tema del splash: la ventana ya muestra la imagen antes de inflar el layout,
-         asi que no hay parpadeo blanco al arrancar. -->
-    <!-- Desde Android 12 el sistema pinta su propia pantalla de arranque antes que
-         la nuestra. Sin declararla aqui salia con los colores por defecto y se veian
-         dos arranques seguidos; asi el sistema usa el mismo fondo y el mismo icono,
-         y el paso a la pantalla de bienvenida es continuo. -->
+    <!--
+        Pantalla de arranque. Se declara aqui tambien para Android 12+, que pinta su
+        propia ventana antes que la nuestra: con el mismo fondo y el mismo icono el
+        paso a la bienvenida es continuo en lugar de verse dos arranques.
+    -->
     <style name="Theme.TuInventario.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/black</item>
+        <item name="windowSplashScreenBackground">@color/marca_900</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/Theme.TuInventarioMovil</item>
-        <item name="android:statusBarColor">@color/black</item>
-        <item name="android:navigationBarColor">@color/black</item>
+        <item name="android:statusBarColor">@color/marca_900</item>
+        <item name="android:navigationBarColor">@color/marca_900</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 

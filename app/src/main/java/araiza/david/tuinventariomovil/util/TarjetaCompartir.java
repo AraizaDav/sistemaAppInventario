@@ -203,7 +203,10 @@ public final class TarjetaCompartir {
         tarjeta.tvNombre.setText(producto.getNombre());
         tarjeta.tvPrecio.setText(Ui.moneda(producto.getPrecio()));
         tarjeta.tvPrecioUnitario.setText(Ui.moneda(producto.getPrecio()));
-        tarjeta.tvStock.setText(String.valueOf(producto.getStock()));
+        // Con la unidad, como en el listado y en la ficha: una tarjeta que dice
+        // "8" donde la app dice "8 cajas" siembra la duda de cual es la buena.
+        tarjeta.tvStock.setText(Unidades.cantidad(contexto, producto.getStock(),
+                producto.unidadMedida()));
 
         String descripcion = producto.getDescripcion();
         tarjeta.tvDescripcion.setText(descripcion);
@@ -212,7 +215,7 @@ public final class TarjetaCompartir {
         if (foto != null) {
             tarjeta.imgProducto.setImageBitmap(foto);
         } else {
-            tarjeta.imgProducto.setImageResource(R.drawable.ic_producto_sin_imagen);
+            tarjeta.imgProducto.setImageResource(R.drawable.img_sin_foto);
         }
 
         if (codigo != null) {
@@ -236,12 +239,12 @@ public final class TarjetaCompartir {
         if (stock <= 0) {
             aviso.setVisibility(View.VISIBLE);
             aviso.setText(R.string.aviso_agotado);
-            aviso.setTextColor(contexto.getColor(R.color.stock_agotado));
+            aviso.setTextColor(contexto.getColor(R.color.estado_agotado));
         } else if (stock <= umbral) {
             aviso.setVisibility(View.VISIBLE);
             aviso.setText(contexto.getResources().getQuantityString(
                     R.plurals.aviso_stock_bajo, umbral, umbral));
-            aviso.setTextColor(contexto.getColor(R.color.stock_bajo));
+            aviso.setTextColor(contexto.getColor(R.color.estado_bajo));
         } else {
             aviso.setVisibility(View.GONE);
         }

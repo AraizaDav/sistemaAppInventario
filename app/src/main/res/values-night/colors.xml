@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Tema oscuro. Mismos nombres que values/colors.xml (ver la nota de ese archivo).
+    No es el claro invertido: sobre fondo oscuro la marca se aclara para conservar
+    contraste, y los estados usan tonos pastel en lugar de los saturados del claro.
+-->
+<resources>
+
+    <color name="fondo">#090C14</color>
+    <color name="fondo_degradado">#0E1220</color>
+    <color name="superficie">#121724</color>
+    <color name="superficie_alta">#1A2030</color>
+    <color name="superficie_suave">#1E2434</color>
+    <color name="borde">#2A3245</color>
+    <color name="borde_tenue">#1C2231</color>
+
+    <color name="texto_fuerte">#ECEFF7</color>
+    <color name="texto_suave">#9BA4B9</color>
+    <color name="texto_tenue">#6E778D</color>
+
+    <color name="marca">@color/marca_300</color>
+    <color name="sobre_marca">@color/marca_900</color>
+    <color name="marca_contenedor">#2B2A66</color>
+    <color name="sobre_marca_contenedor">@color/marca_200</color>
+
+    <color name="acento">#2DD4BF</color>
+    <color name="acento_contenedor">#0B4F49</color>
+    <color name="sobre_acento_contenedor">#B6F2EA</color>
+
+    <color name="estado_ok">#34D399</color>
+    <color name="estado_ok_suave">#10312A</color>
+    <color name="estado_bajo">#FBBF24</color>
+    <color name="estado_bajo_suave">#3A2C10</color>
+    <color name="estado_agotado">#F87171</color>
+    <color name="estado_agotado_suave">#3A1A1C</color>
+
+    <color name="peligro">#F87171</color>
+    <color name="sobre_peligro">#4A1113</color>
+    <color name="peligro_contenedor">#4A1113</color>
+    <color name="sobre_peligro_contenedor">#FFD9D6</color>
+
+    <color name="accion_editar">#FBBF24</color>
+    <color name="accion_editar_suave">#3A2C10</color>
+    <color name="accion_restaurar">#34D399</color>
+    <color name="accion_restaurar_suave">#10312A</color>
+</resources>

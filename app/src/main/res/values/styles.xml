@@ -1,102 +1,340 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Vocabulario visual de la app. Cualquier pantalla deberia poder construirse
+    combinando estos estilos; si un layout necesita fijar tamanos o colores a mano
+    es senal de que falta un estilo aqui.
+-->
 <resources>
 
-    <!-- Estilos compartidos por los temas claro y oscuro. -->
+    <!-- ============ Forma ============ -->
+    <style name="Forma.TI.Micro" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">8dp</item>
+    </style>
 
-    <style name="Widget.TuInventario.Boton" parent="Widget.MaterialComponents.Button">
-        <item name="cornerRadius">12dp</item>
+    <style name="Forma.TI.Pequena" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
+    <style name="Forma.TI.Media" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">18dp</item>
+    </style>
+
+    <style name="Forma.TI.Grande" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+
+    <style name="Forma.TI.Extra" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">32dp</item>
+    </style>
+
+    <style name="Forma.TI.Pastilla" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- ============ Tipografia ============ -->
+    <!-- Una escala corta y con nombres de rol: mientras los tamanos se escribian
+         sueltos en cada layout, dos titulos equivalentes acababan con 20 y 22sp. -->
+    <style name="Texto.TI.Display" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:textColor">@color/texto_fuerte</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:letterSpacing">0.02</item>
-        <item name="backgroundTint">@color/blue_brand</item>
-        <item name="android:textColor">@color/white</item>
+        <item name="android:letterSpacing">-0.02</item>
     </style>
 
-    <style name="Widget.TuInventario.Boton.Peligro">
-        <item name="backgroundTint">@color/red_error</item>
+    <style name="Texto.TI.Titulo" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textColor">@color/texto_fuerte</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.015</item>
     </style>
 
-    <style name="Widget.TuInventario.Boton.Accion" parent="Widget.MaterialComponents.Button">
-        <item name="cornerRadius">10dp</item>
+    <style name="Texto.TI.Barra" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textColor">@color/texto_fuerte</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+
+    <style name="Texto.TI.Encabezado" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textColor">@color/texto_fuerte</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Texto.TI.Cuerpo" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">@color/texto_fuerte</item>
+    </style>
+
+    <style name="Texto.TI.Cuerpo.Suave">
+        <item name="android:textColor">@color/texto_suave</item>
+    </style>
+
+    <style name="Texto.TI.Etiqueta" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textColor">@color/texto_suave</item>
+    </style>
+
+    <!-- Rotulo de seccion: mayusculas pequenas y espaciadas. -->
+    <style name="Texto.TI.Seccion" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:layout_marginTop">24dp</item>
+        <item name="android:layout_marginBottom">10dp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/texto_tenue</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.12</item>
+    </style>
+
+    <!-- Cifra de un indicador. Tabular para que dos tarjetas contiguas no bailen
+         al actualizarse los numeros. -->
+    <style name="Texto.TI.Metrica" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textColor">@color/texto_fuerte</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="Texto.TI.Metrica.Grande" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:textColor">@color/texto_fuerte</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- Pastilla de estado (existencias, diferencias del recuento). El fondo y el
+         color de letra los pone quien la usa, segun el estado. -->
+    <style name="Texto.TI.Pastilla" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:background">@drawable/bg_pastilla</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- ============ Botones ============ -->
+    <style name="Widget.TI.Boton" parent="Widget.Material3.Button">
+        <item name="android:minHeight">54dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">18dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="iconPadding">10dp</item>
+        <item name="iconSize">20dp</item>
+    </style>
+
+    <style name="Widget.TI.Boton.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minHeight">54dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">18dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="iconSize">20dp</item>
+    </style>
+
+    <style name="Widget.TI.Boton.Contorno" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">54dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">18dp</item>
+        <item name="strokeColor">@color/borde</item>
+        <item name="strokeWidth">1.5dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/texto_fuerte</item>
+        <item name="iconTint">@color/texto_suave</item>
+        <item name="iconSize">20dp</item>
+    </style>
+
+    <style name="Widget.TI.Boton.Texto" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">bold</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="iconSize">20dp</item>
+    </style>
+
+    <style name="Widget.TI.Boton.Peligro" parent="Widget.TI.Boton">
+        <item name="backgroundTint">@color/peligro_contenedor</item>
+        <item name="android:textColor">@color/sobre_peligro_contenedor</item>
+        <item name="iconTint">@color/sobre_peligro_contenedor</item>
+    </style>
+
+    <!-- Boton compacto para las acciones de una fila. -->
+    <style name="Widget.TI.Boton.Fila" parent="Widget.Material3.Button.TonalButton">
         <item name="android:minWidth">0dp</item>
         <item name="android:minHeight">0dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:paddingStart">14dp</item>
         <item name="android:paddingEnd">14dp</item>
+        <item name="cornerRadius">12dp</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/white</item>
+        <item name="android:textAllCaps">false</item>
     </style>
 
-    <style name="Widget.TuInventario.Boton.Accion.Editar">
-        <item name="backgroundTint">@color/accion_editar</item>
+    <!-- Icono pulsable circular (escanear, opciones, pasos). -->
+    <style name="Widget.TI.BotonIcono" parent="Widget.Material3.Button.IconButton">
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="iconTint">@color/texto_suave</item>
+        <item name="iconSize">22dp</item>
     </style>
 
-    <style name="Widget.TuInventario.Boton.Accion.Eliminar">
-        <item name="backgroundTint">@color/red_error</item>
+    <style name="Widget.TI.BotonIcono.Relleno" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="iconSize">22dp</item>
     </style>
 
-    <style name="Widget.TuInventario.CampoTexto" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
-        <item name="boxCornerRadiusTopStart">12dp</item>
-        <item name="boxCornerRadiusTopEnd">12dp</item>
-        <item name="boxCornerRadiusBottomStart">12dp</item>
-        <item name="boxCornerRadiusBottomEnd">12dp</item>
-        <item name="boxBackgroundColor">?attr/colorSurface</item>
-        <item name="boxStrokeColor">@color/blue_brand</item>
-        <item name="hintTextColor">@color/blue_brand</item>
+    <style name="Widget.TI.Paso" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="iconSize">20dp</item>
+        <item name="iconTint">?attr/colorPrimary</item>
+        <item name="backgroundTint">@color/superficie_suave</item>
+        <item name="shapeAppearance">@style/Forma.TI.Pastilla</item>
     </style>
 
-    <style name="Widget.TuInventario.Tarjeta" parent="Widget.MaterialComponents.CardView">
-        <item name="cardCornerRadius">16dp</item>
-        <item name="cardElevation">3dp</item>
-        <item name="cardBackgroundColor">?attr/colorSurface</item>
+    <style name="Widget.TI.Fab" parent="Widget.Material3.FloatingActionButton.Primary">
+        <item name="shapeAppearance">@style/Forma.TI.Grande</item>
     </style>
 
-    <style name="Widget.TuInventario.BotonIcono" parent="Widget.AppCompat.ImageButton">
-        <item name="android:background">@drawable/bg_pildora</item>
-        <item name="android:backgroundTint">?attr/colorSurface</item>
-        <item name="android:scaleType">centerInside</item>
-        <item name="android:padding">10dp</item>
-        <item name="tint">@color/blue_brand</item>
-    </style>
-
-    <style name="Theme.TuInventario.Dialogo" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
-        <item name="colorPrimary">@color/blue_brand</item>
-        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.TuInventario.Dialogo</item>
-    </style>
-
-    <style name="ShapeAppearance.TuInventario.Dialogo" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">20dp</item>
-    </style>
-
-    <style name="TextoTituloBarra">
-        <item name="android:textSize">20sp</item>
+    <style name="Widget.TI.FabExtendido" parent="Widget.Material3.ExtendedFloatingActionButton.Primary">
+        <item name="shapeAppearance">@style/Forma.TI.Grande</item>
+        <item name="android:textAllCaps">false</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:letterSpacing">0.05</item>
-        <item name="android:textColor">?attr/colorDeTextoSuperior</item>
+        <item name="android:textSize">15sp</item>
     </style>
 
+    <!-- ============ Contenedores ============ -->
+    <!-- Tarjeta plana con borde: a igualdad de jerarquia, un contorno fino separa
+         mejor que una sombra, y evita el aspecto sucio de apilar elevaciones. -->
+    <style name="Widget.TI.Tarjeta" parent="Widget.Material3.CardView.Filled">
+        <item name="cardCornerRadius">22dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="cardBackgroundColor">@color/superficie</item>
+        <item name="strokeColor">@color/borde</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="rippleColor">?attr/colorPrimary</item>
+    </style>
 
-    <style name="EncabezadoSeccion">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">20dp</item>
-        <item name="android:layout_marginBottom">8dp</item>
-        <item name="android:layout_marginStart">4dp</item>
-        <item name="android:textAllCaps">true</item>
-        <item name="android:textColor">?attr/colorPrimary</item>
+    <!-- Variante para lo que debe destacar sobre el resto de tarjetas. -->
+    <style name="Widget.TI.Tarjeta.Elevada">
+        <item name="cardElevation">6dp</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="cardBackgroundColor">@color/superficie_alta</item>
+    </style>
+
+    <style name="Widget.TI.Tarjeta.Marca">
+        <item name="cardBackgroundColor">@color/marca_contenedor</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <style name="Widget.TI.Barra" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="titleTextColor">@color/texto_fuerte</item>
+        <item name="subtitleTextColor">@color/texto_suave</item>
+        <item name="navigationIconTint">@color/texto_fuerte</item>
+        <item name="android:elevation">0dp</item>
+    </style>
+
+    <style name="Widget.TI.Divisor" parent="Widget.Material3.MaterialDivider">
+        <item name="dividerColor">@color/borde_tenue</item>
+        <item name="dividerThickness">1dp</item>
+    </style>
+
+    <style name="Widget.TI.Snackbar" parent="Widget.Material3.Snackbar">
+        <item name="shapeAppearance">@style/Forma.TI.Media</item>
+    </style>
+
+    <!-- ============ Entradas ============ -->
+    <style name="Widget.TI.Campo" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="shapeAppearanceOverlay">@style/Forma.TI.Media</item>
+        <item name="boxBackgroundColor">@color/superficie</item>
+        <item name="boxStrokeColor">@color/selector_borde_campo</item>
+        <item name="boxStrokeWidth">1.5dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="hintTextColor">?attr/colorPrimary</item>
+        <item name="android:textColorHint">@color/texto_tenue</item>
+        <item name="startIconTint">@color/texto_suave</item>
+        <item name="endIconTint">@color/texto_suave</item>
+    </style>
+
+    <style name="Widget.TI.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textStyle">bold</item>
         <item name="android:textSize">13sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:letterSpacing">0.06</item>
+        <item name="chipBackgroundColor">@color/selector_fondo_chip</item>
+        <item name="chipStrokeColor">@color/selector_borde_chip</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="android:textColor">@color/selector_texto_chip</item>
+        <item name="chipMinHeight">38dp</item>
+        <item name="checkedIconVisible">false</item>
     </style>
 
-    <style name="OpcionAjuste">
+    <!-- El SearchView es una vista del sistema y no lee los colores de Material:
+         sin este overlay el texto escrito sale del color por defecto de la
+         plataforma y en tema oscuro queda ilegible. -->
+    <style name="Theme.TI.Buscador" parent="">
+        <item name="android:textColor">@color/texto_fuerte</item>
+        <item name="android:textColorPrimary">@color/texto_fuerte</item>
+        <item name="android:textColorHint">@color/texto_tenue</item>
+        <item name="colorControlNormal">@color/texto_suave</item>
+        <item name="colorControlActivated">@color/marca</item>
+    </style>
+
+    <!-- ============ Superficies emergentes ============ -->
+    <style name="Theme.TI.Dialogo" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorPrimary">@color/marca</item>
+        <item name="colorSurface">@color/superficie_alta</item>
+        <item name="alertDialogStyle">@style/Widget.TI.Dialogo</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.TI.Boton.Texto</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.TI.Boton.Texto</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.TI.Boton.Texto</item>
+    </style>
+
+    <style name="Widget.TI.Dialogo" parent="MaterialAlertDialog.Material3">
+        <item name="shapeAppearanceOverlay">@style/Forma.TI.Extra</item>
+    </style>
+
+    <style name="Theme.TI.HojaInferior" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.TI.HojaInferior</item>
+    </style>
+
+    <style name="Widget.TI.HojaInferior" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="shapeAppearanceOverlay">@style/Forma.TI.Extra</item>
+        <item name="backgroundTint">@color/superficie_alta</item>
+    </style>
+
+    <!-- ============ Movimiento ============ -->
+    <style name="Animacion.TI.Pantalla" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/entrar_pantalla</item>
+        <item name="android:activityOpenExitAnimation">@anim/salir_al_fondo</item>
+        <item name="android:activityCloseEnterAnimation">@anim/volver_al_frente</item>
+        <item name="android:activityCloseExitAnimation">@anim/salir_pantalla</item>
+    </style>
+
+    <!-- Fila de ajuste (opciones de tema). -->
+    <style name="Widget.TI.OpcionAjuste" parent="Widget.Material3.CompoundButton.RadioButton">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">48dp</item>
+        <item name="android:minHeight">52dp</item>
         <item name="android:paddingStart">12dp</item>
-        <item name="android:textColor">?attr/colorOnSurface</item>
-        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/texto_fuerte</item>
+        <item name="android:textSize">15sp</item>
     </style>
 </resources>

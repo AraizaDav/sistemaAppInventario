@@ -228,6 +228,15 @@ public class AjustesActivity extends AppCompatActivity {
     // ----------------------------------------------------------------- servidor
 
     private void prepararServidor() {
+        // Apuntar la app a otro servidor es administracion pura: si alguien la toca
+        // sin querer, la app deja de funcionar y no hay forma evidente de saber por
+        // que. El rol de consulta ni siquiera ve la seccion.
+        if (!sesion.rol().esAdmin()) {
+            vista.tituloServidor.setVisibility(View.GONE);
+            vista.tarjetaServidor.setVisibility(View.GONE);
+            return;
+        }
+
         vista.txtServidor.setText(preferencias.urlServidor());
         vista.layoutServidor.setHelperText(preferencias.usaUrlPersonalizada()
                 ? getString(R.string.servidor_personalizado)
@@ -250,6 +259,10 @@ public class AjustesActivity extends AppCompatActivity {
 
     /** @return false si la direccion escrita no es valida. */
     private boolean guardarServidor() {
+        // Con la seccion oculta no hay nada que guardar, y leer el campo vacio
+        // borraria la direccion configurada.
+        if (vista.tarjetaServidor.getVisibility() != View.VISIBLE) return true;
+
         String escrita = Ui.texto(vista.txtServidor);
         if (escrita.isEmpty()) {
             vista.layoutServidor.setError(null);
@@ -293,14 +306,14 @@ public class AjustesActivity extends AppCompatActivity {
                         terminarPrueba();
                         vista.tvEstadoConexion.setText(getResources().getQuantityString(
                                 R.plurals.conexion_correcta, estado.activos(), estado.activos()));
-                        vista.tvEstadoConexion.setTextColor(getColor(R.color.stock_ok));
+                        vista.tvEstadoConexion.setTextColor(getColor(R.color.estado_ok));
                     }
 
                     @Override
                     public void alFallar(String error) {
                         terminarPrueba();
                         vista.tvEstadoConexion.setText(error);
-                        vista.tvEstadoConexion.setTextColor(getColor(R.color.red_error));
+                        vista.tvEstadoConexion.setTextColor(getColor(R.color.peligro));
                     }
                 });
     }
@@ -318,7 +331,7 @@ public class AjustesActivity extends AppCompatActivity {
         TypedArray atributos = getTheme().obtainStyledAttributes(
                 new int[]{android.R.attr.textColorSecondary});
         try {
-            return atributos.getColor(0, ContextCompat.getColor(this, R.color.text_secondary_light));
+            return atributos.getColor(0, ContextCompat.getColor(this, R.color.texto_suave));
         } finally {
             atributos.recycle();
         }
@@ -340,6 +353,9 @@ public class AjustesActivity extends AppCompatActivity {
         // Se borra la copia local, no solo su firma: dejar el inventario en el
         // movil despues de salir permitiria verlo al siguiente que entre.
         ProductoRepository.obtener().limpiar();
+        // Y tambien cual estaba elegido: el siguiente en entrar empieza por el
+        // suyo, no por donde se quedo el anterior.
+        preferencias.olvidarInventarioActivo();
 
         Intent intent = new Intent(this, MainActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

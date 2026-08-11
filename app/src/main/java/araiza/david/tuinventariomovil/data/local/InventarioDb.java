@@ -8,7 +8,7 @@ import androidx.room.RoomDatabase;
 
 /** Base de datos local del inventario. */
 @Database(entities = {ProductoEntity.class, FirmaEntity.class, ConteoEntity.class},
-        version = 4, exportSchema = true)
+        version = 5, exportSchema = true)
 public abstract class InventarioDb extends RoomDatabase {
 
     private static final String NOMBRE = "inventario.db";

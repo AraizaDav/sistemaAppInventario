@@ -193,7 +193,7 @@ public final class AjusteStockDialog {
                 // Sacar mas de lo que hay es casi siempre un error de tecleo.
                 vista.tvResultado.setText(R.string.ajuste_resultado_negativo);
                 vista.tvResultado.setTextColor(
-                        actividad.getColor(R.color.stock_agotado));
+                        actividad.getColor(R.color.estado_agotado));
             }
 
             if (dialogo instanceof androidx.appcompat.app.AlertDialog) {
@@ -207,12 +207,12 @@ public final class AjusteStockDialog {
         private int colorDeResultado(int resultado) {
             int color;
             if (resultado <= 0) {
-                color = R.color.stock_agotado;
+                color = R.color.estado_agotado;
             } else if (resultado <= araiza.david.tuinventariomovil.data.Preferencias
                     .obtener().umbralStockBajo()) {
-                color = R.color.stock_bajo;
+                color = R.color.estado_bajo;
             } else {
-                color = R.color.stock_ok;
+                color = R.color.estado_ok;
             }
             return ColorStateList.valueOf(actividad.getColor(color)).getDefaultColor();
         }

@@ -1,6 +1,7 @@
 package araiza.david.tuinventariomovil.ui;
 
 import android.Manifest;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
@@ -77,12 +78,6 @@ public abstract class ListadoActivity extends AppCompatActivity
 
     /** true mientras corre un refresco pedido a mano, para confirmarlo al acabar. */
     private boolean esperandoRefrescoManual;
-
-    /**
-     * El aviso de existencias se da una sola vez por visita a la pantalla. Repetirlo
-     * en cada sincronizacion lo convertiria en ruido y acabaria ignorandose.
-     */
-    private boolean avisoDeExistenciasDado;
 
     private final ActivityResultLauncher<ScanOptions> escaner =
             registerForActivityResult(new ScanContract(), this::alEscanear);
@@ -163,6 +158,17 @@ public abstract class ListadoActivity extends AppCompatActivity
 
     protected boolean permitirExportar() {
         return false;
+    }
+
+    /**
+     * Quien puede consultar la lista de lo que hay que reponer.
+     *
+     * Es de solo lectura -genera un texto para mandar por chat- y quien esta en la
+     * sala es precisamente el primero en notar que algo se acaba, asi que tambien
+     * la tiene el rol de consulta. En la papelera no significa nada.
+     */
+    protected boolean permitirListaDeReposicion() {
+        return !esPapelera();
     }
 
     // ------------------------------------------------------------ ciclo de vida
@@ -301,17 +307,27 @@ public abstract class ListadoActivity extends AppCompatActivity
     }
 
     /**
-     * Rehace la pantalla tras cambiar de inventario: se descarta lo que hubiera en
-     * memoria y se vuelve a cargar desde cero.
+     * Rehace la pantalla tras cambiar de inventario.
+     *
+     * Antes se llamaba a recreate(), pero eso no sirve: el ViewModel sobrevive a la
+     * recreacion igual que a una rotacion, asi que la lista y el filtro seguian
+     * siendo los del inventario anterior. Hay que vaciarlo explicitamente y poner
+     * la pantalla a juego.
      */
     private void reiniciarPorCambioDeInventario() {
         pintarInventarioActivo();
+
+        // Buscador y filtros vuelven a su estado neutro para que lo que se ve
+        // coincida con lo que el modelo acaba de descartar.
+        vista.buscarProductos.setQuery("", false);
+        vista.buscarProductos.clearFocus();
+        if (mostrarResumen()) vista.chipTodos.setChecked(true);
+
+        modelo.cambiarDeInventario();
+        modelo.iniciarSincronizacion();
+
         Ui.aviso(vista.getRoot(), getString(R.string.inventario_cambiado,
                 preferencias.nombreInventarioActivo()));
-        // Recrear la Activity es lo mas seguro: el ViewModel guarda la lista, la
-        // seleccion y el sondeo del inventario anterior, y limpiarlos a mano uno a
-        // uno es justo donde se olvida alguno.
-        recreate();
     }
 
     private void prepararLista() {
@@ -326,7 +342,7 @@ public abstract class ListadoActivity extends AppCompatActivity
         }
         aplicarDisposicion(preferencias.vistaCuadricula());
 
-        vista.swipeRefresh.setColorSchemeResources(R.color.blue_brand);
+        vista.swipeRefresh.setColorSchemeResources(R.color.marca);
         vista.swipeRefresh.setOnRefreshListener(() -> {
             // Se recuerda que el refresco lo pidio el usuario para poder confirmarselo
             // al terminar; antes se quedaba sin respuesta visible.
@@ -459,7 +475,8 @@ public abstract class ListadoActivity extends AppCompatActivity
                         getString(R.string.tiempo_recien),
                         getString(R.string.tiempo_minutos),
                         getString(R.string.tiempo_horas),
-                        getString(R.string.tiempo_dias)));
+                        cantidad -> getResources().getQuantityString(
+                                R.plurals.tiempo_dias, (int) cantidad, cantidad)));
     }
 
     /**
@@ -497,7 +514,8 @@ public abstract class ListadoActivity extends AppCompatActivity
      */
     private void ofrecerDeshacerLote(List<Producto> movidos) {
         Snackbar.make(vista.getRoot(),
-                        getString(R.string.msg_lote_a_papelera, movidos.size()),
+                        getResources().getQuantityString(R.plurals.msg_lote_a_papelera,
+                                movidos.size(), movidos.size()),
                         Snackbar.LENGTH_LONG)
                 .setAction(R.string.accion_deshacer,
                         v -> modelo.deshacerLoteAPapelera(movidos))
@@ -531,65 +549,15 @@ public abstract class ListadoActivity extends AppCompatActivity
     private void pintarResumen(ResumenInventario resumen) {
         if (!mostrarResumen()) return;
 
-        vista.tvResumen.setText(getString(R.string.formato_resumen,
-                getResources().getQuantityString(R.plurals.conteo_productos,
-                        resumen.totalProductos(), resumen.totalProductos()),
-                getResources().getQuantityString(R.plurals.conteo_unidades,
-                        resumen.unidadesTotales(), resumen.unidadesTotales()),
-                Ui.moneda(resumen.valorTotal())));
+        // Tres cifras sueltas en lugar de una frase: la tarjeta de indicadores las
+        // presenta con su rotulo debajo, asi que aqui solo van los numeros.
+        vista.tvMetricaProductos.setText(String.valueOf(resumen.totalProductos()));
+        vista.tvMetricaUnidades.setText(String.valueOf(resumen.unidadesTotales()));
+        vista.tvMetricaValor.setText(Ui.moneda(resumen.valorTotal()));
 
         vista.chipStockBajo.setText(getString(R.string.filtro_stock_bajo, resumen.conStockBajo()));
         vista.chipAgotados.setText(getString(R.string.filtro_agotados, resumen.agotados()));
 
-        avisarDeExistencias(resumen);
-    }
-
-    /**
-     * Saca a la vista lo que ya se sabia pero habia que ir a buscar.
-     *
-     * Los chips de stock bajo y agotados llevan la cifra desde hace tiempo, pero hay
-     * que fijarse en ellos; el aviso lo pone delante al entrar, con un atajo directo
-     * a la lista de afectados.
-     */
-    private void avisarDeExistencias(ResumenInventario resumen) {
-        if (avisoDeExistenciasDado) return;
-        // Con el inventario aun vacio no hay nada que avisar: o esta cargando o
-        // el filtro deja la lista sin nada.
-        if (resumen.totalProductos() == 0) return;
-
-        avisoDeExistenciasDado = true;
-
-        String texto;
-        FiltroStock destino;
-
-        // Lo agotado manda: es lo que ya no se puede vender.
-        if (resumen.agotados() > 0) {
-            texto = getResources().getQuantityString(
-                    R.plurals.aviso_inicio_agotados, resumen.agotados(), resumen.agotados());
-            destino = FiltroStock.AGOTADO;
-        } else if (resumen.conStockBajo() > 0) {
-            texto = getResources().getQuantityString(R.plurals.aviso_inicio_stock_bajo,
-                    resumen.conStockBajo(), resumen.conStockBajo());
-            destino = FiltroStock.BAJO;
-        } else {
-            return;
-        }
-
-        Snackbar.make(vista.getRoot(), texto, Snackbar.LENGTH_LONG)
-                .setAction(R.string.accion_ver, v -> marcarFiltro(destino))
-                .show();
-    }
-
-    /** Mueve el chip correspondiente; el listener del grupo aplica el filtro. */
-    private void marcarFiltro(FiltroStock filtro) {
-        if (filtro == FiltroStock.AGOTADO) {
-            vista.chipAgotados.setChecked(true);
-        } else if (filtro == FiltroStock.BAJO) {
-            vista.chipStockBajo.setChecked(true);
-        } else {
-            vista.chipTodos.setChecked(true);
-        }
-        vista.listaProductos.scrollToPosition(0);
     }
 
     // ------------------------------------------------------------------ escaner
@@ -637,7 +605,7 @@ public abstract class ListadoActivity extends AppCompatActivity
         // decide que catalogo se esta mirando.
         ocultarSiProcede(menu, R.id.action_inventarios, !esPapelera());
         ocultarSiProcede(menu, R.id.action_conteo, permitirExportar());
-        ocultarSiProcede(menu, R.id.action_faltantes, permitirExportar());
+        ocultarSiProcede(menu, R.id.action_faltantes, permitirListaDeReposicion());
         ocultarSiProcede(menu, R.id.action_etiquetas, permitirExportar());
         ocultarSiProcede(menu, R.id.action_ajustes, mostrarAjustes());
 
@@ -767,7 +735,8 @@ public abstract class ListadoActivity extends AppCompatActivity
                 getString(R.string.faltantes_encabezado, fecha),
                 getString(R.string.faltantes_linea_agotado),
                 getString(R.string.faltantes_linea_bajo),
-                getString(R.string.faltantes_pie)));
+                getResources().getQuantityString(R.plurals.faltantes_pie,
+                        elegidos.size(), elegidos.size())));
 
         // Texto plano: el destino habitual es un chat, no un archivo adjunto.
         Intent envio = new Intent(Intent.ACTION_SEND);
@@ -838,7 +807,17 @@ public abstract class ListadoActivity extends AppCompatActivity
 
         Intent abrir = intentParaAbrir(archivo);
         if (abrir != null) {
-            aviso.setAction(R.string.accion_abrir, v -> startActivity(abrir));
+            // Se ofrece siempre y se comprueba al pulsar. Preguntar antes con
+            // resolveActivity no vale desde Android 11: sin declarar <queries> en
+            // el manifiesto devuelve null aunque haya apps capaces de abrirlo, y el
+            // boton no aparecia nunca en los moviles modernos.
+            aviso.setAction(R.string.accion_abrir, v -> {
+                try {
+                    startActivity(abrir);
+                } catch (ActivityNotFoundException e) {
+                    Ui.aviso(vista.getRoot(), getString(R.string.msg_sin_app_para_abrir));
+                }
+            });
         }
         aviso.show();
     }
@@ -854,9 +833,7 @@ public abstract class ListadoActivity extends AppCompatActivity
         Intent abrir = new Intent(Intent.ACTION_VIEW);
         abrir.setDataAndType(archivo.uri(), getContentResolver().getType(archivo.uri()));
         abrir.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-
-        // Sin una app capaz de abrirlo, ofrecer el boton solo llevaria a un error.
-        return abrir.resolveActivity(getPackageManager()) != null ? abrir : null;
+        return abrir;
     }
 
     /**
@@ -929,6 +906,11 @@ public abstract class ListadoActivity extends AppCompatActivity
             modelo.alternarSeleccion(producto);
             return;
         }
+        abrirFicha(producto);
+    }
+
+    /** Abre la ficha de un producto, venga de un toque o de un escaneo. */
+    protected void abrirFicha(@NonNull Producto producto) {
         if (producto.getId() == null) return;
 
         Intent intent = new Intent(this, DetalleProductoActivity.class);
@@ -965,7 +947,8 @@ public abstract class ListadoActivity extends AppCompatActivity
             modoSeleccion = startSupportActionMode(new SeleccionCallback());
         }
         if (modoSeleccion != null) {
-            modoSeleccion.setTitle(getString(R.string.sel_titulo, marcados.size()));
+            modoSeleccion.setTitle(getResources().getQuantityString(
+                    R.plurals.sel_titulo, marcados.size(), marcados.size()));
             // Saber cuantas unidades y cuanto dinero se lleva marcado evita tener
             // que sumarlo aparte antes de exportarlo o borrarlo.
             ResumenInventario resumen = modelo.resumenSeleccion();
@@ -1069,7 +1052,8 @@ public abstract class ListadoActivity extends AppCompatActivity
         String texto = ResumenProductos.componer(elegidos, new ResumenProductos.Plantilla(
                 getString(R.string.sel_encabezado, fecha),
                 getString(R.string.sel_linea),
-                getString(R.string.sel_pie)));
+                getResources().getQuantityString(R.plurals.sel_pie, elegidos.size(),
+                        elegidos.size())));
 
         Intent envio = new Intent(Intent.ACTION_SEND);
         envio.setType("text/plain");

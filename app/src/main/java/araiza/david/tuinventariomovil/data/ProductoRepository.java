@@ -497,8 +497,15 @@ public final class ProductoRepository {
      * siempre coincide con el de la pantalla.
      */
     public void guardarConteo(@NonNull List<ConteoEntity> lineas) {
+        int inventario = inventario();
         List<ConteoEntity> copia = new ArrayList<>(lineas);
-        AppExecutors.enSegundoPlano(() -> dao.reemplazarConteo(copia));
+        // El inventario se sella aqui y no en quien llama: es el repositorio el que
+        // sabe con cual se esta trabajando, y olvidarlo dejaria el recuento
+        // colgando de ninguno.
+        for (ConteoEntity linea : copia) {
+            linea.inventarioId = inventario;
+        }
+        AppExecutors.enSegundoPlano(() -> dao.reemplazarConteo(inventario, copia));
     }
 
     /**
@@ -506,13 +513,18 @@ public final class ProductoRepository {
      * existiendo. Los que se hayan borrado mientras tanto se descartan.
      */
     public void cargarConteo(@NonNull ConteoCallback callback) {
+        int inventario = inventario();
+
         AppExecutors.enSegundoPlano(() -> {
-            List<ConteoEntity> guardadas = dao.conteoGuardado();
+            List<ConteoEntity> guardadas = dao.conteoGuardado(inventario);
             List<LineaGuardada> lineas = new ArrayList<>(guardadas.size());
 
             for (ConteoEntity guardada : guardadas) {
                 ProductoEntity producto = dao.porId(guardada.productoId);
-                if (producto != null) {
+                // Solo las lineas del inventario en el que se esta: un recuento
+                // hecho en otro almacen no tiene nada que ver con este, y
+                // mostrarlo llevaria a corregir las existencias equivocadas.
+                if (producto != null && producto.inventarioId == inventario) {
                     lineas.add(new LineaGuardada(producto.aModelo(), guardada.contado));
                 }
             }
@@ -522,8 +534,10 @@ public final class ProductoRepository {
         });
     }
 
+    /** Descarta el recuento del inventario activo; los de los demas siguen ahi. */
     public void borrarConteo() {
-        AppExecutors.enSegundoPlano(dao::borrarConteo);
+        int inventario = inventario();
+        AppExecutors.enSegundoPlano(() -> dao.borrarConteo(inventario));
     }
 
     public interface ConteoCallback {
@@ -556,8 +570,8 @@ public final class ProductoRepository {
             dao.borrarTodo();
             dao.borrarFirmas();
             // Un recuento a medias es de quien lo empezo; no debe seguir ahi para
-            // el siguiente que entre.
-            dao.borrarConteo();
+            // el siguiente que entre, en ningun inventario.
+            dao.borrarTodosLosConteos();
         });
     }
 
